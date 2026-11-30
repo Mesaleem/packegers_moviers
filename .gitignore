@@ -1,0 +1,16 @@
+# Secrets and local data - never commit
+.env
+**/.env
+database-export/
+*.sql
+
+# Dependencies and builds (api/ and web/ have their own ignore files too)
+node_modules/
+vendor/
+dist/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

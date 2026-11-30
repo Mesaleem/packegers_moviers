@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Packed and Logged Direction</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Review document for the final creative direction. Neutral frame; the direction itself appears in the previews. */
+:root {
+  --bg: #f3f4f3; --card: #fff; --ink: #17191a; --muted: #5d6463; --line: #d9dddb;
+  --paper: #f7f7f4; --tape: #e8590c; --tape-text: #c2410c; --label: #4d5c69;
+  --ok: #1d7a4f; --warn: #a15c00; --bad: #b3261e;
+  --sans: 'Inter', system-ui, sans-serif; --mono: 'IBM Plex Mono', ui-monospace, monospace; --brand: 'Archivo', system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 var(--sans); }
+.wrap { max-width: 1240px; margin: 0 auto; padding-inline: max(16px, 3vw); }
+h1, h2, h3 { text-wrap: balance; line-height: 1.15; margin: 0 0 .4em; }
+p { margin: 0 0 .9em; }
+a { color: #2b5fd9; }
+.head { background: var(--card); border-bottom: 1px solid var(--line); padding-block: 40px 28px; }
+.meta { font: 500 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.head h1 { font: 800 clamp(34px, 5vw, 56px)/1 var(--brand); font-stretch: 82%; letter-spacing: -.02em; margin: 10px 0 14px; }
+.head h1 em { font-style: normal; color: var(--tape); }
+.head p { max-width: 78ch; color: #3e4446; }
+.toc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.toc a { padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); text-decoration: none; font-weight: 600; font-size: 14px; background: var(--bg); }
+section { padding-block: 48px; border-bottom: 1px solid var(--line); }
+.label { font: 600 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+h2 { font-size: clamp(24px, 3vw, 32px); }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin-top: 18px; }
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px; min-width: 0; }
+.panel h3 { font: 600 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.panel ul, .panel ol { margin: 0; padding-left: 18px; }
+.panel li { margin-bottom: 5px; }
+.previews { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 18px; align-items: start; margin-top: 18px; }
+.desk { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff; height: 760px; }
+.desk iframe { width: 1280px; height: 1180px; border: 0; transform: scale(.62); transform-origin: 0 0; }
+.phone { width: 390px; max-width: 100%; border: 12px solid #1d1f20; border-radius: 34px; overflow: hidden; background: #fff; height: 760px; }
+.phone iframe { width: 366px; height: 736px; border: 0; display: block; }
+.caption { font-size: 13px; color: var(--muted); margin-top: 8px; }
+.tbl-wrap { overflow-x: auto; margin-top: 14px; }
+table { border-collapse: collapse; width: 100%; min-width: 760px; background: var(--card); font-size: 14px; }
+th, td { border-bottom: 1px solid var(--line); padding: 9px 10px; text-align: left; vertical-align: top; }
+th { background: #eceeed; font-weight: 600; }
+.sev { font: 600 12px var(--mono); padding: 2px 6px; border-radius: 4px; white-space: nowrap; }
+.sev.b { background: #fdecea; color: var(--bad); } .sev.h { background: #fff1d6; color: #8a5a00; } .sev.m { background: #eef3fd; color: #1d4f91; } .sev.l { background: #eef0ef; color: var(--muted); }
+.done { color: var(--ok); font-weight: 600; white-space: nowrap; }
+.frags { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; margin-top: 18px; }
+.frag { background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.frag .view { height: 210px; overflow: hidden; background: var(--paper); position: relative; }
+.frag iframe { width: 1000px; height: 560px; border: 0; transform: scale(.36); transform-origin: 0 0; pointer-events: none; }
+.frag .body { padding: 12px 14px; font-size: 14px; }
+.verdict { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.pill { font: 600 12px var(--mono); padding: 2px 8px; border-radius: 99px; }
+.pill.y { background: #e6f5ed; color: var(--ok); } .pill.p { background: #fff1d6; color: #8a5a00; } .pill.n { background: #fdecea; color: var(--bad); }
+.elephant { background: #1c1f21; color: #e7eaec; border-radius: 12px; padding: 24px; margin-top: 22px; }
+.elephant h3 { color: #fff; font-size: 22px; font-family: var(--brand); font-stretch: 90%; }
+.elephant ol { margin: 0; padding-left: 20px; }
+.elephant li { margin-bottom: 10px; }
+.elephant b { color: #fff; }
+.swatch-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.sw { width: 120px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; font: 12px/1.4 var(--mono); background: #fff; }
+.sw b { display: block; height: 56px; }
+.sw span { display: block; padding: 6px 8px; }
+.typescale div { border-bottom: 1px dashed var(--line); padding: 6px 0; display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.typescale small { font: 12px var(--mono); color: var(--muted); white-space: nowrap; }
+.dd { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.dd ul { list-style: none; padding: 0; }
+.dd li { padding: 6px 0 6px 26px; position: relative; border-bottom: 1px solid var(--line); }
+.dd .do li::before { content: "✓"; position: absolute; left: 4px; color: var(--ok); font-weight: 700; }
+.dd .dont li::before { content: "✕"; position: absolute; left: 4px; color: var(--bad); font-weight: 700; }
+@media (max-width: 1000px) { .previews { grid-template-columns: 1fr; } .desk { height: 560px; } .desk iframe { transform: scale(.45); } .dd { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="head">
+  <div class="wrap">
+    <div class="meta">Phase 3 · Final creative direction · For Gate 3 approval · 30 Nov 2026</div>
+    <h1>Packed &amp; Logged, <em>with Mumbai routes</em></h1>
+    <p>The chosen hybrid: Territory 1's paperwork-and-method identity, with Territory 2's From → To route form and Mumbai-specific proof. It went through three red-team rounds (v0 → v3) and the elephant test, and was then corrected once more. Everything below is a <strong>direction</strong>. Medium visual design (Phase 5) will turn it into a full design system.</p>
+    <nav class="toc" aria-label="Sections">
+      <a href="#preview">Preview</a><a href="#redteam">3-round red team</a><a href="#elephant">Elephant test</a><a href="#spec">Direction spec</a><a href="#confirm">Promises to confirm</a>
+    </nav>
+  </div>
+</header>
+
+<section id="preview">
+  <div class="wrap">
+    <div class="label">Final sketch</div>
+    <h2>Desktop and phone</h2>
+    <p style="max-width:80ch">Live previews of <code>hybrid/final.html</code>. Open it directly to scroll the full page. Add <code>?claims=1</code> to highlight every promise that needs owner confirmation, or <code>?name=Your%20Name</code> to try your real brand name.</p>
+    <div class="previews">
+      <div><div class="desk"><iframe src="hybrid/final.html" title="Desktop preview" loading="lazy"></iframe></div><p class="caption">Desktop at 1280px, scaled.</p></div>
+      <div><div class="phone"><iframe src="hybrid/final.html" title="Phone preview" loading="lazy"></iframe></div><p class="caption">Phone at 366px. Call and WhatsApp sit in the bottom bar.</p></div>
+    </div>
+    <p class="caption">Versions kept for the record: <a href="hybrid/hybrid-v0.html">v0</a> · <a href="hybrid/hybrid-v1.html">v1</a> · <a href="hybrid/hybrid-v2.html">v2</a> · <a href="hybrid/hybrid-v3.html">v3</a> · <a href="hybrid/final.html">final</a></p>
+  </div>
+</section>
+
+<section id="redteam">
+  <div class="wrap">
+    <div class="label">Three rounds, each reviewing the previous version</div>
+    <h2>Red-team log</h2>
+
+    <h3 style="margin-top:22px">Round 1 · Hostile design critic (v0 → v1)</h3>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Severity</th><th>Finding</th><th>Why it matters</th><th>Correction</th><th>Checked</th></tr></thead>
+      <tbody>
+        <tr><td><span class="sev h">High</span></td><td>No people and no photographs at all</td><td>Reads as a stationery or streetwear brand; nothing proves this is a mover</td><td>Documentary photo of labelling in the hero; materials photo beside the packing standard</td><td class="done">v1 ✓</td></tr>
+        <tr><td><span class="sev h">High</span></td><td>All-caps condensed headlines + monospace everywhere + orange</td><td>Trendy "industrial label" look that many brutalist and AI-made sites use</td><td>Sentence-case headlines; monospace only for real data (labels, carton numbers)</td><td class="done">v1 ✓</td></tr>
+        <tr><td><span class="sev m">Medium</span></td><td>"S-01" service codes</td><td>Performative; customers don't think in codes</td><td>Plain service list with what each includes</td><td class="done">v1 ✓</td></tr>
+        <tr><td><span class="sev m">Medium</span></td><td>Every section is heading + 4-up ruled grid</td><td>The repeated-card pattern in disguise</td><td>Different structure per job: list, table + photo, checklist</td><td class="done">v1 ✓</td></tr>
+        <tr><td><span class="sev m">Medium</span></td><td>Phone number in tiny mono text</td><td>The main conversion path is hard to see</td><td>"Call or WhatsApp" + number in bold in the header</td><td class="done">v1 ✓</td></tr>
+        <tr><td><span class="sev m">Medium</span></td><td>Form card stretches with a big empty area</td><td>Looks broken</td><td>Card sized to its content</td><td class="done">v1 ✓</td></tr>
+        <tr><td><span class="sev l">Low</span></td><td>Decorative tape stripe along the top</td><td>Gimmick with no meaning</td><td>Tape lives only on paperwork: carton label, and later the quote sheet</td><td class="done">v1 ✓</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3 style="margin-top:28px">Round 2 · Customer personas (v1 → v2)</h3>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Severity</th><th>Persona · finding</th><th>Why it matters</th><th>Correction</th><th>Checked</th></tr></thead>
+      <tbody>
+        <tr><td><span class="sev b">Blocker</span></td><td>Phone user · layout completely broken at 375px; form pushed off to the side</td><td>Most visitors are on phones</td><td>Mobile-first layout: headline → form → photo; single-column fields; 44px tap targets</td><td class="done">v2 ✓</td></tr>
+        <tr><td><span class="sev h">High</span></td><td>Priya (2 BHK family) · "How much will it cost?" not answered</td><td>The category's #1 fear is surprise charges</td><td>"What decides your price" + what a written quote lists (no invented prices)</td><td class="done">v2 ✓</td></tr>
+        <tr><td><span class="sev h">High</span></td><td>Priya · "What if something breaks?" not answered</td><td>Second biggest anxiety</td><td>"If something is damaged": check together, note on list, resolve in writing</td><td class="done">v2 ✓</td></tr>
+        <tr><td><span class="sev h">High</span></td><td>Owner requirement · distance, car/bike, storage missing from the form</td><td>Owner asked for these fields</td><td>"Add details (optional)" section, so the short form stays short</td><td class="done">v2 ✓</td></tr>
+        <tr><td><span class="sev m">Medium</span></td><td>Rahul (1 RK tenant) · reads as premium, for big homes</td><td>Small, price-sensitive moves are a big share of local demand</td><td>"From a single room to a full office"; 1 RK shown first in sizes</td><td class="done">v2 ✓</td></tr>
+        <tr><td><span class="sev m">Medium</span></td><td>Older parent · "NOC" unexplained; unclear what happens after tapping</td><td>Uncertainty stops people submitting</td><td>NOC explained; a "We call, then send a written quote, you decide" line under the button</td><td class="done">v2 ✓</td></tr>
+        <tr><td><span class="sev m">Medium</span></td><td>Office admin · no route into office moves</td><td>B2B leads are high value</td><td>Offices linked from the service list; "Office" in the size selector</td><td class="done">v2 ✓</td></tr>
+        <tr><td><span class="sev m">Medium</span></td><td>Phone user · no easy call option</td><td>Calling is a main channel</td><td>One calm bottom bar: Call · WhatsApp (no badges, no pop-ups)</td><td class="done">v2 ✓</td></tr>
+        <tr><td><span class="sev m">Medium</span></td><td><em>Found while checking v2:</em> price list collapses into a narrow column on phones</td><td>Unreadable</td><td>Grid fixed</td><td class="done">v3 ✓</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3 style="margin-top:28px">Round 3 · Truth, accessibility, feasibility, commercial (v2 → v3)</h3>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Severity</th><th>Finding</th><th>Why it matters</th><th>Correction</th><th>Checked</th></tr></thead>
+      <tbody>
+        <tr><td><span class="sev b">Blocker</span></td><td>14 promises are unconfirmed (item list, labels, written quote, nothing added on the day, damage process, Mumbai practices, services)</td><td>Mandate rules 1, 5, 7; this direction is only honest if the method is real</td><td>Every promise tagged in the design (<code>?claims=1</code>) and listed below for the owner to confirm or remove</td><td class="done">v3 ✓ (tagged)</td></tr>
+        <tr><td><span class="sev h">High</span></td><td>The page heading doesn't say what the business is</td><td>Search engines and first-time visitors need "packers &amp; movers in Mumbai"</td><td>H1 is now "Packers &amp; movers in Mumbai, Thane and Navi Mumbai"; the big statement is a display line</td><td class="done">v3 ✓</td></tr>
+        <tr><td><span class="sev h">High</span></td><td>Orange #E8590C on paper is 3.2:1</td><td>Fails WCAG AA for small text</td><td>Text-safe orange #C2410C (≈4.8:1) for small text; bright orange only for large type and fills</td><td class="done">v3 ✓</td></tr>
+        <tr><td><span class="sev m">Medium</span></td><td>Placeholder grey too faint; form drawn as text rather than real fields</td><td>Readability; screen readers</td><td>Real labelled inputs, selects and radio buttons; darker placeholders; visible focus</td><td class="done">v3 ✓</td></tr>
+        <tr><td><span class="sev m">Medium</span></td><td>Long brand names (e.g. "Shree Siddhivinayak Packers &amp; Movers") made a 4-line, 123px header on phones</td><td>Real Mumbai brand names are often long</td><td>Header gives the name full width on phones (call moves to the bottom bar). Now 2 lines, 85px. Subline hides if the name already says "Packers &amp; Movers"</td><td class="done">v3 ✓</td></tr>
+        <tr><td><span class="sev m">Medium</span></td><td>The direction depends on things that must physically exist</td><td>Printed carton labels and a quote format cost money and time</td><td>Recorded as production requirements (see spec)</td><td class="done">Logged</td></tr>
+        <tr><td><span class="sev l">Low</span></td><td>Route line animation</td><td>Motion must respect reduced-motion settings</td><td>Draws once; switched off under reduced motion</td><td class="done">v3 ✓</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section id="elephant">
+  <div class="wrap">
+    <div class="label">Elephant test</div>
+    <h2>1 · Would you know it when you see it?</h2>
+    <p style="max-width:80ch">Each piece is shown alone, with no brand name. For each one: is it obviously a <strong>mover</strong>, and is it obviously <strong>this brand</strong> rather than a competitor? This is my own heuristic assessment. Before launch it should be repeated as a 5-second test with 5 real people.</p>
+    <div class="frags">
+      <div class="frag"><div class="view"><iframe src="hybrid/final.html?e=1#frag-label" title="Carton label fragment" loading="lazy"></iframe></div><div class="body"><div class="verdict"><span class="pill y">Mover: yes</span><span class="pill y">Brand: yes</span></div>Carton label with tape strip. The most ownable asset in the system.</div></div>
+      <div class="frag"><div class="view"><iframe src="hybrid/final.html?e=2#frag-form" title="Enquiry form fragment" loading="lazy"></iframe></div><div class="body"><div class="verdict"><span class="pill y">Mover: yes</span><span class="pill p">Brand: partly</span></div>The route line and orange destination dot help; the rest is a standard form, which is good for usability.</div></div>
+      <div class="frag"><div class="view"><iframe src="hybrid/final.html?e=3#frag-pack" title="Packing table fragment" loading="lazy"></iframe></div><div class="body"><div class="verdict"><span class="pill y">Mover: yes</span><span class="pill y">Brand: yes</span></div>The material chips and label codes make it recognisable.</div></div>
+      <div class="frag"><div class="view"><iframe src="hybrid/final.html?e=4#frag-price" title="Price fragment" loading="lazy"></iframe></div><div class="body"><div class="verdict"><span class="pill y">Mover: yes</span><span class="pill y">Brand: yes (after fix)</span></div><strong>Failed in v3</strong> as a generic list. Fixed in the final with the "Written quote" sheet in the label style.</div></div>
+      <div class="frag"><div class="view"><iframe src="hybrid/final.html?e=5#frag-mumbai" title="Mumbai rules fragment" loading="lazy"></iframe></div><div class="body"><div class="verdict"><span class="pill y">Mover: yes</span><span class="pill p">Brand: partly</span></div>Recognisable by its content (Mumbai-specific), not its look. Acceptable: this block is proof, not identity.</div></div>
+      <div class="frag"><div class="view" style="padding:18px;background:#f7f7f4"><div style="font:800 34px/1 'Archivo';font-stretch:82%;letter-spacing:-.02em">Every room <span style="color:#e8590c">labelled.</span></div><div style="display:flex;gap:6px;margin-top:14px"><b style="width:44px;height:44px;background:#16181a"></b><b style="width:44px;height:44px;background:#e8590c"></b><b style="width:44px;height:44px;background:#f7f7f4;border:1px solid #ccc"></b><b style="width:44px;height:44px;background:#4d5c69"></b><b style="width:44px;height:44px;background:#c69b6d"></b></div><div style="font:500 12px 'IBM Plex Mono';margin-top:12px">CARTON 07 / 42</div></div><div class="body"><div class="verdict"><span class="pill p">Mover: partly</span><span class="pill p">Brand: partly</span></div>Colour and type alone could be a hardware or construction brand. <strong>Rule:</strong> never rely on colour and type alone; every major section carries one "paperwork" object.</div></div>
+    </div>
+
+    <div class="elephant">
+      <h3>2 · The elephant in the room</h3>
+      <ol>
+        <li><b>The whole direction rests on a method nobody has confirmed.</b> "Every room labelled, every carton listed", the written quote, "nothing added on the day" and the damage check are 14 promises. If the team doesn't really work this way, this design isn't just weak, it's misleading. <b>This is the single biggest risk, and only the owner can remove it.</b></li>
+        <li><b>There's no brand to put on it yet.</b> No confirmed name, no logo, no real photos. Every photo here is a stock reference. The direction is built to survive that (it works with any name and needs only phone photos), but it cannot launch on stock imagery.</li>
+        <li><b>The only built website still makes false claims, and development is closed.</b> This direction will exist only as a design. The prototype with invented prices, unverified claims and the fake "1" badge is what would go live today.</li>
+      </ol>
+      <p style="margin:12px 0 0"><b>What removes the elephant:</b> the owner confirms or rejects the 14 promises (a 10-minute yes/no list, below), takes about 10 phone photos on the next real job (shot list in the spec), and decides the brand name.</p>
+    </div>
+  </div>
+</section>
+
+<section id="spec">
+  <div class="wrap">
+    <div class="label">Direction spec (input to Phase 4 and Phase 5)</div>
+    <h2>How the direction works</h2>
+    <div class="grid">
+      <div class="panel">
+        <h3>Five principles</h3>
+        <ol>
+          <li><strong>Show the method, not a badge.</strong> Proof is paperwork, process and real photos.</li>
+          <li><strong>Every major section carries one paperwork object:</strong> carton label, move slip, quote sheet, item list.</li>
+          <li><strong>Say what it costs to understand, not what it costs.</strong> Price factors and quote contents, never invented numbers.</li>
+          <li><strong>Mumbai-specific where it is true.</strong> NOC, lift slots, truck timings, monsoon.</li>
+          <li><strong>One calm contact path.</strong> Header number on desktop, bottom bar on phones; no badges, pop-ups or blinking.</li>
+        </ol>
+      </div>
+      <div class="panel">
+        <h3>Colour (draft tokens)</h3>
+        <div class="swatch-row">
+          <div class="sw"><b style="background:#f7f7f4"></b><span>paper<br>#F7F7F4</span></div>
+          <div class="sw"><b style="background:#16181a"></b><span>ink<br>#16181A</span></div>
+          <div class="sw"><b style="background:#e8590c"></b><span>tape<br>#E8590C</span></div>
+          <div class="sw"><b style="background:#c2410c"></b><span>tape-text<br>#C2410C</span></div>
+          <div class="sw"><b style="background:#4d5c69"></b><span>label<br>#4D5C69</span></div>
+          <div class="sw"><b style="background:#c69b6d"></b><span>kraft<br>#C69B6D</span></div>
+        </div>
+        <p style="font-size:14px;margin-top:10px"><strong>tape</strong>: large type (24px+), fills, the destination dot, tape bars. <strong>tape-text</strong>: any small orange text. Ink on paper is about 17:1. Kraft is reserved for photography and materials, never text.</p>
+      </div>
+      <div class="panel">
+        <h3>Type (draft scale)</h3>
+        <div class="typescale">
+          <div><span style="font:800 40px/1 'Archivo';font-stretch:82%;letter-spacing:-.025em">Display</span><small>Archivo 800 · 82% width · 40–64px</small></div>
+          <div><span style="font:800 28px/1.1 'Archivo';font-stretch:85%">Section heading</span><small>Archivo 800 · 85% · 28–34px</small></div>
+          <div><span style="font:400 16px 'Archivo'">Body text reads plainly</span><small>Archivo 400 · 16–17px</small></div>
+          <div><span style="font:600 13px 'Archivo';color:#4d5c69">Field label</span><small>Archivo 600 · 13px</small></div>
+          <div><span style="font:500 13px 'IBM Plex Mono'">CARTON 07 / 42</span><small>Plex Mono · data only</small></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Signature assets</h3>
+        <ul>
+          <li><strong>Carton label</strong> (FROM / TO / ROOM / CARTON n of N / handling mark)</li>
+          <li><strong>Move slip</strong>: the enquiry form with the From → To route line</li>
+          <li><strong>Quote sheet</strong>: what a written quote lists</li>
+          <li><strong>Tape bar</strong>: only on paperwork, carrying one real sentence</li>
+          <li><strong>Material chips</strong> in the packing standard</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>Photography (shot list, phone is fine)</h3>
+        <ol>
+          <li>A packer writing or sticking a carton label (hero)</li>
+          <li>Materials laid out: cartons, bubble wrap, foam corners, stretch film</li>
+          <li>Sofa or fridge being wrapped, corners first</li>
+          <li>Crockery wrapped piece by piece</li>
+          <li>A row of labelled cartons, room names visible</li>
+          <li>Loading into the truck, heavy items low</li>
+          <li>The item list being checked with a customer (faces optional, with consent)</li>
+          <li>The truck in a real Mumbai lane or society gate</li>
+          <li>Crew in uniform, if one exists (no posing)</li>
+          <li>Unpacked room at the destination</li>
+        </ol>
+        <p style="font-size:13px;color:var(--muted);margin-top:8px">Daylight, eye level, no filters, no staged smiles. Never use AI images to represent the team or jobs.</p>
+      </div>
+      <div class="panel">
+        <h3>Motion</h3>
+        <ul>
+          <li>Route line draws once, origin to destination (700ms), to confirm the From/To input.</li>
+          <li>Form step feedback: a tick on fields completed correctly.</li>
+          <li>Nothing loops, blinks or follows the scroll.</li>
+          <li>All motion off under <code>prefers-reduced-motion</code>.</li>
+        </ul>
+        <h3 style="margin-top:14px">Production requirements</h3>
+        <ul>
+          <li>Printed carton labels or a stamp that matches the label design</li>
+          <li>A written-quote template that matches the quote sheet</li>
+          <li>An item-list format for move day</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 style="margin-top:28px;font:600 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)">Do and don't</h3>
+    <div class="dd panel">
+      <ul class="do">
+        <li>Show real paperwork and real handling</li>
+        <li>Explain what drives the price</li>
+        <li>Use sentence case; save uppercase for labels</li>
+        <li>Use monospace only for data that is really data</li>
+        <li>Name Mumbai specifics only when the team really handles them</li>
+        <li>Keep one contact path per screen</li>
+      </ul>
+      <ul class="dont">
+        <li>Badges, "No. 1", counts or years without evidence</li>
+        <li>"Starting from ₹…" teaser prices</li>
+        <li>Notification badges, pop-ups, blinking buttons</li>
+        <li>Tape or labels as random decoration</li>
+        <li>Icon-card grids for every section</li>
+        <li>Stock photos presented as the team</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="confirm">
+  <div class="wrap">
+    <div class="label">For the owner · yes / no</div>
+    <h2>14 promises to confirm before anything is published</h2>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>#</th><th>Promise in the design</th><th>Where</th><th>Yes / No</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>We list items before packing</td><td>Hero, price, damage</td><td></td></tr>
+        <tr><td>2</td><td>Every carton is labelled by room and numbered</td><td>Hero, packing</td><td></td></tr>
+        <tr><td>3</td><td>The customer gets a written, itemised quote</td><td>Hero, form, price</td><td></td></tr>
+        <tr><td>4</td><td>Nothing is added on the day without the customer's OK</td><td>Price</td><td></td></tr>
+        <tr><td>5</td><td>The packing materials listed are used (paper, bubble wrap, cell boxes, foam corners, stretch film, corrugated sheet, screen guard, TV cartons)</td><td>Packing</td><td></td></tr>
+        <tr><td>6</td><td>Unloading is checked against the item list with the customer</td><td>Damage</td><td></td></tr>
+        <tr><td>7</td><td>Damage is noted before the crew leaves and resolved in writing</td><td>Damage</td><td></td></tr>
+        <tr><td>8</td><td>Crew and vehicle details are sent in advance for society NOC</td><td>Mumbai</td><td></td></tr>
+        <tr><td>9</td><td>Moves are planned around lift slots</td><td>Mumbai</td><td></td></tr>
+        <tr><td>10</td><td>Loading is planned around truck entry timings</td><td>Mumbai</td><td></td></tr>
+        <tr><td>11</td><td>Weather-proof wrapping in the monsoon</td><td>Mumbai</td><td></td></tr>
+        <tr><td>12</td><td>Office moves after hours</td><td>Services</td><td></td></tr>
+        <tr><td>13</td><td>Moves out of Mumbai, door to door</td><td>Services</td><td></td></tr>
+        <tr><td>14</td><td>Car and bike transport</td><td>Services</td><td></td></tr>
+      </tbody>
+    </table></div>
+    <p style="margin-top:14px;max-width:80ch">Any "No" is removed from the design, or reworded to what the team really does. If 1–3 are "No", the core idea of this direction doesn't hold, and City Lines should become the base instead.</p>
+  </div>
+</section>
+</body>
+</html>

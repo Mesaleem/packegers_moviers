@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Packed and Logged</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* FINAL = v3 + elephant-test fix (quote sheet). v3 = v2 after red-team round 3 (truth, accessibility, feasibility, commercial).
+   Changes: every promise tagged "to confirm" (toggle); semantic H1 says what the business is;
+   text-safe orange for small text; darker placeholder grey; visible focus; real form controls with labels;
+   wordmark tolerates long names; price list mobile bug fixed; reduced-motion route animation.
+   Extras for review: ?claims=1 highlights promises; #frag-<name> shows one component alone (elephant test);
+   ?name=... tests a long brand name. */
+:root {
+  --paper: #f7f7f4; --ink: #16181a; --tape: #e8590c; --tape-text: #c2410c; --label: #4d5c69; --muted: #646d73;
+  --kraft: #c69b6d; --rule: #d6d8d4; --white: #fff; --soft: #eef0ec;
+  --head: 'Archivo', system-ui, sans-serif; --mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #e9eae7; font: 16px/1.55 var(--head); color: var(--ink); }
+img { max-width: 100%; display: block; }
+:focus-visible { outline: 3px solid var(--tape-text); outline-offset: 2px; }
+.frame { max-width: 1200px; margin: 24px auto; background: var(--paper); border: 1px solid var(--rule); }
+.pad { padding-inline: 32px; }
+.bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-block: 16px; border-bottom: 1px solid var(--rule); }
+.wordmark { font: 800 22px/1.05 var(--head); font-stretch: 110%; letter-spacing: -.01em; max-width: 16ch; text-wrap: balance; }
+.wordmark small { display: block; font: 600 12px var(--head); font-stretch: 100%; color: var(--label); letter-spacing: .02em; }
+.bar nav { display: flex; gap: 22px; font-weight: 600; font-size: 15px; }
+.bar nav a { color: var(--ink); text-decoration: none; padding: 6px 0; }
+.bar .call { font-weight: 800; font-size: 17px; text-align: right; white-space: nowrap; }
+.bar .call small { display: block; font: 500 12px var(--head); color: var(--label); }
+.hero { display: grid; grid-template-columns: 1.1fr 1fr; grid-template-areas: "copy form" "proof form"; gap: 8px 40px; padding-block: 48px 40px; align-items: start; }
+.copy { grid-area: copy; } .slip { grid-area: form; } .evidence { grid-area: proof; }
+h1.what { font: 600 16px/1.4 var(--head); color: var(--label); margin: 0; }
+.display { font: 800 clamp(40px, 6vw, 64px)/0.98 var(--head); font-stretch: 82%; letter-spacing: -.025em; margin: 10px 0 18px; text-wrap: balance; }
+.display em { font-style: normal; color: var(--tape); }
+.lede { max-width: 46ch; color: #3b4247; font-size: 17px; margin: 0; }
+.evidence { margin: 18px 0 0; display: grid; grid-template-columns: 220px 1fr; gap: 16px; align-items: end; }
+.evidence img { width: 220px; aspect-ratio: 4/3; object-fit: cover; }
+.evidence figcaption { font-size: 14px; color: var(--label); border-top: 2px solid var(--ink); padding-top: 8px; }
+.slip { background: var(--white); border: 2px solid var(--ink); position: relative; padding: 24px 22px 0; }
+.slip legend { position: absolute; top: -12px; left: 14px; background: var(--paper); padding: 0 8px; font: 700 14px var(--head); }
+.slip fieldset { border: 0; margin: 0; padding: 0; }
+.route { position: relative; padding-left: 30px; }
+.route::before { content: ""; position: absolute; left: 9px; top: 26px; height: 60px; width: 3px; background: var(--ink); transform-origin: top; animation: draw 700ms ease-out both; }
+@keyframes draw { from { transform: scaleY(0); } }
+.stop { position: relative; padding: 4px 0 10px; }
+.stop::before { content: ""; position: absolute; left: -27px; top: 30px; width: 14px; height: 14px; border-radius: 50%; background: var(--white); border: 3px solid var(--ink); }
+.stop.to::before { background: var(--tape); border-color: var(--tape); }
+label.lbl { display: block; font: 600 13px var(--head); color: var(--label); }
+.slip input, .slip select { width: 100%; border: 0; border-bottom: 1.5px solid var(--ink); padding: 10px 0; min-height: 44px; font: 600 16px var(--head); color: var(--ink); background: transparent; border-radius: 0; }
+.slip input::placeholder { color: var(--muted); }
+.slip input:focus, .slip select:focus { outline: none; border-bottom: 3px solid var(--tape-text); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin-top: 6px; }
+.more { margin-top: 14px; border: 1px dashed var(--label); padding: 10px 12px; font-size: 15px; }
+.more summary { font-weight: 700; cursor: pointer; min-height: 28px; }
+.more ul { margin: 8px 0 0; padding-left: 18px; color: #4a5257; }
+.radio { margin: 16px 0 18px; font-weight: 600; font-size: 15px; display: flex; flex-wrap: wrap; gap: 8px 12px; border: 0; padding: 0; }
+.radio label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border: 1.5px solid var(--rule); cursor: pointer; }
+.radio input { accent-color: var(--ink); width: 18px; height: 18px; min-height: 0; }
+.radio label:has(input:checked) { border-color: var(--ink); }
+.slip button { display: block; width: calc(100% + 44px); margin: 0 -22px; border: 0; background: var(--ink); color: #fff; font: 700 16px var(--head); padding: 17px; cursor: pointer; }
+.slip button:hover { background: #2b2f32; }
+.next { margin: 0 -22px; padding: 12px 22px; background: var(--soft); font-size: 14px; color: #3b4247; }
+.section { padding-block: 44px; border-top: 1px solid var(--rule); }
+h2 { font: 800 clamp(28px, 3.4vw, 34px)/1.05 var(--head); font-stretch: 85%; letter-spacing: -.02em; margin: 0 0 18px; }
+.svc-list { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 40px; }
+.svc-list li { break-inside: avoid; padding: 14px 0; border-bottom: 1px solid var(--rule); display: flex; justify-content: space-between; gap: 16px; }
+.svc-list b { font-size: 18px; }
+.svc-list span { color: #4a5257; text-align: right; }
+.svc-list a { color: var(--ink); }
+.std { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 32px; align-items: start; }
+.std img { aspect-ratio: 4/5; object-fit: cover; width: 100%; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; min-width: 520px; }
+th { text-align: left; font-weight: 600; color: var(--label); border-bottom: 2px solid var(--ink); padding: 8px 10px 8px 0; }
+td { padding: 12px 10px 12px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+td:first-child { font-weight: 700; }
+td code { font: 13px var(--mono); }
+.chip { display: inline-block; font-size: 13px; border: 1px solid var(--ink); padding: 1px 7px; margin: 2px 4px 2px 0; }
+.label-card { margin-top: 20px; display: inline-grid; grid-template-columns: auto auto; border: 2px solid var(--ink); font: 13px var(--mono); background: var(--white); }
+.label-card div { padding: 6px 12px; border-right: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+.label-card div:nth-child(2n) { border-right: 0; font-weight: 600; }
+.label-card .tapebar { grid-column: 1 / -1; background: var(--tape); border: 0; font-weight: 700; letter-spacing: .2em; text-align: center; }
+.price { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+.price ol { margin: 0; padding: 0; list-style: none; counter-reset: p; }
+.price ol li { counter-increment: p; display: grid; grid-template-columns: 34px 1fr; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+.price ol li::before { content: counter(p); font: 600 14px var(--mono); color: var(--tape-text); }
+.price ol li > div { min-width: 0; }
+.price ol b { display: block; }
+.price ol span { color: #4a5257; font-size: 15px; }
+.inc { border: 2px solid var(--ink); background: var(--white); padding: 18px; }
+.inc h3 { margin: 0 0 8px; font-size: 18px; }
+.inc ul { margin: 0 0 12px; padding-left: 18px; }
+.checklist { list-style: none; margin: 0; padding: 0; max-width: 780px; }
+.checklist li { display: grid; grid-template-columns: 30px 220px 1fr; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--rule); align-items: baseline; }
+.checklist li::before { content: "✓"; font-weight: 800; color: var(--tape-text); }
+.checklist b { font-size: 17px; }
+.checklist b small { display: block; font-weight: 500; font-size: 13px; color: var(--label); }
+.checklist span { color: #4a5257; }
+.claims { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 2px solid var(--ink); }
+.claims div { padding: 16px 20px 16px 0; }
+.claims b { display: block; font-size: 17px; margin-bottom: 4px; }
+.claims p { margin: 0; color: #4a5257; font-size: 15px; }
+.foot { padding-block: 28px; background: var(--ink); color: #c7ccd0; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 14px; }
+.mbar { display: none; }
+
+/* Final (after elephant test): the price block gets the brand's paperwork treatment */
+.quote-sheet { border: 2px solid var(--ink); background: var(--white); font: 14px var(--mono); align-self: start; }
+.qs-head { display: flex; justify-content: space-between; padding: 10px 14px; border-bottom: 2px solid var(--ink); font-weight: 600; letter-spacing: .1em; }
+.qs-head span:last-child { color: var(--muted); font-weight: 500; }
+.qs-row, .qs-total { display: flex; justify-content: space-between; gap: 12px; padding: 10px 14px; border-bottom: 1px dashed var(--rule); }
+.qs-row span:first-child { font-family: var(--head); font-size: 15px; }
+.qs-total { border-bottom: 2px solid var(--ink); font-weight: 600; }
+.qs-total span:first-child { font-family: var(--head); font-size: 15px; font-weight: 700; }
+.quote-sheet .tapebar { background: var(--tape); font-weight: 700; letter-spacing: .08em; text-align: center; padding: 8px 10px; font-size: 12px; }
+/* Name already contains "Packers & Movers"? hide the subline */
+.wordmark.no-sub small { display: none; }
+/* Review layer: highlight promises that the owner must confirm */
+.claims-on [data-claim] { outline: 2px dashed #b3261e; outline-offset: 2px; position: relative; }
+.claims-on [data-claim]::after { content: "Confirm: " attr(data-claim); position: absolute; left: 0; top: 100%; z-index: 5; margin-top: 4px; background: #b3261e; color: #fff; font: 600 11px/1.3 var(--head); padding: 2px 6px; white-space: nowrap; }
+/* Fragment mode for the elephant test */
+.frag-mode body { background: var(--paper); }
+.frag-mode .frame > *:not(.frag-target), .frag-mode .frag-hide { display: none !important; }
+.frag-mode .frame { border: 0; margin: 0; max-width: none; }
+
+@media (prefers-reduced-motion: reduce) { .route::before { animation: none; } }
+@media (max-width: 760px) {
+  .frame { margin: 0; border: 0; }
+  .pad { padding-inline: 16px; }
+  /* Phones: the sticky bottom bar carries Call/WhatsApp, so the header gives the full width to the name. */
+  .bar nav, .bar .call { display: none; }
+  .wordmark { font-size: 18px; max-width: none; }
+  .hero { grid-template-columns: 1fr; grid-template-areas: "copy" "form" "proof"; gap: 24px; padding-block: 24px 32px; }
+  .lede { font-size: 16px; }
+  .evidence { grid-template-columns: 1fr; }
+  .evidence img { width: 100%; }
+  .grid2 { grid-template-columns: 1fr; gap: 4px; }
+  .svc-list { columns: 1; }
+  .svc-list li { flex-direction: column; gap: 2px; }
+  .svc-list span { text-align: left; }
+  .std, .price { grid-template-columns: 1fr; }
+  .std img { aspect-ratio: 16/10; }
+  .checklist li { grid-template-columns: 24px 1fr; }
+  .checklist span { grid-column: 2; }
+  .claims { grid-template-columns: 1fr; }
+  .mbar { display: grid; grid-template-columns: 1fr 1fr; position: sticky; bottom: 0; background: var(--white); border-top: 2px solid var(--ink); }
+  .mbar a { padding: 14px; min-height: 48px; text-align: center; font-weight: 700; color: var(--ink); text-decoration: none; }
+  .mbar a + a { border-left: 1px solid var(--rule); }
+}
+</style>
+<script>
+  // Review helpers (not part of the design): ?claims=1, ?name=..., #frag-<name>
+  const qs = new URLSearchParams(location.search);
+  if (qs.get('claims') === '1') document.documentElement.classList.add('claims-on');
+  if (location.hash.startsWith('#frag-')) document.documentElement.classList.add('frag-mode');
+</script>
+</head>
+<body>
+<div class="frame">
+  <header class="bar pad" data-frag="header">
+    <a class="wordmark" href="#" style="color:inherit;text-decoration:none"><span id="brand">Brandname</span><small>Packers &amp; Movers</small></a>
+    <nav aria-label="Main"><a href="#">Services</a><a href="#">How we pack</a><a href="#">Prices</a><a href="#">Contact</a></nav>
+    <div class="call"><small>Call or WhatsApp</small>90000 00000</div>
+  </header>
+
+  <section class="hero pad" data-frag="hero">
+    <div class="copy">
+      <h1 class="what">Packers &amp; movers in Mumbai, Thane and Navi Mumbai</h1>
+      <p class="display">Every room <em>labelled.</em> Every carton listed.</p>
+      <p class="lede"><span data-claim="item list before packing">We list your things before we pack them</span>, <span data-claim="room labels on cartons">label every carton by room</span>, and <span data-claim="written, itemised quote">tell you in writing what the price includes</span>.</p>
+    </div>
+    <form class="slip" data-frag="form" onsubmit="event.preventDefault()">
+      <fieldset>
+        <legend>Your move</legend>
+        <div class="route">
+          <div class="stop"><label class="lbl" for="from">From</label><input id="from" placeholder="e.g. Andheri West" autocomplete="off"></div>
+          <div class="stop to"><label class="lbl" for="to">To</label><input id="to" placeholder="e.g. Powai or Pune" autocomplete="off"></div>
+        </div>
+        <div class="grid2">
+          <div><label class="lbl" for="size">Home or office size</label><select id="size"><option>1 RK</option><option>1 BHK</option><option selected>2 BHK</option><option>3 BHK</option><option>4 BHK+</option><option>Office</option></select></div>
+          <div><label class="lbl" for="type">Move type</label><select id="type"><option>Household</option><option>Office</option><option>Car / bike only</option></select></div>
+          <div><label class="lbl" for="name">Name</label><input id="name" autocomplete="name" placeholder="Your name"></div>
+          <div><label class="lbl" for="mobile">Mobile</label><input id="mobile" inputmode="tel" autocomplete="tel-national" placeholder="10-digit mobile"></div>
+        </div>
+        <details class="more"><summary>Add details (optional)</summary><ul><li>Approx. distance in km</li><li>Also moving a car or bike</li><li>Need storage</li></ul></details>
+        <fieldset class="radio"><legend class="lbl" style="position:static;padding:0;background:none;width:100%;margin-bottom:6px">When should we call?</legend>
+          <label><input type="radio" name="when" checked> Now</label>
+          <label><input type="radio" name="when"> At a time I choose</label>
+        </fieldset>
+        <button type="submit">Request a callback</button>
+        <p class="next">We call to understand your move, then send <span data-claim="written quote after call">a written quote</span>. You decide after that.</p>
+      </fieldset>
+    </form>
+    <figure class="evidence frag-hide-mobile" data-frag="photo">
+      <img src="https://images.unsplash.com/photo-1786026632781-5d580ee117c6?w=500&h=375&fit=crop&q=70" alt="A packer labelling a sealed carton">
+      <figcaption>Each carton gets a room, a number and a handling mark before it leaves the house. <em style="color:var(--muted)">Reference photo – replace with your own.</em></figcaption>
+    </figure>
+  </section>
+
+  <section class="section pad">
+    <h2>What we move</h2>
+    <ul class="svc-list">
+      <li><b data-claim="service offered">Homes</b><span>1 RK to bungalow, within the city</span></li>
+      <li><b data-claim="service offered"><a href="#">Offices</a></b><span data-claim="after-hours work">Workstations and files, after hours</span></li>
+      <li><b data-claim="service offered">Out of Mumbai</b><span>One item list, door to door</span></li>
+      <li><b data-claim="service offered">Cars &amp; bikes</b><span>With your move or on their own</span></li>
+    </ul>
+  </section>
+
+  <section class="section pad" data-frag="price">
+    <h2>What decides your price</h2>
+    <div class="price">
+      <ol>
+        <li><div><b>How much you're moving</b><span>Worked out from the item list, not guessed.</span></div></li>
+        <li><div><b>Floors and lifts</b><span>Stairs without a lift take more people and time.</span></div></li>
+        <li><div><b>Distance and route</b><span>Within the city, or out of Mumbai.</span></div></li>
+        <li><div><b>Packing level</b><span>Standard, or extra protection for fragile items.</span></div></li>
+        <li><div><b>Date</b><span>Month-ends and weekends are busiest.</span></div></li>
+      </ol>
+      <div class="quote-sheet" data-frag="quote" aria-label="Example of what a written quote lists">
+        <div class="qs-head"><span>WRITTEN QUOTE</span><span>EXAMPLE</span></div>
+        <div class="qs-row"><span>Packing material</span><span>₹ —</span></div>
+        <div class="qs-row"><span>Labour: packing, loading, unloading</span><span>₹ —</span></div>
+        <div class="qs-row"><span>Transport</span><span>₹ —</span></div>
+        <div class="qs-row"><span>Extras, each named</span><span>₹ —</span></div>
+        <div class="qs-total"><span>Total, before the move</span><span>₹ —</span></div>
+        <div class="tapebar" data-claim="no charges added on the day">NOTHING ADDED ON THE DAY WITHOUT YOUR OK</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section pad" data-frag="pack">
+    <h2>How we pack</h2>
+    <div class="std">
+      <div style="min-width:0" data-claim="these materials are used">
+        <div class="table-wrap" data-frag="table"><table>
+          <thead><tr><th>Item</th><th>Materials</th><th>Label</th></tr></thead>
+          <tbody>
+            <tr><td>Glass &amp; crockery</td><td><span class="chip">paper</span><span class="chip">bubble wrap</span><span class="chip">cell box</span></td><td><code>FRAGILE · THIS SIDE UP</code></td></tr>
+            <tr><td>Sofa</td><td><span class="chip">foam corners</span><span class="chip">stretch film</span><span class="chip">corrugated sheet</span></td><td><code>LIVING · 1/1</code></td></tr>
+            <tr><td>TV</td><td><span class="chip">screen guard</span><span class="chip">TV carton</span></td><td><code>FRAGILE · LIVING</code></td></tr>
+          </tbody>
+        </table></div>
+        <div class="label-card" data-frag="label" aria-label="Example carton label"><div>FROM</div><div>ANDHERI W</div><div>TO</div><div>POWAI</div><div>ROOM</div><div>KITCHEN</div><div>CARTON</div><div>07 / 42</div><div class="tapebar">FRAGILE</div></div>
+      </div>
+      <img data-frag="packphoto" src="https://images.unsplash.com/photo-1769355104335-acef3aa4c9b6?w=640&h=800&fit=crop&q=70" alt="Cartons, bubble wrap and packing material laid out">
+    </div>
+  </section>
+
+  <section class="section pad" data-frag="mumbai">
+    <h2>Mumbai rules we plan for</h2>
+    <ul class="checklist">
+      <li data-claim="NOC support"><b>Society NOC<small>Permission letter from your society</small></b><span>We send crew and vehicle details in advance so you can get it.</span></li>
+      <li data-claim="lift-slot planning"><b>Lift slots</b><span>The move is timed around your building's rules.</span></li>
+      <li data-claim="truck-timing planning"><b>Truck entry</b><span>Loading planned around city traffic timings.</span></li>
+      <li data-claim="monsoon packing"><b>Monsoon</b><span>Weather-proof wrapping from June to September.</span></li>
+    </ul>
+  </section>
+
+  <section class="section pad" data-frag="damage">
+    <h2>If something is damaged</h2>
+    <div class="claims" data-claim="damage process">
+      <div><b>1. Check together</b><p>We unload against the item list, with you.</p></div>
+      <div><b>2. Note it on the list</b><p>Anything damaged is written down before we leave.</p></div>
+      <div><b>3. Resolved in writing</b><p>Repair, replacement or claim, as agreed in your quote.</p></div>
+    </div>
+  </section>
+
+  <footer class="foot pad"><span>Brandname · Mumbai</span><span>Call · WhatsApp · Email</span></footer>
+  <nav class="mbar" aria-label="Contact"><a href="#">Call</a><a href="#">WhatsApp</a></nav>
+</div>
+<script>
+  const n = qs.get('name'); if (n) { document.getElementById('brand').textContent = n; if (/packers|movers/i.test(n)) document.querySelector('.wordmark').classList.add('no-sub'); }
+  if (location.hash.startsWith('#frag-')) {
+    const key = location.hash.slice(6);
+    const el = document.querySelector(`[data-frag="${key}"]`);
+    if (el) {
+      // Show only the chosen component, with no brand name visible.
+      let top = el; while (top.parentElement && !top.parentElement.classList.contains('frame')) top = top.parentElement;
+      top.classList.add('frag-target');
+      [...top.querySelectorAll('[data-frag]')].forEach(x => { if (x !== el && !x.contains(el) && !el.contains(x)) x.classList.add('frag-hide'); });
+      top.querySelectorAll('h1, .wordmark').forEach(x => { if (!el.contains(x) || x.classList.contains('wordmark')) x.classList.add('frag-hide'); });
+      if (key !== 'hero') top.querySelectorAll('.copy').forEach(x => { if (!x.contains(el)) x.classList.add('frag-hide'); });
+    }
+  }
+</script>
+</body>
+</html>

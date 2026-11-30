@@ -1,0 +1,699 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creative Territories</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&family=IBM+Plex+Mono:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Hanken+Grotesk:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Frame: neutral review document. Each territory below styles itself in its own scope. */
+:root {
+  --frame-bg: #f3f4f3;
+  --frame-ink: #17191a;
+  --frame-muted: #5d6463;
+  --frame-line: #d9dddb;
+  --frame-card: #ffffff;
+  --frame-accent: #2b5fd9;
+  --ok: #1d7a4f; --warn: #a15c00; --bad: #b3261e;
+  --sans: 'Inter', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--frame-bg); color: var(--frame-ink); font: 15px/1.6 var(--sans); }
+img { max-width: 100%; display: block; }
+.wrap { max-width: 1240px; margin: 0 auto; padding-inline: max(16px, 3vw); }
+h1, h2, h3, h4 { text-wrap: balance; margin: 0 0 .4em; line-height: 1.15; }
+p { margin: 0 0 .9em; }
+a { color: var(--frame-accent); }
+:focus-visible { outline: 3px solid var(--frame-accent); outline-offset: 2px; }
+
+.doc-head { padding-block: 40px 24px; border-bottom: 1px solid var(--frame-line); background: var(--frame-card); }
+.doc-head .meta { font: 500 12px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--frame-muted); }
+.doc-head h1 { font-size: clamp(28px, 4vw, 40px); margin-top: 8px; }
+.doc-head p { max-width: 72ch; color: var(--frame-muted); }
+.toc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.toc a { padding: 8px 14px; border: 1px solid var(--frame-line); border-radius: 8px; background: var(--frame-bg); color: var(--frame-ink); text-decoration: none; font-weight: 600; font-size: 14px; }
+.toc a:hover { border-color: var(--frame-ink); }
+.note { margin-top: 18px; padding: 12px 16px; border-left: 3px solid var(--warn); background: #fff7e8; font-size: 14px; max-width: 90ch; }
+
+/* Territory review chrome (shared) */
+.territory { padding-block: 56px; border-bottom: 1px solid var(--frame-line); }
+.t-label { font: 600 12px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--frame-muted); margin-bottom: 6px; }
+.t-title { font-size: clamp(26px, 3.4vw, 36px); }
+.t-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin-top: 22px; }
+.panel { background: var(--frame-card); border: 1px solid var(--frame-line); border-radius: 10px; padding: 18px; min-width: 0; }
+.panel h4 { font: 600 12px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--frame-muted); margin-bottom: 10px; }
+.panel ul { margin: 0; padding-left: 18px; }
+.panel li { margin-bottom: 4px; }
+.attrs { display: grid; grid-template-columns: 160px 1fr; gap: 6px 16px; font-size: 14px; }
+.attrs dt { color: var(--frame-muted); font-weight: 600; }
+.attrs dd { margin: 0; }
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
+.sw { border-radius: 8px; overflow: hidden; border: 1px solid var(--frame-line); font: 12px/1.35 var(--mono); }
+.sw b { display: block; height: 64px; }
+.sw span { display: block; padding: 6px 8px; background: #fff; }
+.contrast { margin-top: 12px; font: 12px/1.6 var(--mono); }
+.contrast div { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px dashed var(--frame-line); padding: 3px 0; }
+.pass { color: var(--ok); font-weight: 600; } .fail { color: var(--bad); font-weight: 600; } .large { color: var(--warn); font-weight: 600; }
+.photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+.photos figure { margin: 0; }
+.photos img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 6px; background: #ddd; }
+.photos figcaption { font-size: 12px; color: var(--frame-muted); margin-top: 4px; }
+.sketch-label { font: 600 12px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--frame-muted); margin: 28px 0 10px; }
+.sketch-row { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 18px; align-items: start; }
+.phone { width: 300px; max-width: 100%; border: 10px solid #1d1f20; border-radius: 30px; overflow: hidden; background: #fff; }
+.phone-inner { height: 560px; overflow: auto; }
+.redteam { margin-top: 22px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+.score { width: 100%; border-collapse: collapse; font-size: 14px; }
+.score td, .score th { padding: 6px 8px; border-bottom: 1px solid var(--frame-line); text-align: left; }
+.score td:last-child, .score th:last-child { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.verdict { font-weight: 700; }
+
+@media (max-width: 900px) { .sketch-row { grid-template-columns: 1fr; } .attrs { grid-template-columns: 1fr; } .attrs dt { margin-top: 6px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* ===================== Territory 1: Packed & Logged ===================== */
+.t1 {
+  --paper: #f7f7f4; --ink: #16181a; --tape: #e8590c; --label: #4d5c69; --kraft: #c69b6d; --rule: #d6d8d4;
+  --t1-head: 'Archivo', system-ui, sans-serif; --t1-mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+.t1 .demo { background: var(--paper); color: var(--ink); border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; font: 15px/1.55 var(--t1-head); }
+.t1 .tape { height: 14px; background: repeating-linear-gradient(90deg, var(--tape) 0 22px, #f07a37 22px 24px); transform-origin: left; animation: tape-in 900ms cubic-bezier(.2,.7,.2,1) both; }
+@keyframes tape-in { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.t1 .bar { display: flex; justify-content: space-between; align-items: center; padding: 14px 28px; border-bottom: 1px solid var(--rule); font: 500 12px var(--t1-mono); }
+.t1 .bar strong { font: 800 18px/1 var(--t1-head); font-stretch: 112%; letter-spacing: -.01em; }
+.t1 .hero { display: grid; grid-template-columns: 1.2fr 1fr; gap: 32px; padding: 40px 28px; }
+.t1 .eyebrow { font: 500 12px var(--t1-mono); text-transform: uppercase; letter-spacing: .1em; color: var(--label); }
+.t1 .demo h2 { font: 800 clamp(32px, 4.2vw, 54px)/1 var(--t1-head); font-stretch: 85%; letter-spacing: -.02em; margin: 12px 0 16px; text-transform: uppercase; }
+.t1 .demo h2 em { font-style: normal; color: var(--tape); }
+.t1 .lede { max-width: 46ch; color: #3b4247; }
+.t1 .ledger { margin-top: 18px; border-top: 2px solid var(--ink); font: 13px var(--t1-mono); }
+.t1 .ledger div { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--rule); }
+.t1 .ledger b { color: var(--tape); }
+.t1 .slip { background: #fff; border: 2px solid var(--ink); position: relative; }
+.t1 .slip::before { content: "MOVE SLIP"; position: absolute; top: -11px; left: 14px; background: var(--paper); padding: 0 8px; font: 600 12px var(--t1-mono); letter-spacing: .1em; }
+.t1 .slip-row { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--rule); }
+.t1 .slip-cell { padding: 12px 14px; border-right: 1px solid var(--rule); min-width: 0; }
+.t1 .slip-cell:last-child { border-right: 0; }
+.t1 .slip-cell small { display: block; font: 600 12px var(--t1-mono); letter-spacing: .08em; color: var(--label); }
+.t1 .slip-cell span { display: block; font-weight: 600; margin-top: 4px; color: #8a9296; }
+.t1 .slip button { width: 100%; border: 0; background: var(--ink); color: #fff; font: 700 15px var(--t1-head); padding: 15px; text-transform: uppercase; letter-spacing: .06em; cursor: pointer; }
+.t1 .slip button:hover { background: var(--tape); color: var(--ink); }
+.t1 .section { padding: 28px; border-top: 1px solid var(--rule); }
+.t1 .section h3 { font: 800 22px var(--t1-head); font-stretch: 90%; text-transform: uppercase; }
+.t1 .standard { width: 100%; border-collapse: collapse; font-size: 14px; }
+.t1 .standard th { text-align: left; font: 600 12px var(--t1-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--label); border-bottom: 2px solid var(--ink); padding: 8px 10px 8px 0; }
+.t1 .standard td { padding: 10px 10px 10px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.t1 .standard td:first-child { font-weight: 700; }
+.t1 .chip { display: inline-block; font: 500 12px var(--t1-mono); border: 1px solid var(--ink); padding: 1px 6px; margin: 2px 4px 2px 0; }
+.t1 .services { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 2px solid var(--ink); }
+.t1 .svc { padding: 16px 16px 16px 0; border-bottom: 1px solid var(--rule); }
+.t1 .svc .no { font: 600 12px var(--t1-mono); color: var(--tape); }
+.t1 .svc h4 { font: 700 17px var(--t1-head); text-transform: none; letter-spacing: 0; color: var(--ink); margin: 4px 0; }
+.t1 .svc p { font-size: 14px; color: #4a5257; margin: 0; }
+.t1 .label-card { display: inline-grid; grid-template-columns: auto auto; gap: 0; border: 2px solid var(--ink); font: 12px var(--t1-mono); background: #fff; }
+.t1 .label-card div { padding: 6px 10px; border-right: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+.t1 .label-card div:nth-child(2n) { border-right: 0; font-weight: 600; }
+.t1 .label-card .fragile { grid-column: 1 / -1; background: var(--tape); color: var(--ink); font-weight: 700; text-align: center; border: 0; letter-spacing: .2em; }
+.t1 .phone .hero { grid-template-columns: 1fr; padding: 20px 16px; gap: 22px; }
+.t1 .phone h2 { font-size: 34px; }
+.t1 .phone .bar { padding: 12px 16px; }
+
+/* ===================== Territory 2: City Lines ===================== */
+.t2 {
+  --night: #0f1b26; --signal: #ffc72c; --platform: #e3e7ea; --route: #12a3a3; --brick: #c8452c; --t2-white: #ffffff;
+  --t2-head: 'Barlow Condensed', system-ui, sans-serif; --t2-body: 'Barlow', system-ui, sans-serif;
+}
+.t2 .demo { background: var(--night); color: var(--t2-white); border-radius: 4px; overflow: hidden; font: 16px/1.55 var(--t2-body); }
+.t2 .bar { display: flex; justify-content: space-between; align-items: center; padding: 14px 28px; border-bottom: 1px solid #23313e; }
+.t2 .bar strong { font: 800 24px/1 var(--t2-head); text-transform: uppercase; letter-spacing: .02em; }
+.t2 .bar strong i { font-style: normal; color: var(--signal); }
+.t2 .bar span { font: 600 15px var(--t2-head); letter-spacing: .06em; text-transform: uppercase; color: var(--signal); }
+.t2 .hero { position: relative; padding: 40px 28px 34px; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: end; }
+.t2 .hero-photo { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: .28; }
+.t2 .hero > :not(.hero-photo) { position: relative; }
+.t2 .board { display: inline-block; background: var(--signal); color: var(--night); font: 800 15px var(--t2-head); letter-spacing: .1em; text-transform: uppercase; padding: 4px 10px; }
+.t2 .demo h2 { font: 800 clamp(40px, 5.6vw, 72px)/.92 var(--t2-head); text-transform: uppercase; margin: 14px 0; }
+.t2 .demo h2 span { color: var(--signal); }
+.t2 .lede { color: #c9d3da; max-width: 44ch; }
+.t2 .route-card { background: var(--t2-white); color: var(--night); padding: 20px; }
+.t2 .route { position: relative; padding-left: 30px; }
+.t2 .route::before { content: ""; position: absolute; left: 9px; top: 14px; bottom: 14px; width: 4px; background: var(--route); transform-origin: top; animation: route-in 1.2s ease-out both; }
+@keyframes route-in { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.t2 .stop { position: relative; padding: 8px 0 14px; }
+.t2 .stop::before { content: ""; position: absolute; left: -27px; top: 12px; width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 4px solid var(--route); }
+.t2 .stop small { display: block; font: 700 13px var(--t2-head); letter-spacing: .08em; text-transform: uppercase; color: #5a6670; }
+.t2 .stop .field { border-bottom: 2px solid var(--night); padding: 4px 0; font-weight: 600; color: #8b959c; }
+.t2 .route-card button { width: 100%; margin-top: 8px; border: 0; background: var(--signal); color: var(--night); font: 800 20px var(--t2-head); text-transform: uppercase; letter-spacing: .04em; padding: 12px; cursor: pointer; }
+.t2 .route-card button:hover { background: var(--night); color: var(--signal); }
+.t2 .section { padding: 28px; background: var(--platform); color: var(--night); }
+.t2 .section h3 { font: 800 30px var(--t2-head); text-transform: uppercase; }
+.t2 .rules { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border-top: 4px solid var(--night); }
+.t2 .rule { padding: 14px 14px 14px 0; }
+.t2 .rule b { display: block; font: 800 20px var(--t2-head); text-transform: uppercase; }
+.t2 .rule p { font-size: 14px; margin: 4px 0 0; color: #33414c; }
+.t2 .lines { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.t2 .line { background: var(--t2-white); padding: 16px; border-top: 6px solid var(--route); }
+.t2 .line:nth-child(2) { border-top-color: var(--brick); }
+.t2 .line:nth-child(3) { border-top-color: var(--signal); }
+.t2 .line b { font: 800 22px var(--t2-head); text-transform: uppercase; }
+.t2 .line p { font-size: 14px; margin: 4px 0 0; }
+.t2 .phone .hero { grid-template-columns: 1fr; padding: 22px 16px; }
+.t2 .phone h2 { font-size: 46px; }
+.t2 .phone .bar { padding: 12px 16px; }
+
+/* ===================== Territory 3: Careful Hands ===================== */
+.t3 {
+  --linen: #f4f5f1; --moss: #22402f; --film: #a9cfe0; --clay: #b5633d; --t3-ink: #1c2420; --stone: #dfe2dc;
+  --t3-head: 'Bricolage Grotesque', system-ui, sans-serif; --t3-body: 'Hanken Grotesk', system-ui, sans-serif;
+}
+.t3 .demo { background: var(--linen); color: var(--t3-ink); border-radius: 4px; overflow: hidden; font: 16px/1.6 var(--t3-body); }
+.t3 .bar { display: flex; justify-content: space-between; align-items: center; padding: 16px 28px; }
+.t3 .bar strong { font: 700 22px var(--t3-head); color: var(--moss); letter-spacing: -.02em; }
+.t3 .bar span { font-weight: 600; color: var(--moss); }
+.t3 .hero { display: grid; grid-template-columns: 1fr 1.05fr; gap: 0; }
+.t3 .hero-copy { padding: 36px 28px; align-self: center; }
+.t3 .demo h2 { font: 700 clamp(32px, 4.2vw, 52px)/1.02 var(--t3-head); letter-spacing: -.03em; color: var(--moss); margin: 0 0 14px; font-variation-settings: "opsz" 96; }
+.t3 .lede { max-width: 42ch; color: #3e4a43; }
+.t3 .hero-img { min-height: 360px; background-size: cover; background-position: center; }
+.t3 .sentence { margin-top: 18px; background: #fff; border-radius: 14px; padding: 18px; font-size: 18px; line-height: 2.1; box-shadow: 0 1px 0 var(--stone); }
+.t3 .blank { display: inline-block; min-width: 96px; border-bottom: 2px solid var(--clay); color: var(--clay); font-weight: 600; padding: 0 4px; line-height: 1.4; }
+.t3 .sentence button { display: block; margin-top: 10px; border: 0; border-radius: 999px; background: var(--moss); color: #fff; font: 600 16px var(--t3-body); padding: 12px 22px; cursor: pointer; }
+.t3 .sentence button:hover { background: var(--clay); }
+.t3 .section { padding: 30px 28px; }
+.t3 .section h3 { font: 700 28px var(--t3-head); letter-spacing: -.02em; color: var(--moss); }
+.t3 .sofa { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.t3 .sofa figure { margin: 0; }
+.t3 .sofa img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; }
+.t3 .sofa figcaption { font-size: 14px; margin-top: 8px; }
+.t3 .sofa figcaption b { display: block; color: var(--moss); }
+.t3 .promise { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.t3 .promise div { background: #fff; border-radius: 12px; padding: 16px; }
+.t3 .promise b { color: var(--moss); display: block; font-family: var(--t3-head); font-size: 18px; }
+.t3 .phone .hero { grid-template-columns: 1fr; }
+.t3 .phone .hero-img { min-height: 200px; order: -1; }
+.t3 .phone .hero-copy { padding: 20px 16px; }
+.t3 .phone h2 { font-size: 32px; }
+.t3 .phone .bar { padding: 12px 16px; }
+
+/* Recommendation */
+.reco { padding-block: 56px; }
+.reco-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; margin-top: 18px; }
+.cmp-wrap { overflow-x: auto; margin-top: 18px; }
+.cmp { border-collapse: collapse; width: 100%; min-width: 720px; background: #fff; font-size: 14px; }
+.cmp th, .cmp td { border: 1px solid var(--frame-line); padding: 8px 10px; text-align: left; vertical-align: top; }
+.cmp th { background: #eceeed; }
+.cmp .num { text-align: center; font-variant-numeric: tabular-nums; font-weight: 600; }
+
+@media (max-width: 760px) {
+  .t1 .hero, .t2 .hero, .t3 .hero { grid-template-columns: 1fr; }
+  .t1 .services, .t2 .rules, .t2 .lines, .t3 .sofa, .t3 .promise { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header class="doc-head">
+  <div class="wrap">
+    <div class="meta">Phase 3 · Light creative exploration · Gate 3 review · 30 Nov 2026</div>
+    <h1>Three creative territories for a Mumbai moving company</h1>
+    <p>Each territory is a different answer to one question: <strong>what should a customer believe about this company within five seconds?</strong> They are built from the Phase 0 hypotheses (price transparency, showing the packing method, Mumbai-specific competence, calm contact design), not from verified research, because research and positioning were closed by owner decision.</p>
+    <p>The sketches are directions, not designs. Copy is illustrative and makes <strong>no factual claims</strong> about the business. Words like "inventory" or "survey" describe practices to confirm with the owner before they appear on the real site.</p>
+    <nav class="toc" aria-label="Territories">
+      <a href="#t1">1 · Packed &amp; Logged</a>
+      <a href="#t2">2 · City Lines</a>
+      <a href="#t3">3 · Careful Hands</a>
+      <a href="#compare">Comparison &amp; recommendation</a>
+    </nav>
+    <p class="note"><strong>About the photos:</strong> all reference photos are free Unsplash images used to show a photographic <em>direction</em>. None show this company. A real shoot is required before launch, whichever territory is chosen.</p>
+  </div>
+</header>
+
+<!-- ===================================================================== -->
+<section class="territory t1" id="t1">
+  <div class="wrap">
+    <div class="t-label">Territory 1 · Operational transparency + method</div>
+    <h2 class="t-title">Packed &amp; Logged</h2>
+    <p style="max-width:80ch"><strong>Thesis:</strong> customers fear surprise charges and damage because they can't see what movers actually do. This territory makes the work visible. Its visual language comes from the move's own paperwork and materials: carton labels, inventory sheets, packing tape and move slips. Trust comes from showing the method and the paperwork, not from badges.</p>
+
+    <div class="t-grid">
+      <div class="panel">
+        <h4>Definition</h4>
+        <dl class="attrs">
+          <dt>Perception</dt><dd>"These people are organised. I'll know what's happening and what I'm paying for."</dd>
+          <dt>Personality</dt><dd>Precise, plain-spoken, calm, accountable</dd>
+          <dt>Typography</dt><dd>Archivo (variable width) – condensed uppercase for headlines; IBM Plex Mono for labels, numbers and references</dd>
+          <dt>Colour</dt><dd>Paper white and carbon ink; one tape-orange signal; label grey-blue and kraft as material accents</dd>
+          <dt>Photography</dt><dd>Close, documentary: hands taping, wrapping corners, labelled cartons, materials laid out. Daylight, no posing</dd>
+          <dt>Layout</dt><dd>Ruled grid, ledger rows, tables; strong left alignment; content in labelled blocks</dd>
+          <dt>Graphic devices</dt><dd>Tape strip, carton label (FROM / TO / ROOM / CARTON 07 OF 42), checklist rows, move-slip form</dd>
+          <dt>Icons</dt><dd>Very few; replaced by labels and numbers</dd>
+          <dt>Motion</dt><dd>Tape strip draws once on load; checklist ticks as form steps complete. Nothing loops</dd>
+          <dt>Mobile</dt><dd>Ledger rows stack naturally; move slip becomes a two-column form; tables become labelled lists</dd>
+        </dl>
+      </div>
+      <div class="panel">
+        <h4>Palette</h4>
+        <div class="swatches" data-pairs='[["#16181a","#f7f7f4","Ink on paper"],["#4d5c69","#f7f7f4","Label grey on paper"],["#16181a","#e8590c","Ink on tape orange"],["#e8590c","#f7f7f4","Orange text on paper"],["#ffffff","#16181a","White on ink"]]'>
+          <div class="sw"><b style="background:#f7f7f4"></b><span>Paper<br>#F7F7F4</span></div>
+          <div class="sw"><b style="background:#16181a"></b><span>Carbon ink<br>#16181A</span></div>
+          <div class="sw"><b style="background:#e8590c"></b><span>Tape<br>#E8590C</span></div>
+          <div class="sw"><b style="background:#4d5c69"></b><span>Label<br>#4D5C69</span></div>
+          <div class="sw"><b style="background:#c69b6d"></b><span>Kraft<br>#C69B6D</span></div>
+        </div>
+        <div class="contrast"></div>
+        <h4 style="margin-top:16px">Type specimen</h4>
+        <div style="font:800 34px/1 'Archivo';font-stretch:85%;text-transform:uppercase">Every room labelled</div>
+        <div style="font:500 13px 'IBM Plex Mono';margin-top:8px;letter-spacing:.06em">CARTON 07 / 42 · KITCHEN · FRAGILE</div>
+        <div style="font:400 15px/1.55 'Archivo';margin-top:8px">Body copy in Archivo at normal width reads cleanly at small sizes and keeps a technical tone.</div>
+      </div>
+      <div class="panel">
+        <h4>Photography direction</h4>
+        <div class="photos">
+          <figure><img src="https://images.unsplash.com/photo-1758351507026-71ad3645cb43?w=400&h=300&fit=crop&q=70" alt="Carton sealed with red fragile tape" loading="lazy"><figcaption>Sealed and marked</figcaption></figure>
+          <figure><img src="https://images.unsplash.com/photo-1786026632781-5d580ee117c6?w=400&h=300&fit=crop&q=70" alt="Person labelling a packed carton" loading="lazy"><figcaption>Labelling as a step</figcaption></figure>
+          <figure><img src="https://images.unsplash.com/photo-1769355104335-acef3aa4c9b6?w=400&h=300&fit=crop&q=70" alt="Cartons and packing material laid out" loading="lazy"><figcaption>Materials, laid out</figcaption></figure>
+          <figure><img src="https://images.unsplash.com/photo-1760376208573-49ee415fc66c?w=400&h=300&fit=crop&q=70" alt="Tape dispenser with packing tape" loading="lazy"><figcaption>Tools, close up</figcaption></figure>
+        </div>
+      </div>
+    </div>
+
+    <div class="sketch-label">Sketch · Hero, enquiry, service and trust (desktop + mobile)</div>
+    <div class="sketch-row">
+      <div class="demo">
+        <div class="tape" aria-hidden="true"></div>
+        <div class="bar"><strong>BRANDNAME</strong><span>CALL 90000 00000 · WHATSAPP</span></div>
+        <div class="hero">
+          <div>
+            <div class="eyebrow">Household &amp; office moves · Mumbai</div>
+            <h2>Every room <em>labelled.</em><br>Every carton listed.</h2>
+            <p class="lede">We list your things before we pack them, label every carton by room, and tell you in writing what the price includes.</p>
+            <div class="ledger" aria-label="How a move works">
+              <div><b>01</b><span>Survey – in person or video</span><span>Day 0</span></div>
+              <div><b>02</b><span>Written quote, line by line</span><span>Day 1</span></div>
+              <div><b>03</b><span>Pack, list, label, load</span><span>Move day</span></div>
+              <div><b>04</b><span>Unload and check the list together</span><span>Move day</span></div>
+            </div>
+          </div>
+          <div class="slip">
+            <div class="slip-row"><div class="slip-cell"><small>FROM</small><span>Andheri West</span></div><div class="slip-cell"><small>TO</small><span>Powai</span></div></div>
+            <div class="slip-row"><div class="slip-cell"><small>HOME SIZE</small><span>2 BHK</span></div><div class="slip-cell"><small>MOVE TYPE</small><span>Household</span></div></div>
+            <div class="slip-row"><div class="slip-cell"><small>NAME</small><span>Your name</span></div><div class="slip-cell"><small>MOBILE</small><span>98XXXXXXXX</span></div></div>
+            <div class="slip-row"><div class="slip-cell" style="grid-column:1/-1"><small>CALL ME</small><span>○ Now &nbsp;&nbsp; ○ At a time I choose</span></div></div>
+            <button type="button">Request a callback</button>
+          </div>
+        </div>
+        <div class="section">
+          <h3>Services</h3>
+          <div class="services">
+            <div class="svc"><div class="no">S-01</div><h4>Household moves</h4><p>1 RK to bungalow, within the city.</p></div>
+            <div class="svc"><div class="no">S-02</div><h4>Office moves</h4><p>Workstations and files, after hours.</p></div>
+            <div class="svc"><div class="no">S-03</div><h4>Intercity</h4><p>Out of Mumbai, one inventory end to end.</p></div>
+          </div>
+        </div>
+        <div class="section">
+          <h3>The packing standard</h3>
+          <table class="standard">
+            <thead><tr><th>Item</th><th>How it's packed</th><th>Label</th></tr></thead>
+            <tbody>
+              <tr><td>Glass &amp; crockery</td><td><span class="chip">paper</span><span class="chip">bubble</span><span class="chip">cell box</span></td><td>FRAGILE · THIS SIDE UP</td></tr>
+              <tr><td>Sofa</td><td><span class="chip">foam corners</span><span class="chip">stretch film</span><span class="chip">corrugated</span></td><td>LIVING · 1 of 1</td></tr>
+              <tr><td>TV</td><td><span class="chip">screen guard</span><span class="chip">TV carton</span></td><td>FRAGILE · LIVING</td></tr>
+            </tbody>
+          </table>
+          <p style="font-size:13px;color:#5d6463;margin-top:10px">Illustrative – real materials list to be confirmed with the business.</p>
+          <div class="label-card" aria-label="Example carton label">
+            <div>FROM</div><div>ANDHERI W</div><div>TO</div><div>POWAI</div><div>ROOM</div><div>KITCHEN</div><div>CARTON</div><div>07 / 42</div><div class="fragile">FRAGILE</div>
+          </div>
+        </div>
+      </div>
+      <div class="phone" aria-label="Mobile sketch"><div class="phone-inner demo">
+        <div class="tape" aria-hidden="true"></div>
+        <div class="bar"><strong>BRANDNAME</strong><span>CALL</span></div>
+        <div class="hero">
+          <div><div class="eyebrow">Mumbai · Household &amp; office</div><h2>Every room <em>labelled.</em></h2><p class="lede">Listed before packing. Price in writing.</p></div>
+          <div class="slip">
+            <div class="slip-row"><div class="slip-cell"><small>FROM</small><span>Andheri W</span></div><div class="slip-cell"><small>TO</small><span>Powai</span></div></div>
+            <div class="slip-row"><div class="slip-cell"><small>NAME</small><span>Name</span></div><div class="slip-cell"><small>MOBILE</small><span>98XXX</span></div></div>
+            <button type="button">Request a callback</button>
+          </div>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="redteam">
+      <div class="panel">
+        <h4>Red-team review</h4>
+        <ul>
+          <li><strong>Could look cold or bureaucratic</strong> for families moving homes. Fix: warm, human photography and plain, friendly copy alongside the ledger.</li>
+          <li><strong>The label motif can turn into a gimmick</strong> if it appears everywhere. Limit it to the hero, the form and the packing standard.</li>
+          <li><strong>Depends on a real method.</strong> If the business doesn't actually list and label, this direction becomes a false claim. <em>Must be confirmed.</em></li>
+          <li>Condensed uppercase headlines lose readability at length. Keep headlines to 6 words or fewer.</li>
+          <li>Orange text on paper fails AA for small text (see contrast). Use orange only on large type, fills or tape.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h4>Score (1–5)</h4>
+        <table class="score">
+          <tr><td>Credibility (evidence-led)</td><td>5</td></tr>
+          <tr><td>Differentiation from competitors</td><td>5</td></tr>
+          <tr><td>Mumbai relevance</td><td>3</td></tr>
+          <tr><td>Conversion clarity</td><td>4</td></tr>
+          <tr><td>Feasible without a big shoot</td><td>4</td></tr>
+          <tr><td>Risk of cliché (5 = low risk)</td><td>4</td></tr>
+          <tr><th>Total / 30</th><th>25</th></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<section class="territory t2" id="t2">
+  <div class="wrap">
+    <div class="t-label">Territory 2 · Contemporary urban movement</div>
+    <h2 class="t-title">City Lines</h2>
+    <p style="max-width:80ch"><strong>Thesis:</strong> moving in Mumbai is its own problem: society NOCs, lift slots, truck entry hours, narrow lanes and the monsoon. This territory claims local competence, using the city's own wayfinding language of route maps, station boards and signage. A move is presented as a route from origin to destination, with stops along the way.</p>
+
+    <div class="t-grid">
+      <div class="panel">
+        <h4>Definition</h4>
+        <dl class="attrs">
+          <dt>Perception</dt><dd>"They know Mumbai. They've done my building, my lane, my timing problem before."</dd>
+          <dt>Personality</dt><dd>Energetic, direct, local, confident</dd>
+          <dt>Typography</dt><dd>Barlow Condensed (signage-like) for headlines and labels; Barlow for body</dd>
+          <dt>Colour</dt><dd>Night ink and signal yellow (station-board contrast); route teal and brick as line colours; platform grey for surfaces</dd>
+          <dt>Photography</dt><dd>Mumbai streets, buildings and lanes at human scale; the truck in context; real neighbourhoods, not skyline postcards</dd>
+          <dt>Layout</dt><dd>Strong horizontal bands, like boards and platforms; big type; route diagrams as structure</dd>
+          <dt>Graphic devices</dt><dd>Route line with stops (origin → stages → destination); board labels; coloured line rules for services</dd>
+          <dt>Icons</dt><dd>Wayfinding-style pictograms, used sparingly</dd>
+          <dt>Motion</dt><dd>The route line draws from origin to destination once both are entered, confirming the input</dd>
+          <dt>Mobile</dt><dd>The route form is naturally vertical, so it works well on phones; bands stack</dd>
+        </dl>
+      </div>
+      <div class="panel">
+        <h4>Palette</h4>
+        <div class="swatches" data-pairs='[["#ffffff","#0f1b26","White on night"],["#ffc72c","#0f1b26","Signal on night"],["#0f1b26","#ffc72c","Night on signal"],["#0f1b26","#e3e7ea","Night on platform"],["#12a3a3","#ffffff","Route teal on white"]]'>
+          <div class="sw"><b style="background:#0f1b26"></b><span>Night<br>#0F1B26</span></div>
+          <div class="sw"><b style="background:#ffc72c"></b><span>Signal<br>#FFC72C</span></div>
+          <div class="sw"><b style="background:#12a3a3"></b><span>Route<br>#12A3A3</span></div>
+          <div class="sw"><b style="background:#c8452c"></b><span>Brick<br>#C8452C</span></div>
+          <div class="sw"><b style="background:#e3e7ea"></b><span>Platform<br>#E3E7EA</span></div>
+        </div>
+        <div class="contrast"></div>
+        <h4 style="margin-top:16px">Type specimen</h4>
+        <div style="font:800 40px/.95 'Barlow Condensed';text-transform:uppercase">Andheri → Powai</div>
+        <div style="font:700 14px 'Barlow Condensed';letter-spacing:.1em;text-transform:uppercase;margin-top:8px">Lift slot · Society NOC · Truck entry 10 pm</div>
+        <div style="font:400 15px/1.55 'Barlow';margin-top:8px">Barlow keeps body copy friendly and readable while the condensed cut carries the signage voice.</div>
+      </div>
+      <div class="panel">
+        <h4>Photography direction</h4>
+        <div class="photos">
+          <figure><img src="https://images.unsplash.com/photo-1675740870255-1d190083a4f8?w=400&h=300&fit=crop&q=70" alt="Narrow Mumbai street lined with tall buildings" loading="lazy"><figcaption>Lanes at human scale</figcaption></figure>
+          <figure><img src="https://images.unsplash.com/photo-1706961121517-a4d78c3ce3cc?w=400&h=300&fit=crop&q=70" alt="Old building with a bridge in Mumbai" loading="lazy"><figcaption>Old and new buildings</figcaption></figure>
+          <figure><img src="https://images.unsplash.com/photo-1594146032116-80033545b0b8?w=400&h=300&fit=crop&q=70" alt="High-rise residential towers" loading="lazy"><figcaption>Tower societies</figcaption></figure>
+          <figure><img src="https://images.unsplash.com/photo-1654689874708-d126d09e8d70?w=400&h=300&fit=crop&q=70" alt="Mumbai local train at a station" loading="lazy"><figcaption>Wayfinding language</figcaption></figure>
+        </div>
+      </div>
+    </div>
+
+    <div class="sketch-label">Sketch · Hero, enquiry, service and trust (desktop + mobile)</div>
+    <div class="sketch-row">
+      <div class="demo">
+        <div class="bar"><strong>BRAND<i>NAME</i></strong><span>Call · WhatsApp</span></div>
+        <div class="hero">
+          <div class="hero-photo" style="background-image:url('https://images.unsplash.com/photo-1675740870255-1d190083a4f8?w=1200&q=60')" aria-hidden="true"></div>
+          <div>
+            <span class="board">Mumbai · Thane · Navi Mumbai</span>
+            <h2>Your move,<br><span>planned for Mumbai.</span></h2>
+            <p class="lede">Society permissions, lift slots, truck entry hours and monsoon packing are part of the plan from the first call.</p>
+          </div>
+          <div class="route-card">
+            <div class="route">
+              <div class="stop"><small>From</small><div class="field">Andheri West</div></div>
+              <div class="stop"><small>To</small><div class="field">Powai</div></div>
+              <div class="stop"><small>Home size</small><div class="field">2 BHK</div></div>
+              <div class="stop"><small>Your mobile</small><div class="field">98XXXXXXXX</div></div>
+            </div>
+            <button type="button">Plan my move</button>
+          </div>
+        </div>
+        <div class="section">
+          <h3>Mumbai rules we plan for</h3>
+          <div class="rules">
+            <div class="rule"><b>Society NOC</b><p>Crew and vehicle details sent in advance.</p></div>
+            <div class="rule"><b>Lift slots</b><p>Move booked around your building's timings.</p></div>
+            <div class="rule"><b>Truck entry</b><p>Routes and timings that respect city rules.</p></div>
+            <div class="rule"><b>Monsoon</b><p>Weather-proof wrapping June to September.</p></div>
+          </div>
+          <p style="font-size:13px;color:#4a5761;margin-top:10px">Illustrative – each item must be confirmed as a real practice.</p>
+        </div>
+        <div class="section" style="padding-top:0">
+          <div class="lines">
+            <div class="line"><b>City line</b><p>Moves within Mumbai metro.</p></div>
+            <div class="line"><b>Intercity line</b><p>Mumbai to other cities.</p></div>
+            <div class="line"><b>Office line</b><p>Business moves, after hours.</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="phone" aria-label="Mobile sketch"><div class="phone-inner demo">
+        <div class="bar"><strong>BRAND<i>NAME</i></strong><span>Call</span></div>
+        <div class="hero">
+          <div class="hero-photo" style="background-image:url('https://images.unsplash.com/photo-1675740870255-1d190083a4f8?w=600&q=60')" aria-hidden="true"></div>
+          <div><span class="board">Mumbai metro</span><h2>Your move, <span>planned for Mumbai.</span></h2></div>
+          <div class="route-card">
+            <div class="route">
+              <div class="stop"><small>From</small><div class="field">Andheri W</div></div>
+              <div class="stop"><small>To</small><div class="field">Powai</div></div>
+            </div>
+            <button type="button">Plan my move</button>
+          </div>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="redteam">
+      <div class="panel">
+        <h4>Red-team review</h4>
+        <ul>
+          <li><strong>Yellow and black reads as "caution" or cheap</strong> when overused, and is close to taxi/train clichés. Keep yellow for labels and one button.</li>
+          <li><strong>City photos say nothing about care.</strong> They show where, not how well. This needs handling photography as well.</li>
+          <li><strong>Limits growth.</strong> If the business does a lot of intercity work, a strongly Mumbai-local identity undersells it.</li>
+          <li>The dark hero with a photo underneath risks contrast problems. The overlay has to be checked on real photos.</li>
+          <li>Big condensed type can feel loud next to calmer competitors. Good for being remembered, risky for feeling premium.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h4>Score (1–5)</h4>
+        <table class="score">
+          <tr><td>Credibility (evidence-led)</td><td>3</td></tr>
+          <tr><td>Differentiation from competitors</td><td>4</td></tr>
+          <tr><td>Mumbai relevance</td><td>5</td></tr>
+          <tr><td>Conversion clarity</td><td>5</td></tr>
+          <tr><td>Feasible without a big shoot</td><td>4</td></tr>
+          <tr><td>Risk of cliché (5 = low risk)</td><td>2</td></tr>
+          <tr><th>Total / 30</th><th>23</th></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<section class="territory t3" id="t3">
+  <div class="wrap">
+    <div class="t-label">Territory 3 · Human-centred craftsmanship</div>
+    <h2 class="t-title">Careful Hands</h2>
+    <p style="max-width:80ch"><strong>Thesis:</strong> people aren't anxious about logistics. They're anxious about <em>their things</em>: grandmother's crockery, the TV, the sofa they saved for. This territory is about the handling itself, shown through close, calm photography of the work, and an enquiry that reads like a conversation rather than a form.</p>
+
+    <div class="t-grid">
+      <div class="panel">
+        <h4>Definition</h4>
+        <dl class="attrs">
+          <dt>Perception</dt><dd>"They'll treat my things the way I would."</dd>
+          <dt>Personality</dt><dd>Warm, attentive, reassuring, unhurried</dd>
+          <dt>Typography</dt><dd>Bricolage Grotesque (characterful, soft) for headings; Hanken Grotesk for body</dd>
+          <dt>Colour</dt><dd>Linen ground, deep moss for text and buttons; stretch-film blue and clay as material accents</dd>
+          <dt>Photography</dt><dd>Hands at work: wrapping, lifting, placing. Homes before and after. Natural light, real interiors, no posed smiles</dd>
+          <dt>Layout</dt><dd>Large photography beside short copy; generous whitespace; photo sequences that explain a process</dd>
+          <dt>Graphic devices</dt><dd>Photo sequences ("what happens to your sofa"); the fill-in-the-blank enquiry sentence</dd>
+          <dt>Icons</dt><dd>Almost none; photography carries meaning</dd>
+          <dt>Motion</dt><dd>Gentle cross-fade between sequence photos when tapped; no scroll effects</dd>
+          <dt>Mobile</dt><dd>Photo first, then copy; the sentence form wraps naturally</dd>
+        </dl>
+      </div>
+      <div class="panel">
+        <h4>Palette</h4>
+        <div class="swatches" data-pairs='[["#22402f","#f4f5f1","Moss on linen"],["#1c2420","#f4f5f1","Ink on linen"],["#ffffff","#22402f","White on moss"],["#b5633d","#ffffff","Clay on white"],["#1c2420","#a9cfe0","Ink on film blue"]]'>
+          <div class="sw"><b style="background:#f4f5f1"></b><span>Linen<br>#F4F5F1</span></div>
+          <div class="sw"><b style="background:#22402f"></b><span>Moss<br>#22402F</span></div>
+          <div class="sw"><b style="background:#a9cfe0"></b><span>Film<br>#A9CFE0</span></div>
+          <div class="sw"><b style="background:#b5633d"></b><span>Clay<br>#B5633D</span></div>
+          <div class="sw"><b style="background:#1c2420"></b><span>Ink<br>#1C2420</span></div>
+        </div>
+        <div class="contrast"></div>
+        <h4 style="margin-top:16px">Type specimen</h4>
+        <div style="font:700 34px/1.02 'Bricolage Grotesque';letter-spacing:-.03em;color:#22402f">Packed the way you would.</div>
+        <div style="font:400 16px/1.6 'Hanken Grotesk';margin-top:8px">Hanken Grotesk is open and friendly, comfortable for longer explanations of how things are handled.</div>
+      </div>
+      <div class="panel">
+        <h4>Photography direction</h4>
+        <div class="photos">
+          <figure><img src="https://images.unsplash.com/photo-1541544181051-e46607bc22a4?w=400&h=300&fit=crop&q=70" alt="Hand holding a small box marked fragile" loading="lazy"><figcaption>Small things matter</figcaption></figure>
+          <figure><img src="https://images.unsplash.com/photo-1573763665563-6e377217d29b?w=400&h=300&fit=crop&q=70" alt="Person wrapping items in paper" loading="lazy"><figcaption>Wrapping, close</figcaption></figure>
+          <figure><img src="https://images.unsplash.com/photo-1714647211963-fa82bd5b3a7a?w=400&h=300&fit=crop&q=70" alt="Two people laying a rug in a new home" loading="lazy"><figcaption>Setting up at the new place</figcaption></figure>
+          <figure><img src="https://images.unsplash.com/photo-1730154838368-c37b1fdebcf6?w=400&h=300&fit=crop&q=70" alt="Packed boxes and plants in a home" loading="lazy"><figcaption>A real home, mid-move</figcaption></figure>
+        </div>
+      </div>
+    </div>
+
+    <div class="sketch-label">Sketch · Hero, enquiry, service and trust (desktop + mobile)</div>
+    <div class="sketch-row">
+      <div class="demo">
+        <div class="bar"><strong>brandname</strong><span>Call us</span></div>
+        <div class="hero">
+          <div class="hero-copy">
+            <h2>Packed the way you would pack it yourself.</h2>
+            <p class="lede">With the time, the materials and the hands to do it properly.</p>
+            <div class="sentence">
+              We're moving a <span class="blank">2 BHK</span> from <span class="blank">Andheri</span> to <span class="blank">Powai</span>. Call me <span class="blank">now</span> on <span class="blank">98XXXXXXXX</span>.
+              <button type="button">Request a callback</button>
+            </div>
+          </div>
+          <div class="hero-img" style="background-image:url('https://images.unsplash.com/photo-1573763665563-6e377217d29b?w=900&q=65')" role="img" aria-label="Hands wrapping household items"></div>
+        </div>
+        <div class="section">
+          <h3>What happens to your things</h3>
+          <div class="sofa">
+            <figure><img src="https://images.unsplash.com/photo-1541544181051-e46607bc22a4?w=300&h=300&fit=crop&q=65" alt="" loading="lazy"><figcaption><b>Fragile first</b>Wrapped individually</figcaption></figure>
+            <figure><img src="https://images.unsplash.com/photo-1758351507026-71ad3645cb43?w=300&h=300&fit=crop&q=65" alt="" loading="lazy"><figcaption><b>Sealed &amp; marked</b>So nobody guesses</figcaption></figure>
+            <figure><img src="https://images.unsplash.com/photo-1757837593538-b4a8654132f1?w=300&h=300&fit=crop&q=65" alt="" loading="lazy"><figcaption><b>Loaded in order</b>Heavy low, fragile high</figcaption></figure>
+            <figure><img src="https://images.unsplash.com/photo-1714647211963-fa82bd5b3a7a?w=300&h=300&fit=crop&q=65" alt="" loading="lazy"><figcaption><b>Placed, not dropped</b>Room by room</figcaption></figure>
+          </div>
+        </div>
+        <div class="section" style="padding-top:0">
+          <div class="promise">
+            <div><b>Home moves</b>From one room to a whole bungalow.</div>
+            <div><b>Office moves</b>Planned around your working week.</div>
+          </div>
+        </div>
+      </div>
+      <div class="phone" aria-label="Mobile sketch"><div class="phone-inner demo">
+        <div class="bar"><strong>brandname</strong><span>Call</span></div>
+        <div class="hero">
+          <div class="hero-img" style="background-image:url('https://images.unsplash.com/photo-1573763665563-6e377217d29b?w=600&q=60')" role="img" aria-label="Hands wrapping household items"></div>
+          <div class="hero-copy">
+            <h2>Packed the way you would.</h2>
+            <div class="sentence" style="font-size:16px">Moving a <span class="blank">2 BHK</span> from <span class="blank">Andheri</span> to <span class="blank">Powai</span>.<button type="button">Request a callback</button></div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="redteam">
+      <div class="panel">
+        <h4>Red-team review</h4>
+        <ul>
+          <li><strong>Lives or dies on real photography.</strong> With stock photos it becomes the generic "caring brand" look the mandate warns about.</li>
+          <li><strong>Closest to what AI-generated and template sites already do:</strong> soft colours, big lifestyle photos, friendly grotesque. Hard to make distinctive.</li>
+          <li><strong>Can feel soft rather than competent.</strong> Office clients and cost-conscious customers may want more structure and facts.</li>
+          <li>The fill-in-the-blank form is charming but harder to make accessible and to validate. It needs careful design.</li>
+          <li>Clay on white is borderline for small text. Use clay only for accents.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h4>Score (1–5)</h4>
+        <table class="score">
+          <tr><td>Credibility (evidence-led)</td><td>3</td></tr>
+          <tr><td>Differentiation from competitors</td><td>3</td></tr>
+          <tr><td>Mumbai relevance</td><td>2</td></tr>
+          <tr><td>Conversion clarity</td><td>4</td></tr>
+          <tr><td>Feasible without a big shoot</td><td>2</td></tr>
+          <tr><td>Risk of cliché (5 = low risk)</td><td>2</td></tr>
+          <tr><th>Total / 30</th><th>16</th></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<section class="reco" id="compare">
+  <div class="wrap">
+    <div class="t-label">Comparison &amp; recommendation</div>
+    <h2 class="t-title">How the three compare</h2>
+    <div class="cmp-wrap">
+      <table class="cmp">
+        <thead><tr><th>Criterion</th><th>1 · Packed &amp; Logged</th><th>2 · City Lines</th><th>3 · Careful Hands</th></tr></thead>
+        <tbody>
+          <tr><td>Credibility</td><td class="num">5</td><td class="num">3</td><td class="num">3</td></tr>
+          <tr><td>Differentiation</td><td class="num">5</td><td class="num">4</td><td class="num">3</td></tr>
+          <tr><td>Mumbai relevance</td><td class="num">3</td><td class="num">5</td><td class="num">2</td></tr>
+          <tr><td>Conversion clarity</td><td class="num">4</td><td class="num">5</td><td class="num">4</td></tr>
+          <tr><td>Feasibility without a shoot</td><td class="num">4</td><td class="num">4</td><td class="num">2</td></tr>
+          <tr><td>Cliché risk (5 = low)</td><td class="num">4</td><td class="num">2</td><td class="num">2</td></tr>
+          <tr><th>Total / 30</th><th class="num">25</th><th class="num">23</th><th class="num">16</th></tr>
+          <tr><td>Main dependency</td><td>Business really lists and labels</td><td>Business really handles Mumbai logistics</td><td>Real photography</td></tr>
+          <tr><td>Biggest risk</td><td>Feels cold</td><td>Feels loud or cheap</td><td>Feels generic</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="reco-grid">
+      <div class="panel">
+        <h4>Recommendation</h4>
+        <p><strong>Territory 1, Packed &amp; Logged, as the base,</strong> borrowing two elements from Territory 2:</p>
+        <ul>
+          <li>the <strong>From → To route</strong> as the structure of the enquiry form (the clearest way to start a quote), and</li>
+          <li>a short <strong>"Mumbai rules we plan for"</strong> block (society NOC, lift slots, truck entry, monsoon) as local proof.</li>
+        </ul>
+        <p style="margin-top:10px">This answers the category's main weakness, credibility, with evidence, and is distinctive without being loud. Territory 3's handling photography is worth keeping as the <em>shoot brief</em>, not as the visual identity.</p>
+      </div>
+      <div class="panel">
+        <h4>Conditions before Gate 3 approval</h4>
+        <ul>
+          <li>Owner confirms the business actually does a pre-move survey, item listing and room labelling (or is willing to). Otherwise Territory 2 becomes the base.</li>
+          <li>Owner confirms which Mumbai logistics (NOC, lift, truck timings, monsoon packing) the team handles.</li>
+          <li>Brand name is known, or we keep a neutral wordmark placeholder through design.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h4>Rejected ideas (and why)</h4>
+        <ul>
+          <li><strong>Premium luxury relocation</strong>: no evidence the business serves that segment; it risks alienating ordinary customers.</li>
+          <li><strong>Tech-enabled logistics dashboard</strong>: implies tracking systems we can't verify; looks like SaaS.</li>
+          <li><strong>3D truck / box illustration style</strong>: on the mandate's prohibited list.</li>
+          <li><strong>Current prototype look (teal + orange cards)</strong>: generic icon-card grids, no point of view.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+// Compute WCAG contrast ratios for each palette's key pairs.
+function lum(hex) {
+  const c = hex.replace('#', '').match(/.{2}/g).map(h => parseInt(h, 16) / 255)
+    .map(v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+}
+function ratio(a, b) {
+  const [l1, l2] = [lum(a), lum(b)].sort((x, y) => y - x);
+  return (l1 + 0.05) / (l2 + 0.05);
+}
+document.querySelectorAll('.swatches[data-pairs]').forEach(sw => {
+  const out = sw.nextElementSibling;
+  JSON.parse(sw.dataset.pairs).forEach(([fg, bg, name]) => {
+    const r = ratio(fg, bg);
+    const cls = r >= 4.5 ? 'pass' : r >= 3 ? 'large' : 'fail';
+    const txt = r >= 4.5 ? 'AA' : r >= 3 ? 'AA large only' : 'Fail';
+    const row = document.createElement('div');
+    row.innerHTML = `<span>${name}</span><span class="${cls}">${r.toFixed(2)}:1 ${txt}</span>`;
+    out.appendChild(row);
+  });
+});
+</script>
+</body>
+</html>

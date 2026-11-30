@@ -1,0 +1,75 @@
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { telHref, useSettings, waHref } from '../lib/settings'
+import Icon from './Icon'
+
+const BUBBLE_KEY = 'se_call_bubble_closed'
+
+/**
+ * Blinking "Call Now" button (with a closable bubble) and WhatsApp button on desktop;
+ * sticky Call / WhatsApp / Quote bar on mobile.
+ */
+export default function FloatingActions() {
+  const s = useSettings()
+  const [bubble, setBubble] = useState(false)
+
+  // Show the bubble a few seconds after load, unless the visitor closed it this session.
+  useEffect(() => {
+    let closed = false
+    try {
+      closed = sessionStorage.getItem(BUBBLE_KEY) === '1'
+    } catch {
+      /* storage blocked */
+    }
+    if (closed) return
+    const t = setTimeout(() => setBubble(true), 2500)
+    return () => clearTimeout(t)
+  }, [])
+
+  const closeBubble = () => {
+    setBubble(false)
+    try {
+      sessionStorage.setItem(BUBBLE_KEY, '1')
+    } catch {
+      /* ignore */
+    }
+  }
+
+  return (
+    <>
+      <div className="float-stack">
+        <a className="wa-float" href={waHref(s.whatsapp)} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp">
+          <Icon name="whatsapp" size={26} />
+        </a>
+        <div className="call-float">
+          {bubble && (
+            <div className="call-float__bubble" role="status">
+              <a href={telHref(s.phone)}>
+                <span aria-hidden="true">👋</span> <strong>Call Now!</strong>
+              </a>
+              <button onClick={closeBubble} aria-label="Close">
+                ×
+              </button>
+            </div>
+          )}
+          <a className="call-float__btn" href={telHref(s.phone)} aria-label={`Call ${s.phone}`}>
+            <Icon name="phone" size={26} />
+            <span className="call-float__badge">1</span>
+          </a>
+        </div>
+      </div>
+
+      <div className="mobile-bar">
+        <a href={telHref(s.phone)} className="mobile-bar__call">
+          <Icon name="phone" size={20} /> Call
+        </a>
+        <a href={waHref(s.whatsapp)} target="_blank" rel="noreferrer">
+          <Icon name="whatsapp" size={20} /> WhatsApp
+        </a>
+        <Link to="/get-quote" className="mobile-bar__primary">
+          Free Quote
+        </Link>
+      </div>
+    </>
+  )
+}
