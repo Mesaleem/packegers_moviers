@@ -5,6 +5,7 @@ import Brand from './Brand'
 import Icon from './Icon'
 
 const links = [
+  { to: '/', label: 'Home' },
   { to: '/services', label: 'Services' },
   { to: '/about', label: 'About' },
   { to: '/contact', label: 'Contact' },
@@ -42,7 +43,7 @@ export default function Header() {
 
         <nav className={`nav ${open ? 'nav--open' : ''}`} aria-label="Main">
           {links.map((l) => (
-            <NavLink key={l.to} to={l.to} className={({ isActive }) => `nav__link ${isActive ? 'is-active' : ''}`}>
+            <NavLink key={l.to} to={l.to} end={l.to === '/'} className={({ isActive }) => `nav__link ${isActive ? 'is-active' : ''}`}>
               {l.label}
             </NavLink>
           ))}
