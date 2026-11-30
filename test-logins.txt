@@ -1,0 +1,47 @@
+MUMBAI MOVERS - TEST LOGINS (local development only)
+=====================================================
+Do not use these on a live server. Do not share this file outside the team.
+Created: 30 Nov 2026
+
+WEBSITE
+  URL ............ http://127.0.0.1:5173
+
+ADMIN PANEL
+  URL ............ http://127.0.0.1:5173/admin
+  Email .......... admin@shifteasy.test
+  Password ....... 38pbG4uAGbcVE9sC
+
+API
+  URL ............ http://127.0.0.1:8000/api/v1
+
+DATABASE (XAMPP MySQL / MariaDB)
+  Host ........... 127.0.0.1
+  Port ........... 3307
+  Database ....... mumbai_movers
+  Username ....... root
+  Password ....... (empty - XAMPP default)
+  phpMyAdmin ..... http://localhost/phpmyadmin  (start Apache in XAMPP; server 127.0.0.1:3307)
+
+DATABASE EXPORT
+  File ........... database-export\mumbai_movers.sql
+  Contains ....... all tables and data, incl. 30 demo leads, 2 demo messages,
+                   3 sample testimonials, 7 services, 43 areas, settings, the admin user.
+
+  To import on another machine (creates the 'mumbai_movers' database):
+    C:\xampp\mysql\bin\mysql.exe -h 127.0.0.1 -P 3307 -u root < database-export\mumbai_movers.sql
+  Then in api\.env set DB_HOST / DB_PORT / DB_DATABASE / DB_USERNAME / DB_PASSWORD,
+  and run:  php artisan config:clear
+
+START THE SITE
+  1. Start MySQL in the XAMPP control panel
+  2. php D:\Projects\MumbaiMovers\api\artisan serve --host=127.0.0.1 --port=8000
+  3. npm --prefix D:\Projects\MumbaiMovers\web run dev
+
+CREATE / RESET AN ADMIN
+  cd D:\Projects\MumbaiMovers\api
+  php artisan admin:create someone@yourcompany.in --name="Your Name"
+
+BEFORE GOING LIVE
+  - Delete the admin@shifteasy.test user and create real admins
+  - Set a strong MySQL password and update api\.env
+  - Delete this file
