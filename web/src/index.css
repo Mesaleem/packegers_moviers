@@ -60,7 +60,7 @@ h3 { font-size: 18px; font-weight: 700; line-height: 1.25; }
 button, input, select, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--tape-text); outline-offset: 2px; }
 
-.container { width: 100%; max-width: 1200px; margin: 0 auto; padding-inline: max(16px, 2.5vw); }
+.container { width: 100%; margin: 0 auto; padding-inline: max(16px, 4vw); }
 .container--narrow { max-width: 860px; }
 .center { text-align: center; }
 .muted { color: var(--muted); }
@@ -136,14 +136,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .pill { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--label); font-size: 15px; }
 .hero h1 { margin: 12px 0 18px; }
 .hero h1 span { color: var(--tape); }
-.hero__lead { max-width: 48ch; font-size: 18px; color: var(--ink-2); }
-.hero__ticks { list-style: none; margin: 22px 0 26px; padding: 0; border-top: 2px solid var(--ink); max-width: 520px; }
+.hero__lead { max-width: 62ch; font-size: 18px; color: var(--ink-2); }
+.hero__ticks { list-style: none; margin: 22px 0 26px; padding: 0; border-top: 2px solid var(--ink); }
 .hero__ticks li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--rule); font-weight: 600; }
 .hero__ticks svg { color: var(--tape-text); }
 .hero__ctas { display: flex; flex-wrap: wrap; gap: 12px; }
 
 /* Evidence photo with caption (proof, not decoration) */
-.evidence { margin: 0; display: grid; grid-template-columns: 220px 1fr; gap: 16px; align-items: end; max-width: 560px; }
+.evidence { margin: 0; display: grid; grid-template-columns: 220px 1fr; gap: 16px; align-items: end; }
 .evidence img { width: 220px; aspect-ratio: 4/3; object-fit: cover; background: var(--paper-2); }
 .evidence figcaption { font-size: 14px; color: var(--label); border-top: 2px solid var(--ink); padding-top: 8px; }
 
