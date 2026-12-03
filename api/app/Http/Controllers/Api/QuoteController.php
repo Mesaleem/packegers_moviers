@@ -42,6 +42,7 @@ class QuoteController extends Controller
             'distance_km' => ['nullable', 'integer', 'min:0', 'max:20000'],
             'needs_vehicle_transport' => ['boolean'],
             'needs_storage' => ['boolean'],
+            'notes' => ['nullable', 'string', 'max:2000'], // items to move, in the customer's words
             'callback_type' => ['required', Rule::in(['now', 'scheduled'])],
             'callback_at' => ['nullable', 'required_if:callback_type,scheduled', 'date', 'after:now', 'before:+60 days'],
             'consent' => ['accepted'],
@@ -58,6 +59,7 @@ class QuoteController extends Controller
             'callback_at.required_if' => 'Please pick a date and time for the callback.',
             'callback_at.after' => 'Callback time must be in the future.',
             'consent.accepted' => 'Please accept to continue.',
+            'notes.max' => 'Please keep the item list under 2000 characters.',
             'captcha.required' => 'Enter the captcha.',
         ]);
 

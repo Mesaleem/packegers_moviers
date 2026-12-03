@@ -20,6 +20,12 @@ export default function Footer() {
             <a href={telHref(s.phone)}>
               <Icon name="phone" size={18} /> {s.phone}
             </a>
+            {s.extra_phones.map((p, i) => (
+              <a href={telHref(p.number)} key={i}>
+                <Icon name="phone" size={18} /> {p.number}
+                {p.label ? ` (${p.label})` : ''}
+              </a>
+            ))}
             <a href={waHref(s.whatsapp)} target="_blank" rel="noreferrer">
               <Icon name="whatsapp" size={18} /> WhatsApp: +{s.whatsapp}
             </a>

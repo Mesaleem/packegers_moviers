@@ -14,7 +14,7 @@ class SettingsController extends Controller
 {
     public function show(): JsonResponse
     {
-        return response()->json(['data' => [...SiteSettings::company(), ...SiteSettings::mail()]]);
+        return response()->json(['data' => [...SiteSettings::company(), ...SiteSettings::map(), ...SiteSettings::mail()]]);
     }
 
     public function update(Request $request): JsonResponse
@@ -32,9 +32,18 @@ class SettingsController extends Controller
             'phone' => ['sometimes', 'required', 'string', 'max:30', 'regex:/^[0-9+\-\s()]{8,30}$/'],
             'whatsapp' => ['sometimes', 'required', 'regex:/^\d{10,15}$/'],
             'email' => ['sometimes', 'required', 'email', 'max:150'],
+            'extra_phones' => ['sometimes', 'array', 'max:5'],
+            'extra_phones.*.label' => ['nullable', 'string', 'max:40'],
+            'extra_phones.*.number' => ['required', 'string', 'max:30', 'regex:/^[0-9+\-\s()]{8,30}$/'],
             'address' => ['sometimes', 'nullable', 'string', 'max:300'],
             'hours' => ['sometimes', 'nullable', 'string', 'max:100'],
             'gstin' => ['sometimes', 'nullable', 'string', 'max:20'],
+            // Map
+            'map_enabled' => ['sometimes', 'boolean'],
+            'map_lat' => ['sometimes', 'nullable', 'numeric', 'between:-90,90', 'required_with:map_lng'],
+            'map_lng' => ['sometimes', 'nullable', 'numeric', 'between:-180,180', 'required_with:map_lat'],
+            'map_address' => ['sometimes', 'nullable', 'string', 'max:300'],
+            'map_label' => ['sometimes', 'nullable', 'string', 'max:120'],
             // Email
             'mail_enabled' => ['sometimes', 'boolean'],
             'mail_host' => ['sometimes', 'nullable', 'string', 'max:150'],
@@ -54,6 +63,13 @@ class SettingsController extends Controller
         ], [
             'whatsapp.regex' => 'Enter the WhatsApp number with country code, digits only (e.g. 919820012345).',
             'phone.regex' => 'Enter a valid phone number.',
+            'extra_phones.max' => 'You can add up to 5 extra numbers.',
+            'extra_phones.*.number.required' => 'Enter the number, or remove this row.',
+            'extra_phones.*.number.regex' => 'Enter a valid phone number.',
+            'map_lat.between' => 'Latitude must be between -90 and 90 (Mumbai is about 19.07).',
+            'map_lng.between' => 'Longitude must be between -180 and 180 (Mumbai is about 72.88).',
+            'map_lat.required_with' => 'Enter both latitude and longitude, or leave both empty.',
+            'map_lng.required_with' => 'Enter both latitude and longitude, or leave both empty.',
         ]);
 
         // An empty password field means "keep the current one".
@@ -63,7 +79,7 @@ class SettingsController extends Controller
 
         SiteSettings::set($data);
 
-        return response()->json(['message' => 'Settings saved.', 'data' => [...SiteSettings::company(), ...SiteSettings::mail()]]);
+        return response()->json(['message' => 'Settings saved.', 'data' => [...SiteSettings::company(), ...SiteSettings::map(), ...SiteSettings::mail()]]);
     }
 
     public function uploadLogo(Request $request): JsonResponse

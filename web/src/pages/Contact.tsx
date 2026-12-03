@@ -1,9 +1,10 @@
 import { useState, type FormEvent } from 'react'
 import Icon from '../components/Icon'
+import OfficeMap from '../components/OfficeMap'
 import PageHero from '../components/PageHero'
 import { ApiError, api, type ContactInput } from '../lib/api'
 import { usePageMeta } from '../lib/hooks'
-import { telHref, useSettings, waHref } from '../lib/settings'
+import { mapDirectionsUrl, mapEmbedUrl, telHref, useSettings, waHref } from '../lib/settings'
 
 const empty: ContactInput = { name: '', phone: '', email: '', subject: '', message: '', website: '' }
 
@@ -47,6 +48,12 @@ export default function Contact() {
               <Icon name="phone" />
               <span><strong>{s.phone}</strong><small>{s.hours}</small></span>
             </a>
+            {s.extra_phones.map((p, i) => (
+              <a className="contact-tile" href={telHref(p.number)} key={i}>
+                <Icon name="phone" />
+                <span><strong>{p.number}</strong><small>{p.label || 'Call us'}</small></span>
+              </a>
+            ))}
             <a className="contact-tile" href={waHref(s.whatsapp)} target="_blank" rel="noreferrer">
               <Icon name="whatsapp" />
               <span><strong>WhatsApp</strong><small>Quick replies, share photos</small></span>
@@ -97,6 +104,36 @@ export default function Contact() {
           </form>
         </div>
       </section>
+
+      {s.map_query && (
+        <section className="section contact-map">
+          <div className="container">
+            <div className="contact-map__head">
+              <div>
+                <h2>Visit our office</h2>
+                <p className="muted">{s.address}</p>
+              </div>
+              <a className="btn btn--ghost" href={mapDirectionsUrl(s.map_query)} target="_blank" rel="noreferrer">
+                <Icon name="pin" size={18} /> Get directions
+              </a>
+            </div>
+            {s.map ? (
+              // Exact pin: red marker with the company name on hover.
+              <OfficeMap className="contact-map__frame" lat={s.map.lat} lng={s.map.lng} label={s.map.label} />
+            ) : (
+              // Address only: let Google Maps find it.
+              <iframe
+                className="contact-map__frame"
+                src={mapEmbedUrl(s.map_query)}
+                title={`Map showing ${s.name} office`}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                allowFullScreen
+              />
+            )}
+          </div>
+        </section>
+      )}
     </>
   )
 }

@@ -127,12 +127,11 @@ export default function LeadDetail() {
               </div>
             ))}
           </dl>
-          {lead.notes && (
-            <div className="adm-note">
-              <strong>Customer's note</strong>
-              <p>{lead.notes}</p>
-            </div>
-          )}
+          {/* Always shown, so the team knows to ask about items when it is empty. */}
+          <div className={`adm-note ${lead.notes ? '' : 'adm-note--empty'}`}>
+            <strong>Items to move / customer's note</strong>
+            <p>{lead.notes || 'Not provided - ask the customer on the call.'}</p>
+          </div>
         </section>
 
         <section className="adm-panel adm-detail__side">

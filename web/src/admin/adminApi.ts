@@ -161,6 +161,13 @@ export type AdminSettings = {
   hours: string | null
   gstin: string | null
   logo_url: string | null
+  extra_phones: { label: string | null; number: string }[]
+  map_query: string | null
+  map_enabled: boolean
+  map_lat: string | number | null
+  map_lng: string | number | null
+  map_address: string | null
+  map_label: string | null
   mail_enabled: boolean
   mail_host: string | null
   mail_port: number

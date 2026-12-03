@@ -117,7 +117,7 @@ class QuoteAdminController extends Controller
         $columns = ['reference', 'created_at', 'status', 'name', 'phone', 'callback_type', 'callback_at',
             'move_type', 'house_size', 'from_location', 'to_location', 'distance_km',
             'needs_vehicle_transport', 'needs_storage', 'estimate_min', 'estimate_max',
-            'final_price', 'source', 'admin_notes'];
+            'notes', 'final_price', 'source', 'admin_notes'];
 
         return response()->streamDownload(function () use ($query, $columns) {
             $out = fopen('php://output', 'w');

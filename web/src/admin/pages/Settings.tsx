@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import Icon from '../../components/Icon'
+import OfficeMap from '../../components/OfficeMap'
 import type { ApiError } from '../../lib/api'
-import { useReloadSettings } from '../../lib/settings'
+import { mapEmbedUrl, useReloadSettings } from '../../lib/settings'
 import { adminApi, type AdminSettings } from '../adminApi'
 import { useAdminAuth } from '../auth'
 import { PageHeader, Toggle } from '../ui'
 
-type Section = 'brand' | 'contact' | 'email'
+type Section = 'brand' | 'contact' | 'map' | 'email'
 
 export default function Settings() {
   const reloadSite = useReloadSettings()
@@ -44,7 +45,8 @@ export default function Settings() {
 
   const fields: Record<Section, (keyof AdminSettings)[]> = {
     brand: ['name', 'short_name', 'tagline'],
-    contact: ['phone', 'whatsapp', 'email', 'address', 'hours', 'gstin'],
+    contact: ['phone', 'extra_phones', 'whatsapp', 'email', 'address', 'hours', 'gstin'],
+    map: ['map_enabled', 'map_lat', 'map_lng', 'map_label', 'map_address'],
     email: ['mail_enabled', 'mail_host', 'mail_port', 'mail_username', 'mail_password', 'mail_encryption', 'mail_from_address', 'mail_from_name', 'notify_emails'],
   }
 
@@ -104,6 +106,32 @@ export default function Settings() {
 
   const err = (k: string) => errors[k]?.[0]
 
+  const phones = s.extra_phones ?? []
+  const setPhone = (i: number, key: 'label' | 'number', v: string) =>
+    set('extra_phones', phones.map((p, j) => (j === i ? { ...p, [key]: v } : p)))
+  const addPhone = () => set('extra_phones', [...phones, { label: '', number: '' }])
+  const removePhone = (i: number) => {
+    set('extra_phones', phones.filter((_, j) => j !== i))
+    setErrors({}) // row numbers in old errors no longer match
+  }
+
+  // Same rule as the API: exact pin if both numbers are set, else map address, else office address.
+  const lat = String(s.map_lat ?? '').trim()
+  const lng = String(s.map_lng ?? '').trim()
+  const pinOk = lat !== '' && lng !== '' && !isNaN(Number(lat)) && !isNaN(Number(lng))
+  const previewQuery = pinOk ? `${lat},${lng}` : (s.map_address || s.address || '').trim()
+
+  // Pasting "19.1136, 72.8697" (as copied from Google Maps) into either box fills both.
+  const onCoord = (k: 'map_lat' | 'map_lng', v: string) => {
+    const m = v.match(/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/)
+    if (m) {
+      set('map_lat', m[1])
+      set('map_lng', m[2])
+    } else {
+      set(k, v.replace(/[^\d.\-]/g, ''))
+    }
+  }
+
   return (
     <>
       <PageHeader title="Settings" sub="Changes show on the website immediately." />
@@ -154,6 +182,29 @@ export default function Settings() {
             <input value={s.whatsapp} onChange={(e) => set('whatsapp', e.target.value)} inputMode="tel" />
           </Field>
         </div>
+        <div className="adm-phones">
+          <span className="adm-phones__title">More calling numbers</span>
+          <small className="adm-muted">Shown on the Contact page and in the footer. The main number above is still used for the Call buttons.</small>
+          {phones.map((p, i) => (
+            <div className="adm-phones__row" key={i}>
+              <Field label="Label (optional)" error={err(`extra_phones.${i}.label`)}>
+                <input value={p.label ?? ''} onChange={(e) => setPhone(i, 'label', e.target.value)} placeholder="e.g. Sales, Office landline" maxLength={40} />
+              </Field>
+              <Field label="Number" error={err(`extra_phones.${i}.number`)}>
+                <input value={p.number} onChange={(e) => setPhone(i, 'number', e.target.value)} placeholder="+91 98200 12345" inputMode="tel" />
+              </Field>
+              <button type="button" className="adm-btn adm-btn--danger-link" onClick={() => removePhone(i)} aria-label={`Remove number ${i + 1}`}>
+                Remove
+              </button>
+            </div>
+          ))}
+          {err('extra_phones') && <p className="adm-alert adm-alert--error">{err('extra_phones')}</p>}
+          {phones.length < 5 && (
+            <button type="button" className="adm-btn adm-btn--ghost adm-phones__add" onClick={addPhone}>
+              + Add another number
+            </button>
+          )}
+        </div>
         <div className="adm-form__row">
           <Field label="Contact email (shown on website)" error={err('email')}>
             <input type="email" value={s.email} onChange={(e) => set('email', e.target.value)} />
@@ -172,6 +223,52 @@ export default function Settings() {
           <div />
         </div>
         <SaveBar saving={saving === 'contact'} saved={saved === 'contact'} />
+      </form>
+
+      {/* Map */}
+      <form className="adm-panel adm-settings" onSubmit={(e) => save('map', e)}>
+        <SectionHead
+          icon="pin"
+          title="Map on Contact page"
+          text="Pin your office exactly with latitude and longitude, or just give an address. If both are empty, the office address above is used."
+        />
+        <label className="adm-inline adm-settings__toggle">
+          <Toggle checked={s.map_enabled} onChange={(v) => set('map_enabled', v)} label="Show map" />
+          Show a map on the Contact page
+        </label>
+        <div className="adm-form__row">
+          <Field label="Latitude" error={err('map_lat')} hint="e.g. 19.1136 - or paste “19.1136, 72.8697” here">
+            <input value={s.map_lat ?? ''} onChange={(e) => onCoord('map_lat', e.target.value)} inputMode="decimal" placeholder="19.1136" />
+          </Field>
+          <Field label="Longitude" error={err('map_lng')} hint="e.g. 72.8697">
+            <input value={s.map_lng ?? ''} onChange={(e) => onCoord('map_lng', e.target.value)} inputMode="decimal" placeholder="72.8697" />
+          </Field>
+        </div>
+        <p className="adm-muted adm-small">
+          To get these: open Google Maps, right-click your office, and click the numbers at the top of the menu to copy them.
+        </p>
+        <Field label="Name on map pin" error={err('map_label')} hint={`Shown when visitors hover the red pin. Leave empty to use “${s.name}”. Needs latitude and longitude.`}>
+          <input value={s.map_label ?? ''} onChange={(e) => set('map_label', e.target.value)} placeholder={s.name} maxLength={120} />
+        </Field>
+        <Field label="Map address (optional)" error={err('map_address')} hint="Used when latitude/longitude are empty, e.g. a building name and area">
+          <input value={s.map_address ?? ''} onChange={(e) => set('map_address', e.target.value)} placeholder="e.g. Solitaire Corporate Park, Andheri East, Mumbai" />
+        </Field>
+        {s.map_enabled && previewQuery ? (
+          <div className="adm-map">
+            <span className="adm-muted adm-small">
+              Preview - showing: {previewQuery}
+              {pinOk ? ' · hover the pin to see the name' : ' · add latitude/longitude for a pin with your name'}
+            </span>
+            {pinOk ? (
+              <OfficeMap className="adm-map__frame" lat={Number(lat)} lng={Number(lng)} label={s.map_label?.trim() || s.name} />
+            ) : (
+              <iframe className="adm-map__frame" src={mapEmbedUrl(previewQuery)} title="Map preview" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
+            )}
+          </div>
+        ) : (
+          <p className="adm-muted adm-small">{s.map_enabled ? 'Add a location to see a preview.' : 'The map is hidden on the website.'}</p>
+        )}
+        <SaveBar saving={saving === 'map'} saved={saved === 'map'} />
       </form>
 
       {/* Email */}

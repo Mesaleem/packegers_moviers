@@ -20,6 +20,7 @@ const empty: Omit<QuoteInput, 'captcha_key'> = {
   distance_km: null,
   needs_vehicle_transport: false,
   needs_storage: false,
+  notes: '',
   callback_type: 'now',
   callback_at: '',
   consent: false, // must be an active choice (DPDP Act good practice)
@@ -68,6 +69,7 @@ export default function QuoteForm({ source = 'website', initial, title }: Props)
         ...form,
         house_size: needsSize ? form.house_size : undefined,
         distance_km: form.distance_km || undefined,
+        notes: form.notes?.trim() || undefined,
         // datetime-local has no timezone; send it with the browser's offset.
         callback_at:
           form.callback_type === 'scheduled' && form.callback_at ? new Date(form.callback_at).toISOString() : undefined,
@@ -193,6 +195,16 @@ export default function QuoteForm({ source = 'website', initial, title }: Props)
             I need storage
           </label>
         </div>
+
+        <Field label="Items to move (optional)" error={err('notes')} wide>
+          <textarea
+            rows={4}
+            maxLength={2000}
+            value={form.notes ?? ''}
+            onChange={(e) => set('notes', e.target.value)}
+            placeholder={'List the main items, e.g.\nDouble bed, 3-seater sofa, fridge, washing machine, 15 cartons\nMention heavy items, floor and lift'}
+          />
+        </Field>
 
         <div className="field field--wide callback">
           <span className="field__label">Preferred callback time</span>

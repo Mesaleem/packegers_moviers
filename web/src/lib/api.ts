@@ -4,6 +4,8 @@ const BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? '/api/v1'
 
 export type Option = { value: string; label: string }
 
+export type ExtraPhone = { label: string | null; number: string }
+
 export type Settings = {
   name: string
   short_name: string
@@ -15,6 +17,9 @@ export type Settings = {
   hours: string
   gstin: string | null
   logo_url: string | null
+  extra_phones: ExtraPhone[] // more calling numbers besides `phone`
+  map_query: string | null // "lat,lng" or an address; null hides the Contact page map
+  map: { lat: number; lng: number; label: string } | null // exact pin, when lat/lng are set
   house_sizes: Option[]
   move_types: Option[]
 }
@@ -51,6 +56,7 @@ export type QuoteInput = {
   distance_km?: number | null
   needs_vehicle_transport: boolean
   needs_storage: boolean
+  notes?: string
   callback_type: 'now' | 'scheduled'
   callback_at?: string
   consent: boolean

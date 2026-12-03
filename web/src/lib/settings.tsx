@@ -13,6 +13,9 @@ const fallback: Settings = {
   hours: 'Mon-Sun, 8:00 AM - 9:00 PM',
   gstin: null,
   logo_url: null,
+  extra_phones: [],
+  map_query: null,
+  map: null,
   house_sizes: [
     { value: '1rk', label: '1 RK' },
     { value: '1bhk', label: '1 BHK' },
@@ -69,5 +72,10 @@ export const useSettings = () => useContext(SettingsContext).settings
 export const useReloadSettings = () => useContext(SettingsContext).reload
 
 export const telHref = (phone: string) => `tel:${phone.replace(/[^\d+]/g, '')}`
-export const waHref = (number: string, text = 'Hi, I need a quote for shifting.') =>
+// Google Maps embed and directions links. Neither needs an API key.
+export const mapEmbedUrl = (query: string) => `https://maps.google.com/maps?q=${encodeURIComponent(query)}&z=16&output=embed`
+export const mapDirectionsUrl = (query: string) =>
+  `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(query)}`
+
+export const waHref =(number: string, text = 'Hi, I need a quote for shifting.') =>
   `https://wa.me/${number.replace(/\D/g, '')}?text=${encodeURIComponent(text)}`

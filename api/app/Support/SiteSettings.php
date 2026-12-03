@@ -20,6 +20,9 @@ class SiteSettings
         'name', 'short_name', 'tagline', 'phone', 'whatsapp', 'email', 'address', 'hours', 'gstin', 'logo_path',
     ];
 
+    /** Map on the Contact page: exact pin (lat/lng) or an address to search for. */
+    public const MAP_KEYS = ['map_enabled', 'map_lat', 'map_lng', 'map_address', 'map_label'];
+
     /** Email (SMTP) fields, admin only. mail_password is stored encrypted. */
     public const MAIL_KEYS = [
         'mail_enabled', 'mail_host', 'mail_port', 'mail_username', 'mail_password', 'mail_encryption',
@@ -53,6 +56,9 @@ class SiteSettings
             if (is_bool($value)) {
                 $value = $value ? '1' : '0';
             }
+            if (is_array($value)) {
+                $value = json_encode(array_values($value), JSON_UNESCAPED_UNICODE);
+            }
             Setting::updateOrCreate(['key' => $key], ['value' => $value === null ? null : (string) $value]);
         }
         Cache::forget(self::CACHE_KEY);
@@ -69,8 +75,70 @@ class SiteSettings
         }
         $logo = self::get('logo_path');
         $out['logo_url'] = $logo && Storage::disk('public')->exists($logo) ? asset('storage/'.$logo) : null;
+        $out['extra_phones'] = self::extraPhones();
+        $out['map_query'] = self::mapQuery();
+        $out['map'] = self::mapPin();
 
         return $out;
+    }
+
+    /**
+     * Exact pin for the website map, with the name shown when hovering it.
+     * Null when the map is off or no latitude/longitude is set.
+     */
+    public static function mapPin(): ?array
+    {
+        $m = self::map();
+        if (! $m['map_enabled'] || ! is_numeric($m['map_lat']) || ! is_numeric($m['map_lng'])) {
+            return null;
+        }
+
+        return [
+            'lat' => (float) $m['map_lat'],
+            'lng' => (float) $m['map_lng'],
+            'label' => $m['map_label'] ?: self::get('name'),
+        ];
+    }
+
+    /**
+     * More calling numbers besides the main one, e.g. Sales, Office landline.
+     *
+     * @return list<array{label: string|null, number: string}>
+     */
+    public static function extraPhones(): array
+    {
+        $list = json_decode((string) (self::stored()['extra_phones'] ?? ''), true);
+
+        return is_array($list) ? array_values(array_filter($list, fn ($p) => ! empty($p['number']))) : [];
+    }
+
+    /** Raw map fields for the admin form. */
+    public static function map(): array
+    {
+        return [
+            'map_enabled' => (bool) self::get('map_enabled', true),
+            'map_lat' => self::get('map_lat'),
+            'map_lng' => self::get('map_lng'),
+            'map_address' => self::get('map_address'),
+            'map_label' => self::stored()['map_label'] ?? null, // empty = use company name
+        ];
+    }
+
+    /**
+     * What the Contact page map should point at: "lat,lng" when both are set,
+     * otherwise the map address, otherwise the office address. Null hides the map.
+     */
+    public static function mapQuery(): ?string
+    {
+        $m = self::map();
+        if (! $m['map_enabled']) {
+            return null;
+        }
+        if (is_numeric($m['map_lat']) && is_numeric($m['map_lng'])) {
+            return $m['map_lat'].','.$m['map_lng'];
+        }
+
+        return trim((string) ($m['map_address'] ?: self::get('address'))) ?: null;
     }
 
     /** SMTP settings for the admin form. Never returns the password itself. */

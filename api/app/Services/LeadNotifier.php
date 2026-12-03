@@ -32,6 +32,7 @@ class LeadNotifier
             'Distance' => $q->distance_km ? $q->distance_km.' km' : '-',
             'Car / bike' => $q->needs_vehicle_transport ? 'Yes' : 'No',
             'Storage' => $q->needs_storage ? 'Yes' : 'No',
+            'Items to move' => $q->notes ?: '-',
         ];
 
         $this->sendToTeam("New lead: {$q->name} ({$q->phone}) - {$callback}", 'New moving enquiry', $rows);
