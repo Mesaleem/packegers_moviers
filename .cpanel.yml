@@ -2,6 +2,5 @@
 ---
 deployment:
   tasks:
-    - export DEPLOYPATH=/home/xcrtfepf/public_html
-    - /bin/mkdir -p $DEPLOYPATH
-    - /bin/mkdir -p $DEPLOYPATH/api
+    - /bin/mkdir -p /home/xcrtfepf/public_html
+    - /bin/mkdir -p /home/xcrtfepf/public_html/api
