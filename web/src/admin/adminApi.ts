@@ -85,7 +85,25 @@ const qs = (params: Record<string, string | number | undefined | null>) => {
 }
 
 // ----- Types -----
-export type AdminUser = { id: number; name: string; email: string }
+export type AdminUser = { id: number; name: string; email: string; is_super_admin?: boolean }
+
+export type PanelUser = AdminUser & {
+  is_admin: boolean
+  is_super_admin: boolean
+  created_at: string | null
+  updated_at: string | null
+  last_login_at: string | null
+  last_seen_at: string | null
+}
+
+export type DeployStatus = {
+  deployed: string | null
+  latest: { sha: string; built_at: string } | null
+  up_to_date: boolean | null
+  requested: boolean
+  running: boolean
+  log: string
+}
 
 export const LEAD_STATUSES = ['new', 'contacted', 'surveyed', 'booked', 'completed', 'lost'] as const
 export type LeadStatus = (typeof LEAD_STATUSES)[number]
@@ -327,6 +345,15 @@ export const adminApi = {
       : send<{ data: AdminTestimonial }>('POST', '/testimonials', t)
     ).then((r) => r.data),
   deleteTestimonial: (id: number) => send('DELETE', `/testimonials/${id}`),
+
+  users: () => json<{ data: PanelUser[] }>('/users').then((r) => r.data),
+  createUser: (data: { name: string; email: string; password: string }) =>
+    send<{ data: PanelUser }>('POST', '/users', data).then((r) => r.data),
+  resetUserPassword: (id: number, password: string) => send<{ message: string }>('PUT', `/users/${id}/password`, { password }),
+  deleteUser: (id: number) => send('DELETE', `/users/${id}`),
+
+  deployStatus: () => json<{ data: DeployStatus }>('/deploy').then((r) => r.data),
+  deploy: () => send<{ data: DeployStatus }>('POST', '/deploy').then((r) => r.data),
 }
 
 // ----- Display helpers -----

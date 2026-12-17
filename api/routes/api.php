@@ -2,16 +2,19 @@
 
 use App\Http\Controllers\Api\Admin\AuthController;
 use App\Http\Controllers\Api\Admin\DashboardController;
+use App\Http\Controllers\Api\Admin\DeployController;
 use App\Http\Controllers\Api\Admin\MessageAdminController;
 use App\Http\Controllers\Api\Admin\QuoteAdminController;
 use App\Http\Controllers\Api\Admin\ReportController;
 use App\Http\Controllers\Api\Admin\ServiceAdminController;
 use App\Http\Controllers\Api\Admin\SettingsController;
 use App\Http\Controllers\Api\Admin\TestimonialAdminController;
+use App\Http\Controllers\Api\Admin\UserAdminController;
 use App\Http\Controllers\Api\ContactController;
 use App\Http\Controllers\Api\QuoteController;
 use App\Http\Controllers\Api\SiteController;
 use App\Http\Middleware\EnsureAdmin;
+use App\Http\Middleware\EnsureSuperAdmin;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -52,6 +55,15 @@ Route::prefix('v1')->group(function () {
             Route::post('settings/logo', [SettingsController::class, 'uploadLogo']);
             Route::delete('settings/logo', [SettingsController::class, 'deleteLogo']);
             Route::post('settings/test-email', [SettingsController::class, 'testEmail'])->middleware('throttle:5,1');
+
+            Route::middleware(EnsureSuperAdmin::class)->group(function () {
+                Route::get('users', [UserAdminController::class, 'index']);
+                Route::post('users', [UserAdminController::class, 'store']);
+                Route::put('users/{user}/password', [UserAdminController::class, 'password']);
+                Route::delete('users/{user}', [UserAdminController::class, 'destroy']);
+                Route::get('deploy', [DeployController::class, 'show']);
+                Route::post('deploy', [DeployController::class, 'store'])->middleware('throttle:6,1');
+            });
         });
     });
 });

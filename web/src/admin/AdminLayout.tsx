@@ -114,6 +114,12 @@ export default function AdminLayout() {
     { to: '/admin/testimonials', label: 'Testimonials', icon: 'star' },
     { to: '/admin/settings', label: 'Settings', icon: 'shield' },
     { to: '/admin/profile', label: 'Profile & password', icon: 'users' },
+    ...(user?.is_super_admin
+      ? [
+          { to: '/admin/users', label: 'Users', icon: 'users' },
+          { to: '/admin/deploy', label: 'Deploy', icon: 'truck' },
+        ]
+      : []),
   ]
 
   return (

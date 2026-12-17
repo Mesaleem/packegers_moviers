@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+    // Admin panel "Deploy" button. Both paths sit next to the app folder, outside public_html.
+    'deploy' => [
+        'repo' => env('DEPLOY_REPO', 'Mesaleem/packegers_moviers'),
+        'state_dir' => env('DEPLOY_STATE_DIR', dirname(base_path()).'/.gharshift'),
+        'log' => env('DEPLOY_LOG', dirname(base_path()).'/logs/deploy.log'),
+    ],
+
 ];

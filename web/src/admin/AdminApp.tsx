@@ -3,6 +3,7 @@ import './admin.css'
 import AdminLayout from './AdminLayout'
 import { AdminAuthProvider, RequireAdmin } from './auth'
 import Dashboard from './pages/Dashboard'
+import Deploy from './pages/Deploy'
 import LeadDetail from './pages/LeadDetail'
 import Leads from './pages/Leads'
 import Login from './pages/Login'
@@ -13,6 +14,7 @@ import Reports from './pages/Reports'
 import Services from './pages/Services'
 import Settings from './pages/Settings'
 import Testimonials from './pages/Testimonials'
+import Users from './pages/Users'
 
 /** Everything under /admin. Lazy-loaded so public visitors never download it. */
 export default function AdminApp() {
@@ -38,6 +40,8 @@ export default function AdminApp() {
           <Route path="settings" element={<Settings />} />
           <Route path="reports" element={<Reports />} />
           <Route path="profile" element={<Profile />} />
+          <Route path="users" element={<Users />} />
+          <Route path="deploy" element={<Deploy />} />
           <Route path="*" element={<Navigate to="/admin" replace />} />
         </Route>
       </Routes>
