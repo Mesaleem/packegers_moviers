@@ -96,6 +96,16 @@ export type PanelUser = AdminUser & {
   last_seen_at: string | null
 }
 
+export type Activity = {
+  id: number
+  user_id: number
+  user_email: string
+  action: string
+  details: string | null
+  ip: string | null
+  created_at: string
+}
+
 export type DeployStatus = {
   deployed: string | null
   latest: { sha: string; built_at: string } | null
@@ -351,6 +361,8 @@ export const adminApi = {
     send<{ data: PanelUser }>('POST', '/users', data).then((r) => r.data),
   resetUserPassword: (id: number, password: string) => send<{ message: string }>('PUT', `/users/${id}/password`, { password }),
   deleteUser: (id: number) => send('DELETE', `/users/${id}`),
+
+  activity: (f: { user_id?: number; page?: number }) => json<Paginated<Activity>>(`/activity${qs(f)}`),
 
   deployStatus: () => json<{ data: DeployStatus }>('/deploy').then((r) => r.data),
   deploy: () => send<{ data: DeployStatus }>('POST', '/deploy').then((r) => r.data),

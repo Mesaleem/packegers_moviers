@@ -117,6 +117,7 @@ export default function AdminLayout() {
     ...(user?.is_super_admin
       ? [
           { to: '/admin/users', label: 'Users', icon: 'users' },
+          { to: '/admin/activity', label: 'Activity', icon: 'clock' },
           { to: '/admin/deploy', label: 'Deploy', icon: 'truck' },
         ]
       : []),

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActivityLog;
 use App\Models\User;
 use App\Services\LeadNotifier;
 use Illuminate\Http\JsonResponse;
@@ -33,6 +34,8 @@ class AuthController extends Controller
 
         // One token per login; expires per config('sanctum.expiration').
         $token = $user->createToken('admin-panel')->plainTextToken;
+
+        ActivityLog::record($user, 'Signed in');
 
         return response()->json([
             'token' => $token,

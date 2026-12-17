@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import './admin.css'
 import AdminLayout from './AdminLayout'
+import Activity from './pages/Activity'
 import { AdminAuthProvider, RequireAdmin } from './auth'
 import Dashboard from './pages/Dashboard'
 import Deploy from './pages/Deploy'
@@ -41,6 +42,7 @@ export default function AdminApp() {
           <Route path="reports" element={<Reports />} />
           <Route path="profile" element={<Profile />} />
           <Route path="users" element={<Users />} />
+          <Route path="activity" element={<Activity />} />
           <Route path="deploy" element={<Deploy />} />
           <Route path="*" element={<Navigate to="/admin" replace />} />
         </Route>

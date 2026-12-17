@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\Admin\ActivityController;
 use App\Http\Controllers\Api\Admin\AuthController;
 use App\Http\Controllers\Api\Admin\DashboardController;
 use App\Http\Controllers\Api\Admin\DeployController;
@@ -15,6 +16,7 @@ use App\Http\Controllers\Api\QuoteController;
 use App\Http\Controllers\Api\SiteController;
 use App\Http\Middleware\EnsureAdmin;
 use App\Http\Middleware\EnsureSuperAdmin;
+use App\Http\Middleware\LogAdminActivity;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -36,7 +38,7 @@ Route::prefix('v1')->group(function () {
         Route::post('forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:3,1');
         Route::post('reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:5,1');
 
-        Route::middleware(['auth:sanctum', EnsureAdmin::class])->group(function () {
+        Route::middleware(['auth:sanctum', EnsureAdmin::class, LogAdminActivity::class])->group(function () {
             Route::get('me', [AuthController::class, 'me']);
             Route::post('logout', [AuthController::class, 'logout']);
             Route::put('me/password', [AuthController::class, 'changePassword'])->middleware('throttle:5,1');
@@ -57,6 +59,7 @@ Route::prefix('v1')->group(function () {
             Route::post('settings/test-email', [SettingsController::class, 'testEmail'])->middleware('throttle:5,1');
 
             Route::middleware(EnsureSuperAdmin::class)->group(function () {
+                Route::get('activity', ActivityController::class);
                 Route::get('users', [UserAdminController::class, 'index']);
                 Route::post('users', [UserAdminController::class, 'store']);
                 Route::put('users/{user}/password', [UserAdminController::class, 'password']);
