@@ -3,5 +3,17 @@
 deployment:
   tasks:
     - export DEPLOYPATH=/home/xcrtfepf/public_html
+    - export APIPATH=/home/xcrtfepf/laravel_app
+
     - /bin/mkdir -p $DEPLOYPATH
-    - /bin/mkdir -p $DEPLOYPATH/api
+    - /bin/mkdir -p $APIPATH
+
+    # Deploy React build
+    - /bin/cp -R web/dist/. $DEPLOYPATH/
+
+    # Deploy Laravel application
+    - /bin/cp -R api/. $APIPATH/
+
+    # Preserve server environment and user files
+    - /bin/rm -rf $APIPATH/.git
+    - /bin/rm -rf $APIPATH/node_modules
