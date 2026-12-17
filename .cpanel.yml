@@ -1,0 +1,10 @@
+
+---
+deployment:
+  tasks:
+    # React frontend - prebuilt dist.zip is NOT used here.
+    # Copy current web files only after a proper Vite build.
+    - /bin/mkdir -p /home/xcrtfepf/public_html
+
+    # Laravel public entry point
+    - /bin/mkdir -p /home/xcrtfepf/public_html/api
