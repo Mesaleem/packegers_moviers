@@ -1,6 +1,7 @@
-
 ---
+# Run by cPanel > Git Version Control > Manage > Pull or Deploy > "Deploy HEAD Commit".
+# Copies the latest build from the "deploy" branch live. Push to main, wait about
+# 2 minutes for the GitHub build, then press the button. Output: ~/logs/deploy.log
 deployment:
   tasks:
-    - /bin/mkdir -p /home/xcrtfepf/public_html
-    - /bin/mkdir -p /home/xcrtfepf/public_html/api
+    - git fetch -q origin deploy && git show FETCH_HEAD:deploy.sh > $HOME/gharshift-deploy.sh && /bin/bash $HOME/gharshift-deploy.sh >> $HOME/logs/deploy.log 2>&1

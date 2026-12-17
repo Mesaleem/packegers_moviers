@@ -1,5 +1,5 @@
 #!/bin/bash
-# Run by cron on the cPanel server. Copies the latest "deploy" branch into place.
+# Run by the cPanel "Deploy HEAD Commit" button (.cpanel.yml). Copies the latest "deploy" branch into place.
 # Does nothing when that commit is already live.
 set -Eeuo pipefail
 
