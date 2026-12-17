@@ -1,0 +1,56 @@
+name: Build deploy branch
+
+# Every push to main builds the UI and the PHP libraries and publishes them
+# to the "deploy" branch. A cron job on the server picks that branch up.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build UI
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+
+      - name: Install PHP libraries
+        working-directory: api
+        run: composer install --no-dev --prefer-dist --no-interaction --optimize-autoloader
+
+      - name: Publish deploy branch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p out/app out/web
+          cp -a api/. out/app/
+          rm -rf out/app/tests out/app/.env
+          cp -a web/dist/. out/web/
+          cp deploy/server-deploy.sh out/deploy.sh
+          cd out
+          git init -q -b deploy
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A -f
+          git commit -q -m "Build of ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" deploy
