@@ -2,12 +2,13 @@ import { useEffect, useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import { adminApi, fmtDateTime, type DeployStatus } from '../adminApi'
 import { useAdminAuth } from '../auth'
-import { PageHeader } from '../ui'
+import { Modal, PageHeader } from '../ui'
 
 export default function Deploy() {
   const { user } = useAdminAuth()
   const [status, setStatus] = useState<DeployStatus | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [asking, setAsking] = useState(false)
   const busy = !!status && (status.requested || status.running)
 
   // Refresh often while a deploy is waiting or running.
@@ -29,7 +30,7 @@ export default function Deploy() {
   if (!user?.is_super_admin) return <Navigate to="/admin" replace />
 
   async function deploy() {
-    if (!window.confirm('Put the latest pushed code on the live website now?')) return
+    setAsking(false)
     try {
       setStatus(await adminApi.deploy())
     } catch (e) {
@@ -55,7 +56,7 @@ export default function Deploy() {
         title="Deploy"
         sub="Push to main, wait about 2 minutes for the GitHub build, then press Deploy."
         actions={
-          <button className="adm-btn adm-btn--primary" onClick={deploy} disabled={!status || busy}>
+          <button className="adm-btn adm-btn--primary" onClick={() => setAsking(true)} disabled={!status || busy}>
             {busy ? 'Deploying…' : 'Deploy'}
           </button>
         }
@@ -73,6 +74,31 @@ export default function Deploy() {
         <h2>Deploy log</h2>
         <pre style={{ overflow: 'auto', maxHeight: 360, fontSize: '0.8rem', margin: 0 }}>{status?.log || 'Nothing yet.'}</pre>
       </div>
+
+      {asking && (
+        <Modal title="Deploy to live website?" onClose={() => setAsking(false)}>
+          <div className="adm-form">
+            <p>
+              {status?.up_to_date
+                ? 'The website already has the latest code, so nothing will change.'
+                : 'The latest pushed code will go live. This takes 1-2 minutes.'}
+            </p>
+            {status?.latest && (
+              <p className="adm-muted adm-small">
+                Build {status.latest.sha.slice(0, 7)} · {fmtDateTime(status.latest.built_at)}
+              </p>
+            )}
+            <div className="adm-form__foot">
+              <button type="button" className="adm-btn adm-btn--ghost" onClick={() => setAsking(false)}>
+                Cancel
+              </button>
+              <button type="button" className="adm-btn adm-btn--primary" onClick={deploy}>
+                Deploy now
+              </button>
+            </div>
+          </div>
+        </Modal>
+      )}
     </>
   )
 }
