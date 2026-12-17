@@ -127,7 +127,7 @@ export default function AdminLayout() {
     <div className="adm">
       <aside className={`adm-side ${open ? 'is-open' : ''}`}>
         <Link to="/admin" className="adm-brand">
-          <Brand variant="light" sub="Admin" />
+          <Brand variant="light" sub={user?.is_super_admin ? 'Super Admin' : 'Admin'} />
         </Link>
         <nav className="adm-nav">
           {nav.map((n) => (

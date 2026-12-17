@@ -152,6 +152,10 @@ function UserForm({ onClose, onSaved }: { onClose: () => void; onSaved: (email: 
           <input className="adm-input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
           {errors.email && <em>{errors.email[0]}</em>}
         </label>
+        <label className="adm-field">
+          <span>Role</span>
+          <input className="adm-input" value="Admin" readOnly />
+        </label>
         <PasswordField id="new-user-pw" label="Password" value={password} onChange={setPassword} autoComplete="new-password" error={errors.password?.[0]} showStrength />
         <div className="adm-form__foot">
           <button type="button" className="adm-btn adm-btn--ghost" onClick={onClose}>
