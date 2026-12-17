@@ -6,14 +6,23 @@ deployment:
     - export APIPATH=/home/xcrtfepf/laravel_app
 
     - /bin/mkdir -p $DEPLOYPATH
+    - /bin/mkdir -p $DEPLOYPATH/api
     - /bin/mkdir -p $APIPATH
 
     # Deploy React build
     - /bin/cp -R web/dist/. $DEPLOYPATH/
 
     # Deploy Laravel application
-    - /bin/cp -R api/. $APIPATH/
+    - /bin/cp -R api/app $APIPATH/
+    - /bin/cp -R api/bootstrap $APIPATH/
+    - /bin/cp -R api/config $APIPATH/
+    - /bin/cp -R api/database $APIPATH/
+    - /bin/cp -R api/resources $APIPATH/
+    - /bin/cp -R api/routes $APIPATH/
+    - /bin/cp -R api/vendor $APIPATH/
+    - /bin/cp api/artisan $APIPATH/
+    - /bin/cp api/composer.json $APIPATH/
+    - /bin/cp api/composer.lock $APIPATH/
 
-    # Preserve server environment and user files
-    - /bin/rm -rf $APIPATH/.git
-    - /bin/rm -rf $APIPATH/node_modules
+    # Deploy Laravel public files
+    - /bin/cp -R api/public/. $DEPLOYPATH/api/
