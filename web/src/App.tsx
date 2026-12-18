@@ -9,6 +9,7 @@ import Privacy from './pages/Privacy'
 import Quote from './pages/Quote'
 import ServiceDetail from './pages/ServiceDetail'
 import Services from './pages/Services'
+import CoveragePage from './pages/CoveragePage'
 
 // Admin is a separate chunk: public visitors never download it.
 const AdminApp = lazy(() => import('./admin/AdminApp'))
@@ -31,6 +32,8 @@ export default function App() {
         <Route path="get-quote" element={<Quote />} />
         <Route path="about" element={<About />} />
         <Route path="contact" element={<Contact />} />
+        <Route path="locations/:slug?" element={<CoveragePage />} />
+        <Route path="routes/:slug?" element={<CoveragePage />} />
         <Route path="privacy" element={<Privacy />} />
         <Route path="*" element={<NotFound />} />
       </Route>

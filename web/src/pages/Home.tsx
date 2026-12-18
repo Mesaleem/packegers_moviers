@@ -1,8 +1,9 @@
+import { CoverageLinks } from '../components/CoverageLinks'
+import { Link } from 'react-router-dom'
 import { CtaBanner, Faq, SectionHeading, ServicesGrid, TestimonialsSection } from '../components/Blocks'
 import Icon from '../components/Icon'
 import QuoteForm from '../components/QuoteForm'
-import { usePageMeta } from '../lib/hooks'
-import { img } from '../lib/images'
+import { img, photo } from '../lib/images'
 import { telHref, useSettings, waHref } from '../lib/settings'
 
 const promises = [
@@ -28,10 +29,6 @@ const reasons = [
 
 export default function Home() {
   const s = useSettings()
-  usePageMeta(
-    `${s.name} | Packers and Movers in Mumbai`,
-    'Trusted packers and movers in Mumbai, Thane and Navi Mumbai. Home shifting, office relocation, intercity moves, car transport and storage. Free quote in 30 seconds.'
-  )
 
   return (
     <>
@@ -42,7 +39,7 @@ export default function Home() {
               <Icon name="pin" size={16} /> Mumbai · Thane · Navi Mumbai
             </span>
             <h1>
-              Shifting home in Mumbai? <span>We pack it right.</span>
+              Packers and Movers <span>in Mumbai</span>
             </h1>
             <p className="hero__lead">
               Home shifting, office relocation, intercity moves and vehicle transport - with a free survey, a fixed
@@ -54,12 +51,17 @@ export default function Home() {
               <li><Icon name="check" size={18} /> Pay balance after delivery</li>
             </ul>
             <div className="hero__ctas">
-              <a href={telHref(s.phone)} className="btn btn--light btn--lg">
-                <Icon name="phone" size={18} /> Call {s.phone}
-              </a>
-              <a href={waHref(s.whatsapp)} target="_blank" rel="noreferrer" className="btn btn--wa btn--lg">
-                <Icon name="whatsapp" size={18} /> WhatsApp us
-              </a>
+              {!s.phone && <Link to="/get-quote" className="btn btn--light btn--lg">Request a moving quote</Link>}
+              {s.phone && (
+                <a href={telHref(s.phone)} className="btn btn--light btn--lg">
+                  <Icon name="phone" size={18} /> Call {s.phone}
+                </a>
+              )}
+              {s.whatsapp && (
+                <a href={waHref(s.whatsapp)} target="_blank" rel="noreferrer" className="btn btn--wa btn--lg">
+                  <Icon name="whatsapp" size={18} /> WhatsApp us
+                </a>
+              )}
             </div>
           </div>
           <div className="hero__form">
@@ -73,7 +75,7 @@ export default function Home() {
             />
           </div>
           <figure className="evidence hero__proof">
-            <img src={img.heroProof} alt="A packer labelling a sealed carton" />
+            <img {...photo(img.heroProof, '(max-width: 640px) 92vw, 220px')} loading="lazy" alt="A packer labelling a sealed carton" />
             <figcaption>Every box labelled by room and sealed with tape.</figcaption>
           </figure>
         </div>
@@ -96,8 +98,8 @@ export default function Home() {
       <section className="section">
         <div className="container media-split">
           <div className="media-split__photos">
-            <img src={img.packingMain} alt="Mover handing over a carefully sealed carton" className="media-split__main" loading="lazy" />
-            <img src={img.packingSmall} alt="Cartons, bubble wrap and packing material" className="media-split__small" loading="lazy" />
+            <img {...photo(img.packingMain, '(max-width: 640px) 92vw, (max-width: 960px) 76vw, 38vw')} alt="Mover handing over a carefully sealed carton" className="media-split__main" loading="lazy" />
+            <img {...photo(img.packingSmall, '(max-width: 960px) 42vw, 21vw')} alt="Cartons, bubble wrap and packing material" className="media-split__small" loading="lazy" />
             <span className="media-split__tag">
               <Icon name="shield" size={18} /> Multi-layer packing
             </span>
@@ -123,9 +125,11 @@ export default function Home() {
               <div className="tapebar">FRAGILE</div>
             </div>
             <br />
-            <a href={telHref(s.phone)} className="btn btn--primary btn--lg">
-              <Icon name="phone" size={18} /> Talk to a moving expert
-            </a>
+            {s.phone && (
+              <a href={telHref(s.phone)} className="btn btn--primary btn--lg">
+                <Icon name="phone" size={18} /> Talk to a moving expert
+              </a>
+            )}
           </div>
         </div>
       </section>
@@ -147,7 +151,7 @@ export default function Home() {
           <ol className="steps">
             {steps.map((st, i) => (
               <li key={st.title} className="step step--photo">
-                <img src={img.gallery[i].src} alt={img.gallery[i].alt} loading="lazy" />
+                <img {...photo(img.gallery[i].src, '(max-width: 960px) 45vw, 22vw')} alt={img.gallery[i].alt} loading="lazy" />
                 <span className="step__num">{i + 1}</span>
                 <h3>{st.title}</h3>
                 <p>{st.text}</p>
@@ -174,6 +178,7 @@ export default function Home() {
         </div>
       </section>
 
+      <CoverageLinks />
       <TestimonialsSection />
 
       <section className="section section--tint">

@@ -38,11 +38,13 @@ export default function FloatingActions() {
   return (
     <>
       <div className="float-stack">
-        <a className="wa-float" href={waHref(s.whatsapp)} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp">
-          <Icon name="whatsapp" size={26} />
-        </a>
+        {s.whatsapp && (
+          <a className="wa-float" href={waHref(s.whatsapp)} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp">
+            <Icon name="whatsapp" size={26} />
+          </a>
+        )}
         <div className="call-float">
-          {bubble && (
+          {s.phone && bubble && (
             <div className="call-float__bubble" role="status">
               <a href={telHref(s.phone)}>
                 <span aria-hidden="true">👋</span> <strong>Call Now!</strong>
@@ -52,20 +54,25 @@ export default function FloatingActions() {
               </button>
             </div>
           )}
-          <a className="call-float__btn" href={telHref(s.phone)} aria-label={`Call ${s.phone}`}>
-            <Icon name="phone" size={26} />
-            <span className="call-float__badge">1</span>
-          </a>
+          {s.phone && (
+            <a className="call-float__btn" href={telHref(s.phone)} aria-label={`Call ${s.phone}`}>
+              <Icon name="phone" size={26} />
+            </a>
+          )}
         </div>
       </div>
 
       <div className="mobile-bar">
-        <a href={telHref(s.phone)} className="mobile-bar__call">
-          <Icon name="phone" size={20} /> Call
-        </a>
-        <a href={waHref(s.whatsapp)} target="_blank" rel="noreferrer">
-          <Icon name="whatsapp" size={20} /> WhatsApp
-        </a>
+        {s.phone && (
+          <a href={telHref(s.phone)} className="mobile-bar__call">
+            <Icon name="phone" size={20} /> Call
+          </a>
+        )}
+        {s.whatsapp && (
+          <a href={waHref(s.whatsapp)} target="_blank" rel="noreferrer">
+            <Icon name="whatsapp" size={20} /> WhatsApp
+          </a>
+        )}
         <Link to="/get-quote" className="mobile-bar__primary">
           Free Quote
         </Link>

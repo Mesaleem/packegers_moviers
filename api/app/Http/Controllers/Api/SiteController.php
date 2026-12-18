@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\SeoPage;
 use App\Models\Service;
 use App\Models\ServiceArea;
 use App\Models\Testimonial;
+use App\Support\SeoCatalog;
 use App\Support\SiteSettings;
 use Illuminate\Http\JsonResponse;
 
@@ -14,24 +16,19 @@ class SiteController extends Controller
     /** Company info (editable in admin) + form options, used by the header, footer and forms. */
     public function settings(): JsonResponse
     {
-        $sizes = collect(config('company.pricing.sizes'))
-            ->map(fn ($s, $key) => ['value' => $key, 'label' => $s['label']])
-            ->values();
+        return response()->json(['data' => SiteSettings::publicCompany()]);
+    }
 
-        return response()->json([
-            'data' => [
-                ...SiteSettings::company(),
-                'house_sizes' => $sizes,
-                'move_types' => [
-                    ['value' => 'home', 'label' => 'Home shifting'],
-                    ['value' => 'office', 'label' => 'Office relocation'],
-                    ['value' => 'intercity', 'label' => 'Intercity move'],
-                    ['value' => 'vehicle', 'label' => 'Car / bike transport'],
-                    ['value' => 'international', 'label' => 'International move'],
-                    ['value' => 'storage', 'label' => 'Storage only'],
-                ],
-            ],
-        ]);
+    public function seo(): JsonResponse
+    {
+        return response()->json(SeoCatalog::navigation(Service::active()->get()->toArray()));
+    }
+
+    public function content(string $kind, string $slug): JsonResponse
+    {
+        $page = SeoPage::where(['kind' => $kind, 'slug' => $slug, 'published' => true])->firstOrFail();
+
+        return response()->json(['body' => $page->body]);
     }
 
     public function services(): JsonResponse

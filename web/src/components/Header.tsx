@@ -27,12 +27,16 @@ export default function Header() {
           <span>
             <Icon name="clock" size={15} /> {s.hours}
           </span>
-          <a href={waHref(s.whatsapp)} target="_blank" rel="noreferrer" className="hide-sm">
-            <Icon name="whatsapp" size={15} /> WhatsApp: +{s.whatsapp}
-          </a>
-          <a href={`mailto:${s.email}`} className="hide-sm">
-            <Icon name="mail" size={15} /> {s.email}
-          </a>
+          {s.whatsapp && (
+            <a href={waHref(s.whatsapp)} target="_blank" rel="noreferrer" className="hide-sm">
+              <Icon name="whatsapp" size={15} /> WhatsApp: +{s.whatsapp}
+            </a>
+          )}
+          {s.email && (
+            <a href={`mailto:${s.email}`} className="hide-sm">
+              <Icon name="mail" size={15} /> {s.email}
+            </a>
+          )}
         </div>
       </div>
 
@@ -53,15 +57,17 @@ export default function Header() {
         </nav>
 
         <div className="header__actions">
-          <a href={telHref(s.phone)} className="header__call">
-            <span className="header__call-icon">
-              <Icon name="phone" size={18} />
-            </span>
-            <span className="header__call-text">
-              <small>Call for a quick callback</small>
-              <strong>{s.phone}</strong>
-            </span>
-          </a>
+          {s.phone && (
+            <a href={telHref(s.phone)} className="header__call">
+              <span className="header__call-icon">
+                <Icon name="phone" size={18} />
+              </span>
+              <span className="header__call-text">
+                <small>Call for a quick callback</small>
+                <strong>{s.phone}</strong>
+              </span>
+            </a>
+          )}
           <Link to="/get-quote" className="btn btn--primary hide-sm">
             Get Free Quote
           </Link>

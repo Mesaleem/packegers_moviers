@@ -1,16 +1,18 @@
-import { useState, type FormEvent } from 'react'
+import { lazy, Suspense, useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
+import { useNavigationData } from '../lib/hooks'
 import Icon from '../components/Icon'
-import OfficeMap from '../components/OfficeMap'
 import PageHero from '../components/PageHero'
 import { ApiError, api, type ContactInput } from '../lib/api'
-import { usePageMeta } from '../lib/hooks'
 import { mapDirectionsUrl, mapEmbedUrl, telHref, useSettings, waHref } from '../lib/settings'
+
+const OfficeMap = lazy(() => import('../components/OfficeMap'))
 
 const empty: ContactInput = { name: '', phone: '', email: '', subject: '', message: '', website: '' }
 
 export default function Contact() {
   const s = useSettings()
-  usePageMeta(`Contact Us | ${s.name}`, `Call, WhatsApp or email ${s.name}.`)
+  const { data: navigation } = useNavigationData()
   const [form, setForm] = useState(empty)
   const [errors, setErrors] = useState<Record<string, string[]>>({})
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
@@ -26,6 +28,7 @@ export default function Contact() {
       const res = await api.contact({ ...form, email: form.email || undefined })
       setMsg({ ok: true, text: res.message })
       setForm(empty)
+      window.dispatchEvent(new Event('message-received'))
       setErrors({})
     } catch (err) {
       const apiErr = err as ApiError
@@ -40,32 +43,52 @@ export default function Contact() {
 
   return (
     <>
-      <PageHero eyebrow="Contact" title="Talk to a move consultant" text="Call, WhatsApp or send us a message - we usually reply within the hour." />
+      <PageHero eyebrow="Contact" title="Contact GharShift Packers and Movers" text="Contact GharShift for packing, transport and shifting across Mumbai, Thane and Navi Mumbai. Call, WhatsApp or request a callback for a moving quote." />
       <section className="section">
         <div className="container split">
           <div className="contact-tiles">
-            <a className="contact-tile" href={telHref(s.phone)}>
-              <Icon name="phone" />
-              <span><strong>{s.phone}</strong><small>{s.hours}</small></span>
-            </a>
+            {!(s.phone || s.email || s.whatsapp || s.address || s.extra_phones.length) && (
+              <div className="prose">
+                <h2>Planning a move?</h2>
+                <p>Include your pickup and delivery areas, moving date and a brief list of items so we can help with your enquiry.</p>
+              </div>
+            )}
+            {s.phone && (
+              <a className="contact-tile" href={telHref(s.phone)}>
+                <Icon name="phone" />
+                <span><strong>{s.phone}</strong><small>{s.hours}</small></span>
+              </a>
+            )}
             {s.extra_phones.map((p, i) => (
               <a className="contact-tile" href={telHref(p.number)} key={i}>
                 <Icon name="phone" />
                 <span><strong>{p.number}</strong><small>{p.label || 'Call us'}</small></span>
               </a>
             ))}
-            <a className="contact-tile" href={waHref(s.whatsapp)} target="_blank" rel="noreferrer">
-              <Icon name="whatsapp" />
-              <span><strong>WhatsApp</strong><small>Quick replies, share photos</small></span>
-            </a>
-            <a className="contact-tile" href={`mailto:${s.email}`}>
-              <Icon name="mail" />
-              <span><strong>{s.email}</strong><small>For corporate and detailed enquiries</small></span>
-            </a>
-            <div className="contact-tile">
-              <Icon name="pin" />
-              <span><strong>Office</strong><small>{s.address}</small></span>
-            </div>
+            {s.whatsapp && (
+              <a className="contact-tile" href={waHref(s.whatsapp)} target="_blank" rel="noreferrer">
+                <Icon name="whatsapp" />
+                <span><strong>WhatsApp</strong><small>Quick replies, share photos</small></span>
+              </a>
+            )}
+            {s.email && (
+              <a className="contact-tile" href={`mailto:${s.email}`}>
+                <Icon name="mail" />
+                <span><strong>{s.email}</strong><small>For corporate and detailed enquiries</small></span>
+              </a>
+            )}
+            {navigation?.groups.locations && (
+              <Link className="contact-tile" to="/locations">
+                <Icon name="pin" />
+                <span><strong>Pickup areas</strong><small>Mumbai, Thane and Navi Mumbai</small></span>
+              </Link>
+            )}
+            {s.address && (
+              <div className="contact-tile">
+                <Icon name="pin" />
+                <span><strong>Office</strong><small>{s.address}</small></span>
+              </div>
+            )}
           </div>
 
           <form className="quote-card" onSubmit={submit} noValidate>
@@ -119,7 +142,9 @@ export default function Contact() {
             </div>
             {s.map ? (
               // Exact pin: red marker with the company name on hover.
-              <OfficeMap className="contact-map__frame" lat={s.map.lat} lng={s.map.lng} label={s.map.label} />
+              <Suspense fallback={<div className="contact-map__frame" />}>
+                <OfficeMap className="contact-map__frame" lat={s.map.lat} lng={s.map.lng} label={s.map.label} />
+              </Suspense>
             ) : (
               // Address only: let Google Maps find it.
               <iframe

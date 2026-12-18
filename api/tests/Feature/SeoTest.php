@@ -1,0 +1,216 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\SeoPage;
+use App\Models\Service;
+use App\Models\User;
+use App\Support\SiteSettings;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
+use Laravel\Sanctum\Sanctum;
+use Tests\TestCase;
+
+class SeoTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private const ADMIN = '/api/v1/admin/seo';
+
+    private const ENTRY = [
+        'kind' => 'routes', 'slug' => 'test-pune', 'origin' => 'Mumbai', 'destination' => 'Pune',
+        'heading' => 'Mumbai to Pune movers', 'summary' => 'Pickup and delivery',
+        'body' => 'Plan for </script><script>example()</script>', 'published' => false,
+        'meta_title' => 'Mumbai to Pune | Moving options', 'meta_description' => 'Compare shared and dedicated trucks.',
+    ];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        if (! is_file(config('app.site_template'))) {
+            config(['app.site_template' => base_path('../web/index.html')]);
+        }
+        config(['services.google_reports.credentials' => null]);
+        Http::preventStrayRequests();
+    }
+
+    private function admin(bool $super = false): void
+    {
+        Sanctum::actingAs(User::factory()->create(['is_admin' => true, 'is_super_admin' => $super]));
+    }
+
+    public function test_admin_permissions_and_google_configuration(): void
+    {
+        $url = self::ADMIN.'/google';
+        $this->getJson(self::ADMIN)->assertUnauthorized();
+        $this->admin();
+        $this->getJson(self::ADMIN)->assertOk()->assertJsonPath('google', null);
+        $this->putJson($url)->assertForbidden();
+        $this->getJson(self::ADMIN.'/reports')->assertForbidden();
+        $this->getJson(self::ADMIN.'/tracking')->assertForbidden();
+        $this->putJson(self::ADMIN.'/listings')->assertForbidden();
+        $this->admin(true);
+        $data = ['measurement' => 'G-ABCDEFGHIJ', 'verification' => 'test_ABC', 'property' => '123456', 'search_site' => 'https://gharshift.in/'];
+        $this->putJson($url, [...$data, 'measurement' => '<script>'])->assertUnprocessable();
+        $this->putJson($url, $data)->assertOk()->assertJsonPath('google.credentials', false);
+        $this->get('/')->assertSee('name="google-site-verification" content="test_ABC"', false);
+        $this->get('/admin')->assertDontSee('G-ABCDEFGHIJ');
+        $this->getJson('/api/v1/seo')->assertJsonPath('measurement', 'G-ABCDEFGHIJ')->assertDontSee('123456');
+        $this->getJson(self::ADMIN.'/reports')->assertJsonStructure(['error']);
+        $this->putJson($url, [...$data, 'measurement' => null, 'verification' => null])->assertOk();
+        $this->get('/')->assertDontSee('google-site-verification')->assertDontSee('G-ABCDEFGHIJ');
+    }
+
+    public function test_google_reports_use_read_only_apis_and_cache_the_result(): void
+    {
+        $this->admin(true);
+        $file = tempnam(sys_get_temp_dir(), 'seo-test');
+        try {
+            $key = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
+            openssl_pkey_export($key, $pem);
+            file_put_contents($file, json_encode(['client_email' => 'reports@example.org', 'private_key' => $pem]));
+            config(['services.google_reports.credentials' => $file]);
+            SiteSettings::set(['seo_property' => '1234567', 'seo_search_site' => 'sc-domain:gharshift.in']);
+            Http::fake([
+                'https://oauth2.googleapis.com/token' => Http::response(['access_token' => 'fake-test-token']),
+                'https://www.googleapis.com/webmasters/v3/sites/sc-domain%3Agharshift.in/searchAnalytics/query' => Http::response([
+                    'rows' => [['keys' => ['house shifting'], 'clicks' => 3, 'position' => 5, 'impressions' => 6, 'ctr' => 0.5]],
+                ]),
+                'https://analyticsdata.googleapis.com/v1beta/properties/1234567:runReport' => Http::response([
+                    'rows' => [['metricValues' => [['value' => '18'], ['value' => '23'], ['value' => '43']]]],
+                ]),
+            ]);
+            $this->getJson(self::ADMIN.'/reports')->assertOk()->assertJsonPath('queries.0.clicks', 3)
+                ->assertJsonPath('metrics.2', '43')->assertDontSee('fake-test-token');
+            $this->getJson(self::ADMIN.'/reports')->assertOk();
+            Http::assertSentCount(3);
+        } finally {
+            unlink($file);
+        }
+    }
+
+    public function test_local_listing_records_require_confirmation_and_remain_private(): void
+    {
+        $this->admin(true);
+        $endpoint = self::ADMIN.'/listings';
+        $row = ['name' => 'Local partner', 'state' => 'live', 'checked' => null, 'url' => null];
+        $this->putJson($endpoint, ['listings' => [$row]])->assertUnprocessable();
+        $row = [...$row, 'checked' => now()->toDateString(), 'url' => 'https://partner.example.org/movers'];
+        $this->putJson($endpoint, ['listings' => [[...$row, 'url' => 'javascript:invalid']]])->assertUnprocessable();
+        $this->putJson($endpoint, ['listings' => [$row]])->assertOk()->assertJsonPath('local.listings.0.state', 'live');
+        $this->getJson(self::ADMIN)->assertJsonPath('local.listings.0.url', $row['url']);
+        $this->getJson('/api/v1/seo')->assertDontSee('partner.example.org');
+        $this->get('/')->assertDontSee('partner.example.org');
+        $this->admin();
+        $this->getJson(self::ADMIN)->assertJsonPath('local', null);
+    }
+
+    public function test_tracking_compares_exact_searches_and_preserves_missing_results(): void
+    {
+        $this->admin(true);
+        $settings = ['verification' => null, 'property' => null, 'measurement' => null, 'search_site' => 'https://gharshift.in/'];
+        $this->putJson(self::ADMIN.'/google', [...$settings, 'keywords' => ['Mumbai', 'mumbai']])->assertUnprocessable();
+        $this->putJson(self::ADMIN.'/google', [...$settings, 'keywords' => array_fill(0, 21, 'query')])->assertUnprocessable();
+        $this->putJson(self::ADMIN.'/google', [...$settings, 'keywords' => ['Packers (Mumbai)', 'moving in thane']])
+            ->assertOk()->assertJsonPath('google.keywords.0', 'packers (mumbai)');
+        $this->getJson(self::ADMIN.'/tracking')->assertJsonStructure(['error']);
+        $this->get('/')->assertDontSee('packers (mumbai)');
+        $file = tempnam(sys_get_temp_dir(), 'tracking-test');
+        try {
+            $key = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
+            openssl_pkey_export($key, $pem);
+            file_put_contents($file, json_encode(['client_email' => 'reports@example.org', 'private_key' => $pem]));
+            config(['services.google_reports.credentials' => $file]);
+            $base = 'https://www.googleapis.com/webmasters/v3/sites/https%3A%2F%2Fgharshift.in%2F/';
+            $query = $base.'searchAnalytics/query';
+            $sitemap = $base.'sitemaps/https%3A%2F%2Fgharshift.in%2Fsitemap.xml';
+            $row = ['keys' => ['packers (mumbai)'], 'clicks' => 3, 'position' => 5.4, 'impressions' => 20];
+            Http::fake([
+                'https://oauth2.googleapis.com/token' => Http::response(['access_token' => 'temporary-token']),
+                $query => Http::sequence()->push(['rows' => [$row]])->push(['rows' => [[...$row, 'position' => 8.3]]])
+                    ->push([], 403)->push([]),
+                $sitemap => Http::sequence()->push(['isPending' => false, 'lastDownloaded' => '2026-01-01', 'errors' => '0'])->push([], 404),
+            ]);
+            $this->travelTo('2026-02-04 12:00:00 UTC');
+            $this->getJson(self::ADMIN.'/tracking')->assertOk()
+                ->assertJsonPath('current.startDate', '2026-01-05')->assertJsonPath('current.endDate', '2026-02-01')
+                ->assertJsonPath('previous.startDate', '2025-12-08')->assertJsonPath('previous.endDate', '2026-01-04')
+                ->assertJsonPath('current.results.packers (mumbai).position', 5.4)
+                ->assertJsonPath('previous.results.packers (mumbai).position', 8.3)
+                ->assertJsonMissingPath('current.results.moving in thane')->assertJsonPath('sitemap.status', 'processed')
+                ->assertDontSee('temporary-token');
+            Http::assertSent(fn ($request) => $request->url() === $query &&
+                $request['dimensionFilterGroups'][0]['filters'][0]['expression'] === '(?i)^(packers \(mumbai\)|moving in thane)$');
+            Http::assertSent(fn ($request) => $request->url() === $sitemap && $request->method() === 'GET');
+            $this->getJson(self::ADMIN.'/tracking')->assertOk();
+            Http::assertSentCount(4);
+            $this->putJson(self::ADMIN.'/google', [...$settings, 'keywords' => ['home shifting']])->assertOk();
+            $this->getJson(self::ADMIN.'/tracking')->assertOk()->assertJsonPath('current.results', null)
+                ->assertJsonPath('previous.results', [])->assertJsonPath('sitemap.status', 'missing');
+            Http::assertSentCount(8);
+        } finally {
+            unlink($file);
+        }
+    }
+
+    public function test_custom_metadata_changes_only_search_fields_and_survives_service_rename(): void
+    {
+        $this->admin();
+        $base = self::ADMIN.'/pages/';
+        $meta = ['meta_title' => 'Move & pack', 'meta_description' => 'A "custom" summary.'];
+        $this->putJson($base.'admin', $meta)->assertNotFound();
+        $this->putJson($base.'home', $meta)->assertOk();
+        $this->get('/')->assertSee('<title>Move &amp; pack</title>', false)
+            ->assertSee('content="A &quot;custom&quot; summary."', false)
+            ->assertSee('<h1>Packers and Movers in Mumbai</h1>', false);
+        $this->putJson($base.'home', ['meta_title' => '', 'meta_description' => ''])->assertOk();
+        $this->get('/')->assertDontSee('Move &amp; pack', false);
+        $service = Service::create(['name' => 'Office', 'slug' => 'office', 'summary' => 'Office transport', 'description' => 'More details']);
+        $this->putJson($base.'service_'.$service->id, $meta)->assertOk();
+        $service->update(['slug' => 'offices']);
+        $this->get('/services/offices')->assertSee('Move & pack')->assertSee('Office transport');
+        $this->assertDatabaseHas('activity_logs', ['action' => 'PUT seo/pages/home']);
+    }
+
+    public function test_draft_publish_unpublish_and_delete(): void
+    {
+        $this->admin();
+        $url = self::ADMIN.'/entries';
+        $path = '/routes/test-pune';
+        $before = SeoPage::count();
+        $id = $this->postJson($url, self::ENTRY)->assertOk()->assertJsonPath('total', 6)->json('entries.0.id');
+        $this->get('/')->assertDontSee('test-pune');
+        $this->get($path)->assertNotFound();
+        $this->get('/routes')->assertNotFound();
+        $this->getJson('/api/v1/seo'.$path)->assertNotFound();
+        $this->get('/sitemap.xml')->assertDontSee('/routes');
+        $this->postJson($url, self::ENTRY)->assertUnprocessable();
+        $live = [...self::ENTRY, 'published' => true];
+        $this->putJson("$url/$id", $live)->assertOk()->assertJsonPath('total', 8);
+        $this->get('/')->assertSee('href="/routes"', false);
+        $this->get('/routes')->assertOk()->assertSee('href="'.$path.'"', false);
+        $this->get($path)->assertOk()->assertSee('<title>Mumbai to Pune | Moving options</title>', false)
+            ->assertSee('Compare shared and dedicated trucks.')->assertSee('Pickup and delivery')
+            ->assertSee('BreadcrumbList')->assertDontSee('<script>example()', false);
+        $this->getJson('/api/v1/seo'.$path)->assertJsonPath('body', self::ENTRY['body']);
+        $this->get('/sitemap.xml')->assertSee($path);
+        $this->deleteJson("$url/$id")->assertUnprocessable();
+        $this->putJson("$url/$id", self::ENTRY)->assertOk();
+        $this->putJson("$url/$id", [...self::ENTRY, 'slug' => 'different'])->assertUnprocessable();
+        $this->get('/sitemap.xml')->assertDontSee('/routes');
+        $this->get($path)->assertNotFound();
+        $this->deleteJson("$url/$id")->assertOk()->assertJsonCount($before, 'entries');
+    }
+
+    public function test_locations_and_route_validation(): void
+    {
+        $this->admin();
+        $url = self::ADMIN.'/entries';
+        $this->postJson($url, [...self::ENTRY, 'slug' => '../admin', 'destination' => null])->assertJsonValidationErrors(['slug', 'destination']);
+        $this->postJson($url, [...self::ENTRY, 'destination' => 'mumbai'])->assertJsonValidationErrors(['destination']);
+        $this->postJson($url, [...self::ENTRY, 'kind' => 'locations', 'destination' => null, 'slug' => 'mumbai', 'published' => true])->assertOk();
+        $this->get('/locations/mumbai')->assertOk()->assertSee('https://gharshift.in/locations/mumbai');
+        $this->get('/locations')->assertOk()->assertSee('Service areas');
+        $this->get('/sitemap.xml')->assertSee('/locations/mumbai');
+    }
+}

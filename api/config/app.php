@@ -55,6 +55,7 @@ return [
     'url' => env('APP_URL', 'http://localhost'),
 
     // Public website (React). Used for links in emails, e.g. to the admin panel.
+    'site_template' => env('SITE_TEMPLATE', is_file(resource_path('site.html')) ? resource_path('site.html') : base_path('../web/dist/index.html')),
     'frontend_url' => env('FRONTEND_URL', 'http://127.0.0.1:5173'),
 
     /*

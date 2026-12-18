@@ -1,4 +1,4 @@
-import { ApiError, type Service, type Testimonial } from '../lib/api'
+import { ApiError, type Coverage, type Service, type Testimonial } from '../lib/api'
 
 const BASE = ((import.meta.env.VITE_API_URL as string | undefined) ?? '/api/v1') + '/admin'
 const TOKEN_KEY = 'se_admin_token'
@@ -291,8 +291,46 @@ export type LeadFilters = {
   page?: number
 }
 
+export type SearchMeta = { meta_title: string | null; meta_description: string | null }
+export type PageMeta = SearchMeta & { key: string; path: string; heading: string; summary: string }
+export type Entry = Coverage & { body: string; published: boolean; id?: number; first_published_at?: string | null }
+export type Listing = {
+  name: string; state: 'planned' | 'pending' | 'live' | 'fix'; checked: string | null; url: string | null
+}
+export type LocalData = { listings: Listing[]; services: string[] }
+type Period = {
+  startDate: string; endDate: string
+  results: Record<string, { clicks: number; impressions: number; position: number }> | null
+}
+export type Tracking = {
+  error?: string; keywords: string[]; current: Period; previous: Period
+  sitemap: { status: 'pending' | 'processed' | 'missing' | 'unavailable'; downloaded?: string; errors?: number; warnings?: number }
+}
+export type GoogleSetup = {
+  keywords: string[]
+  verification: string | null; measurement: string | null; property: string | null; search_site: string; credentials: boolean
+}
+export type SeoData = {
+  brand: string; origin: string; total: number; pages: PageMeta[]; entries: Entry[]; google: GoogleSetup | null; local: LocalData | null
+}
+export type GoogleReport = {
+  error?: string; startDate: string; endDate: string
+  queries: { keys: string[]; clicks: number; impressions: number; position: number; ctr: number }[] | null
+  metrics: string[] | null
+}
+
 // ----- Endpoints -----
 export const adminApi = {
+  seo: () => json<SeoData>('/seo'),
+  saveMeta: (key: string, data: SearchMeta) => send<SeoData>('PUT', '/seo/pages/' + key, data),
+  saveEntry: (entry: Entry) => entry.id
+    ? send<SeoData>('PUT', '/seo/entries/' + entry.id, entry)
+    : send<SeoData>('POST', '/seo/entries', entry),
+  removeEntry: (id: number) => send<SeoData>('DELETE', '/seo/entries/' + id),
+  googleSetup: (setup: GoogleSetup) => send<SeoData>('PUT', '/seo/google', setup),
+  saveListings: (listings: Listing[]) => send<SeoData>('PUT', '/seo/listings', { listings }),
+  tracking: () => json<Tracking>('/seo/tracking'),
+  googleReports: () => json<GoogleReport>('/seo/reports'),
   login: (email: string, password: string) =>
     send<{ token: string; user: AdminUser }>('POST', '/login', { email, password }),
   me: () => json<{ user: AdminUser }>('/me').then((r) => r.user),

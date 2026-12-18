@@ -1,11 +1,12 @@
 import { useParams } from 'react-router-dom'
+import questions from '../../../api/resources/seo/service-questions.json'
+import { CoverageLinks } from '../components/CoverageLinks'
 import { CtaBanner, Faq, ServiceCard } from '../components/Blocks'
 import Icon from '../components/Icon'
 import PageHero from '../components/PageHero'
 import QuoteForm from '../components/QuoteForm'
-import { api, inr } from '../lib/api'
-import { useFetch, usePageMeta } from '../lib/hooks'
-import { useSettings } from '../lib/settings'
+import { inr } from '../lib/api'
+import { useServices } from '../lib/hooks'
 import NotFound from './NotFound'
 
 const moveTypeFor: Record<string, string> = {
@@ -20,20 +21,20 @@ const moveTypeFor: Record<string, string> = {
 
 export default function ServiceDetail() {
   const { slug = '' } = useParams()
-  const s = useSettings()
-  const { data: service, error, loading } = useFetch(() => api.service(slug), [slug])
-  const { data: all } = useFetch(api.services)
+  const { data: all, loading, error } = useServices()
+  const service = all?.find(item => item.slug === slug)
 
-  usePageMeta(service ? `${service.name} in Mumbai | ${s.name}` : s.name, service?.summary)
+  if (!service && loading) return <div className="container section"><div className="skeleton skeleton--tall" /></div>
 
-  if (error) return <NotFound />
-  if (loading || !service) return <div className="container section"><div className="skeleton skeleton--tall" /></div>
+  if (!service && error) return <p className="container section">Services are temporarily unavailable. Please try again.</p>
+  if (!service) return <NotFound />
 
+  const items = Object.hasOwn(questions, slug) ? questions[slug as keyof typeof questions] : undefined
   const others = all?.filter((x) => x.slug !== slug).slice(0, 3) ?? []
 
   return (
     <>
-      <PageHero eyebrow="Service" title={`${service.name} in Mumbai`} text={service.summary} crumb={service.name}>
+      <PageHero service eyebrow="Service" title={`${service.name} in Mumbai`} text={service.summary} crumb={service.name}>
         {service.starting_price && (
           <p className="page-hero__price">
             Starting from <strong>{inr(service.starting_price)}</strong>
@@ -56,7 +57,7 @@ export default function ServiceDetail() {
               </ul>
             )}
             <h2>Common questions</h2>
-            <Faq />
+            <Faq key={slug} items={items} />
           </div>
           <aside className="split__aside">
             <QuoteForm
@@ -80,6 +81,7 @@ export default function ServiceDetail() {
           </div>
         </section>
       )}
+      <CoverageLinks service={slug} />
       <CtaBanner />
     </>
   )

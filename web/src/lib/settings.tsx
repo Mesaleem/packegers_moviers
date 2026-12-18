@@ -1,16 +1,16 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
-import { api, type Settings } from './api'
+import { api, initialSite, type Settings } from './api'
 
 // Shown until the API responds (or if it is down), so the site still renders.
 const fallback: Settings = {
-  name: 'ShiftEasy Packers & Movers',
-  short_name: 'ShiftEasy',
+  name: 'GharShift Packers & Movers',
+  short_name: 'GharShift',
   tagline: "Mumbai's careful movers - packed right, delivered on time.",
-  phone: '+91 90000 00000',
-  whatsapp: '919000000000',
-  email: 'hello@example.com',
-  address: 'Andheri East, Mumbai',
-  hours: 'Mon-Sun, 8:00 AM - 9:00 PM',
+  phone: '+91 8928086302',
+  whatsapp: '918928086302',
+  email: 'support@gharshift.in',
+  address: '',
+  hours: 'Open 24/7',
   gstin: null,
   logo_url: null,
   extra_phones: [],
@@ -39,7 +39,7 @@ type Ctx = { settings: Settings; reload: () => Promise<void> }
 const SettingsContext = createContext<Ctx>({ settings: fallback, reload: async () => {} })
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
-  const [settings, setSettings] = useState<Settings>(fallback)
+  const [settings, setSettings] = useState<Settings>({ ...fallback, ...initialSite.company })
 
   const reload = useCallback(async () => {
     try {
@@ -50,7 +50,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   }, [])
 
   useEffect(() => {
-    reload()
+    if (!initialSite.company?.house_sizes || !initialSite.company.move_types) reload()
   }, [reload])
 
   // Use the uploaded logo as the browser-tab icon too.

@@ -7,7 +7,9 @@ export default defineConfig({
   plugins: [react()],
   server: {
     port: 5173,
+    fs: { allow: ['.', '../api/resources/seo'] },
     proxy: {
+      '/sitemap.xml': 'http://127.0.0.1:8000',
       '/api': {
         target: 'http://127.0.0.1:8000',
         changeOrigin: true,

@@ -1,4 +1,4 @@
-# ShiftEasy Packers & Movers (Mumbai)
+# GharShift Packers & Movers (Mumbai)
 
 Website for a Mumbai packers and movers business.
 
@@ -6,6 +6,60 @@ Website for a Mumbai packers and movers business.
 |---|---|---|
 | `api/` | Laravel 12 (PHP 8.2), MySQL (XAMPP MariaDB) | http://127.0.0.1:8000 |
 | `web/` | React 19 + Vite + TypeScript, react-router | http://127.0.0.1:5173 |
+
+## Search and deployment
+
+The production site uses https://gharshift.in as the preferred public domain.
+Laravel reads the built Vite template and serves a short HTML version of each public page with its title, canonical URL and structured data. React mounts the interactive page. Static metadata lives in `api/resources/seo/pages.json`. Admin service edits update both service pages and `/sitemap.xml` on the next request.
+
+Build from the repository root with `npm --prefix web ci` and `npm --prefix web run build`. With PHP 8.2+ and Composer dependencies installed, run `vendor/bin/phpunit` from `api/` using the test SQLite database. The Vite dev server proxies the API and sitemap. To inspect the initial HTML, request Laravel directly after building.
+
+Deploy both the API and web build through the existing deploy branch and cPanel script. The script stores the original root Apache rules in `~/.gharshift/htaccess.original` on first deployment and maintains a marked block in `public_html/.htaccess`. The API must use PHP 8.2+ and Apache must allow rewrite rules. A static upload of `web/dist` alone omits the dynamic pages and sitemap.
+
+- In Admin Settings verify +91 8928086302 for calls and WhatsApp, support@gharshift.in for public enquiries, and Open 24/7. The contact migration replaces legacy samples while preserving custom values. The public address and map can stay empty for this service-area business. Public contact fields are independent of mail delivery settings. Verify the callback form and message inbox before promoting the site.
+- After deployment, check that the www homepage redirects once to the primary hostname, the sitemap returns XML and a missing page returns 404. Check a service URL in Search Console URL Inspection and submit the sitemap there.
+
+## SEO dashboard
+
+Run `php artisan migrate` on the existing database when deploying. The deployment script does this already. Go to **Admin → SEO** at `/admin/seo`.
+
+- **Page SEO** edits the search title and description for core pages and active services. Empty fields restore defaults. The preview is illustrative. The sitemap count reports eligible URLs, not indexed URLs.
+- **Locations** and **City routes** save as drafts by default. Publish only routes and areas you actually serve. Separate paragraphs with a blank line. Start a section with `## Heading` on its own line and review it under **Preview page content**. Publishing adds the page to the sitemap and the relevant directory at `/locations` or `/routes`. The route directory and its footer link appear with the first published route. The slug locks on first publication. Unpublishing removes the URL and returns 404. Delete only after unpublishing.
+- **Google** is available to super admins. The measurement ID and verification token are public identifiers. Do not enter private keys in this panel.
+
+### Coverage pages
+
+The coverage migration imports eight local pages and seven routes from `api/database/seeders/data/coverage.json` as drafts. It preserves existing rows with the same type and slug, including edits. Use the SEO dashboard to review each page and choose **Publish on website and include in sitemap** before saving. Unpublished pages stay out of public navigation, search metadata and the sitemap.
+
+| Search topic | Destination |
+|---|---|
+| Mumbai packers and movers | `/` |
+| Home shifting, office moves, intercity moves, vehicle transport, packing, storage and international relocation | Corresponding `/services/{slug}` page, with questions from `api/resources/seo/service-questions.json` |
+| Pickup neighbourhoods | `/locations` groups active service areas by zone, even when all detailed pages are drafts. Each area opens a prefilled quote form. |
+| Moving in Andheri, Powai, Thane West, Navi Mumbai, Borivali, Bandra, Dadar or Chembur | `/locations/{slug}` |
+| From Mumbai to Pune, Bengaluru, Hyderabad, Delhi NCR, Ahmedabad, Nashik or Goa | `/routes/mumbai-to-{destination}` |
+
+The default service area data contains 43 pickups across six zones. The public directory uses the active database records at request time. Check the directory after deployment. Avoid reseeding an existing business database to import the drafts. The home and service pages link to a selection of published pages and their directories. Coverage pages link back to relevant active services.
+
+### Mobile performance and local search
+
+- The initial HTML and React both describe GharShift as a moving company serving Mumbai, Thane and Navi Mumbai. Active pickup locations are included. Add an office pin only for a real customer-facing location. The structured business hours follow the 24/7 setting and are omitted for free-form schedules.
+- Check the homepage and a service URL in a fresh mobile browser with the Network panel open. On a direct Laravel page load, quote options, services, pickup areas and SEO details arrive with the HTML. Captcha and homepage reviews load separately. A standalone Vite session fetches missing data from the API.
+- Vite bundles the Latin Archivo and IBM Plex Mono fonts. The font licences ship in `web/public/`. After deployment, check that hashed assets under `/assets/` have long-lived cache headers, that HTML stays fresh, and that the web server compresses text responses.
+- Check the public business profile against the website, using the same contact details and real service areas. Test the live homepage and service URLs on mobile with [PageSpeed Insights](https://pagespeed.web.dev/). Review field results in Search Console when available.
+
+### Google and local listings
+
+Follow the [owner setup guide in Hinglish](project-docs/gharshift-google-setup.md) after deployment. Super admins can use **Admin → SEO → Google** to check the current site's public files, paste a verification tag, and track up to 20 exact web search queries. The report compares adjacent 28-day intervals using Pacific dates and shows the sitemap status from Search Console. A blank result means the query was absent or the report was unavailable. The checks do not submit the sitemap or prove indexing.
+
+**Local listings** provides business details, sample copy and a manual register for directories and genuine partners. Verify each external page before marking it live. Records and tracked terms remain private to super admins.
+
+### Optional Google setup
+
+1. For a [Search Console URL-prefix property](https://support.google.com/webmasters/answer/9008080), enter the HTML tag's content value, save, then verify the homepage in Google. For `sc-domain:gharshift.in`, verify by DNS and select the domain property in the panel. Submit `https://gharshift.in/sitemap.xml` after deployment.
+2. To enable GA4 on public pages, enter the web stream measurement ID. Visitors can allow or decline and revisit their choice in the footer. The site sends page views, phone and WhatsApp clicks, successful quotes (`generate_lead`) and message submissions (`contact_submit`). After opt-in it also loads the local web-vitals module. The `web_vital` event includes `metric_name` (LCP, CLS or INP), `metric_value` (milliseconds for LCP and INP, unitless for CLS) and `metric_rating`. Metrics describe the full document visit and use its landing path without query parameters. Turn off automatic enhanced measurement in that stream to avoid duplicate browser-history page views and automatic form tracking. Check [GA4 page views](https://developers.google.com/analytics/devguides/collection/ga4/views) and Realtime after setup.
+3. For reports, enable the Search Console API and Analytics Data API in a Google Cloud project. Grant the service account read access to the selected Search Console property and Viewer access to the GA4 property. Store the service account JSON outside the repository and public web root, readable only by the application user. In the server's `.env`, set `GOOGLE_REPORTS_CREDENTIALS` to its absolute path, then refresh Laravel's configuration cache. Enter the numeric GA4 property ID in the panel.
+4. **Load reports** retrieves the top ten queries and aggregate GA4 metrics for a 28-day window ending three days ago. Reports are cached for 15 minutes. Analytics collection and reporting can be enabled independently.
 
 ## Run locally
 

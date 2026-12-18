@@ -78,6 +78,7 @@ export default function QuoteForm({ source = 'website', initial, title }: Props)
       })
       setResult(res)
       setStatus('done')
+      window.dispatchEvent(new Event('quote-received'))
     } catch (err) {
       const apiErr = err as ApiError
       setErrors(apiErr.fields ?? {})
@@ -98,9 +99,11 @@ export default function QuoteForm({ source = 'website', initial, title }: Props)
         <p className="quote-success__ref">
           Your reference: <strong>{result.data.reference}</strong>
         </p>
-        <p className="muted">
-          Can't wait? Call us at <a href={telHref(s.phone)}><strong>{s.phone}</strong></a>
-        </p>
+        {s.phone && (
+          <p className="muted">
+            Can't wait? Call us at <a href={telHref(s.phone)}><strong>{s.phone}</strong></a>
+          </p>
+        )}
         <button
           className="btn btn--ghost"
           onClick={() => {

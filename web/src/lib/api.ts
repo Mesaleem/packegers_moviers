@@ -35,6 +35,30 @@ export type Service = {
   starting_price: number | null
 }
 
+export type CoverageKind = 'locations' | 'routes'
+export type Coverage = {
+  kind: CoverageKind
+  slug: string
+  origin: string
+  destination: string | null
+  heading: string
+  summary: string
+  meta_title: string | null
+  meta_description: string | null
+}
+export type Navigation = {
+  areas: { zone: string; areas: { name: string; slug: string; pickup: string }[] }[]
+  serviceLinks: Partial<Record<CoverageKind, { path: string; name: string }[]>>
+  groups: Partial<Record<CoverageKind, [string, string]>>
+  items: Record<string, Coverage>
+  overrides: Record<string, [string | null, string | null]>
+  measurement: string | null
+}
+
+// Public records embedded by Laravel are available before React's first paint.
+export const initialSite: { company?: Partial<Settings>; services?: Service[]; seo?: Navigation; path?: string; body?: string } =
+  JSON.parse(document.getElementById('site-data')?.textContent || '{}')
+
 export type Area = { id: number; name: string; slug: string; zone: string; pincode: string | null }
 
 export type Testimonial = {
@@ -120,6 +144,8 @@ const post = <T>(path: string, data: unknown) =>
   request<T>(path, { method: 'POST', body: JSON.stringify(data) })
 
 export const api = {
+  navigation: () => request<Navigation>('/seo'),
+  coverage: (path: string) => request<{ body: string }>('/seo' + path).then(r => r.body),
   settings: () => request<{ data: Settings }>('/settings').then((r) => r.data),
   services: () => request<{ data: Service[] }>('/services').then((r) => r.data),
   service: (slug: string) => request<{ data: Service }>(`/services/${slug}`).then((r) => r.data),

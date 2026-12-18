@@ -9,14 +9,14 @@
 */
 
 return [
-    'name' => env('COMPANY_NAME', 'ShiftEasy Packers & Movers'),
-    'short_name' => env('COMPANY_SHORT_NAME', 'ShiftEasy'),
+    'name' => env('COMPANY_NAME', 'GharShift Packers & Movers'),
+    'short_name' => env('COMPANY_SHORT_NAME', 'GharShift'),
     'tagline' => env('COMPANY_TAGLINE', 'Mumbai\'s careful movers - packed right, delivered on time.'),
-    'phone' => env('COMPANY_PHONE', '+91 90000 00000'),
-    'whatsapp' => env('COMPANY_WHATSAPP', '919000000000'),
-    'email' => env('COMPANY_EMAIL', 'hello@example.com'),
-    'address' => env('COMPANY_ADDRESS', 'Office address, Andheri East, Mumbai 400069'),
-    'hours' => env('COMPANY_HOURS', 'Mon-Sun, 8:00 AM - 9:00 PM'),
+    'phone' => env('COMPANY_PHONE', '+91 8928086302'),
+    'whatsapp' => env('COMPANY_WHATSAPP', '918928086302'),
+    'email' => env('COMPANY_EMAIL', 'support@gharshift.in'),
+    'address' => env('COMPANY_ADDRESS', ''),
+    'hours' => env('COMPANY_HOURS', 'Open 24/7'),
     'gstin' => env('COMPANY_GSTIN'),
     'founded' => env('COMPANY_FOUNDED_YEAR'),
 

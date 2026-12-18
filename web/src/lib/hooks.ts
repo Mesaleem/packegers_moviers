@@ -1,14 +1,27 @@
-import { useEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
+import type { Service, Navigation } from './api'
 
-/** Load data once on mount. Returns { data, error, loading }. */
-export function useFetch<T>(load: () => Promise<T>, deps: unknown[] = []) {
-  const [data, setData] = useState<T | null>(null)
+export const NavigationContext = createContext<ReturnType<typeof useFetch<Navigation>>>({
+  data: null, loading: true, error: null,
+})
+export const useNavigationData = () => useContext(NavigationContext)
+
+export const ServicesContext = createContext<ReturnType<typeof useFetch<Service[]>>>({
+  data: null, loading: true, error: null,
+})
+
+export const useServices = () => useContext(ServicesContext)
+
+/** A server-rendered page already has a complete snapshot. Fetch only missing data. */
+export function useFetch<T>(load: () => Promise<T>, deps: unknown[] = [], initial: T | null = null) {
+  const [data, setData] = useState<T | null>(initial)
   const [error, setError] = useState<string | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(initial === null)
 
   useEffect(() => {
+    if (initial !== null) return
     let alive = true
-    setLoading(true)
+    setLoading(initial === null)
     setError(null)
     load()
       .then((d) => alive && setData(d))
@@ -21,14 +34,4 @@ export function useFetch<T>(load: () => Promise<T>, deps: unknown[] = []) {
   }, deps)
 
   return { data, error, loading }
-}
-
-/** Set the page <title> and meta description. */
-export function usePageMeta(title: string, description?: string) {
-  useEffect(() => {
-    document.title = title
-    if (description) {
-      document.querySelector('meta[name="description"]')?.setAttribute('content', description)
-    }
-  }, [title, description])
 }

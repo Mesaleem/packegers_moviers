@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, inr, type Service } from '../lib/api'
-import { useFetch } from '../lib/hooks'
+import { useFetch, useServices } from '../lib/hooks'
 import Icon from './Icon'
 
 export function SectionHeading({ eyebrow, title, text, center = true }: { eyebrow?: string; title: string; text?: string; center?: boolean }) {
@@ -31,8 +31,8 @@ export function ServiceCard({ service }: { service: Service }) {
 }
 
 export function ServicesGrid({ limit }: { limit?: number }) {
-  const { data, loading, error } = useFetch(api.services)
-  if (error) return <p className="muted center">Services could not be loaded. {error}</p>
+  const { data, loading, error } = useServices()
+  if (error && !data) return <p className="muted center">Services could not be loaded. {error}</p>
   if (loading) return <div className="grid grid--3">{Array.from({ length: 6 }, (_, i) => <div key={i} className="skeleton" />)}</div>
   return (
     <div className="grid grid--3">
@@ -117,7 +117,7 @@ export function Faq({ items = faqs }: { items?: { q: string; a: string }[] }) {
             {f.q}
             <Icon name="chevron" size={20} />
           </button>
-          {open === i && <p className="faq__a">{f.a}</p>}
+          <p className="faq__a" hidden={open !== i}>{f.a}</p>
         </div>
       ))}
     </div>

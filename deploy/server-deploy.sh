@@ -8,7 +8,7 @@ APP="$HOME/laravel_app"
 WEB="$HOME/public_html"
 STATE="$HOME/.gharshift"
 PHP="${PHP_BIN:-/usr/local/bin/ea-php82}"
-SITE="https://www.gharshift.in"
+SITE="https://gharshift.in"
 
 mkdir -p "$STATE" "$APP" "$WEB/api"
 
@@ -43,8 +43,9 @@ done
 rm -f "$APP"/bootstrap/cache/*.php
 cp -a "$TMP/app/." "$APP/"
 
-# UI. public_html/.htaccess is not part of the build, so it stays.
+# Serve Vite assets directly. Laravel fills the head and initial page body.
 cp -a "$TMP/web/." "$WEB/"
+cp "$TMP/web/index.html" "$APP/resources/site.html"
 
 # /api entry point. The code itself stays outside public_html.
 cat > "$WEB/api/index.php" <<PHP
@@ -78,6 +79,44 @@ if [ ! -f "$STATE/seeded" ]; then
   touch "$STATE/seeded"
 fi
 "$PHP" artisan optimize
+
+# Preserve host-managed PHP directives and keep a private copy of the original.
+RULES="$WEB/.htaccess"
+if [ -f "$RULES" ]; then
+  [ -e "$STATE/htaccess.original" ] || cp "$RULES" "$STATE/htaccess.original"
+  sed '/^# BEGIN GharShift SEO$/,/^# END GharShift SEO$/d' "$RULES" > "$TMP/host-rules"
+else
+  : > "$TMP/host-rules"
+fi
+cat > "$TMP/site-rules" <<'HTACCESS'
+# BEGIN GharShift SEO
+<IfModule mod_headers.c>
+    # Only Vite's content-hashed assets can be cached across releases.
+    <FilesMatch "-[a-zA-Z0-9_-]{8,}\.(js|css|woff2)$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+</IfModule>
+<IfModule mod_deflate.c>
+    <IfModule mod_filter.c>
+        AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json application/xml
+    </IfModule>
+</IfModule>
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{HTTP_HOST} ^www\.gharshift\.in$ [NC]
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteRule ^(?!api(?:/|$))(.*)$ https://gharshift.in/$1 [R=301,L]
+    RewriteRule ^index\.html$ https://gharshift.in/ [R=301,L]
+    RewriteRule ^(?:api|assets|\.well-known)(?:/|$) - [L]
+    RewriteRule ^(?:sitemap\.xml)?$ api/index.php [END]
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ api/index.php [END]
+</IfModule>
+# END GharShift SEO
+HTACCESS
+cat "$TMP/host-rules" >> "$TMP/site-rules"
+cp "$TMP/site-rules" "$RULES"
 
 echo "$SHA" > "$STATE/deployed"
 log "Done"

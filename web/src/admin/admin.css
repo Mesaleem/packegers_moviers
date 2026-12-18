@@ -17,6 +17,7 @@
 
 /* Sidebar */
 .adm-side {
+  overflow-y: auto;
   position: fixed;
   inset: 0 auto 0 0;
   width: var(--side);

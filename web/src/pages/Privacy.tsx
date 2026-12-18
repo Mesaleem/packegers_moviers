@@ -1,5 +1,5 @@
+import { Link } from 'react-router-dom'
 import PageHero from '../components/PageHero'
-import { usePageMeta } from '../lib/hooks'
 import { useSettings } from '../lib/settings'
 
 /*
@@ -8,7 +8,7 @@ import { useSettings } from '../lib/settings'
  */
 export default function Privacy() {
   const s = useSettings()
-  usePageMeta(`Privacy Policy | ${s.name}`, `How ${s.name} collects and uses the details you share on this website.`)
+  const contact = s.email ? <a href={`mailto:${s.email}`}>{s.email}</a> : <Link to="/contact">our contact form</Link>
 
   return (
     <>
@@ -19,8 +19,7 @@ export default function Privacy() {
 
           <h2>Who we are</h2>
           <p>
-            This website is run by {s.name}{s.address ? `, ${s.address}` : ''}. For anything about your personal data, write to{' '}
-            <a href={`mailto:${s.email}`}>{s.email}</a> or call {s.phone}.
+            This website is run by {s.name}{s.address ? `, ${s.address}` : ''}. For questions about your personal data, contact us via {contact}.
           </p>
 
           <h2>What we collect</h2>
@@ -33,7 +32,7 @@ export default function Privacy() {
           </ul>
           <p>
             We also record the date and time of your request and your device's IP address, to protect the form from spam and abuse.
-            We do not use advertising trackers on this website.
+            If enabled, optional Google Analytics measures page visits, loading speed, layout stability, responsiveness and enquiry actions after you allow it. You can change this choice in the footer. We do not send your form entries to Analytics.
           </p>
 
           <h2>Why we use it</h2>
@@ -56,8 +55,7 @@ export default function Privacy() {
 
           <h2>Your rights</h2>
           <p>
-            You can ask us to show, correct or delete your details, or withdraw your consent, at any time by writing to{' '}
-            <a href={`mailto:${s.email}`}>{s.email}</a>. Withdrawing consent stops future calls; it does not affect a move already
+            You can ask us to show, correct or delete your details, or withdraw your consent, at any time via {contact}. Withdrawing consent stops future calls; it does not affect a move already
             completed. If you are not satisfied with our reply, you can complain to the Data Protection Board of India.
           </p>
 

@@ -15,6 +15,21 @@ const ids = {
   newHome: '1730154838368-c37b1fdebcf6', // boxes in the new home
 }
 
+// Keep the crop consistent while letting the browser select a width for its display.
+export function photo(src: string, sizes: string) {
+  const url = new URL(src)
+  const width = Number(url.searchParams.get('w'))
+  const height = Number(url.searchParams.get('h'))
+  const srcSet = [240, 360, 480, 640, 900, 1280, width]
+    .filter((w, i, all) => w <= width && all.indexOf(w) === i)
+    .map(w => {
+      url.searchParams.set('w', String(w))
+      if (height) url.searchParams.set('h', String(Math.round(height * w / width)))
+      return url.href + ' ' + w + 'w'
+    }).join(', ')
+  return { src, srcSet, sizes, decoding: 'async' as const }
+}
+
 export const img = {
   heroBg: u(ids.packingHome, 1800, 1000),
   heroProof: u('1786026632781-5d580ee117c6', 600, 450), // packer labelling a carton

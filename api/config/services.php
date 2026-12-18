@@ -35,6 +35,10 @@ return [
         ],
     ],
 
+    'google_reports' => [
+        'credentials' => env('GOOGLE_REPORTS_CREDENTIALS'),
+    ],
+
     // Admin panel "Deploy" button. Both paths sit next to the app folder, outside public_html.
     'deploy' => [
         'repo' => env('DEPLOY_REPO', 'Mesaleem/packegers_moviers'),

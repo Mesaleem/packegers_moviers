@@ -209,7 +209,7 @@ export default function Settings() {
           <Field label="Contact email (shown on website)" error={err('email')}>
             <input type="email" value={s.email} onChange={(e) => set('email', e.target.value)} />
           </Field>
-          <Field label="Opening hours" error={err('hours')} hint="e.g. Mon-Sun, 8:00 AM - 9:00 PM">
+          <Field label="Opening hours" error={err('hours')} hint="e.g. Open 24/7">
             <input value={s.hours ?? ''} onChange={(e) => set('hours', e.target.value)} />
           </Field>
         </div>

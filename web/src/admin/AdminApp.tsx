@@ -13,6 +13,7 @@ import { ForgotPassword, ResetPassword } from './pages/ForgotPassword'
 import Profile from './pages/Profile'
 import Reports from './pages/Reports'
 import Services from './pages/Services'
+import Seo from './pages/Seo'
 import Settings from './pages/Settings'
 import Testimonials from './pages/Testimonials'
 import Users from './pages/Users'
@@ -36,6 +37,7 @@ export default function AdminApp() {
           <Route path="leads" element={<Leads />} />
           <Route path="leads/:id" element={<LeadDetail />} />
           <Route path="messages" element={<Messages />} />
+          <Route path="seo" element={<Seo />} />
           <Route path="services" element={<Services />} />
           <Route path="testimonials" element={<Testimonials />} />
           <Route path="settings" element={<Settings />} />

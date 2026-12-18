@@ -1,6 +1,5 @@
 User-agent: *
 Allow: /
-Disallow: /admin
+Disallow: /api/v1/admin/
 
-# Add the live sitemap address here once the site has a domain, e.g.
-# Sitemap: https://www.yourdomain.in/sitemap.xml
+Sitemap: https://gharshift.in/sitemap.xml

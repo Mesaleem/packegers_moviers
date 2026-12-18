@@ -1,8 +1,7 @@
 import { CtaBanner, SectionHeading } from '../components/Blocks'
 import Icon from '../components/Icon'
 import PageHero from '../components/PageHero'
-import { usePageMeta } from '../lib/hooks'
-import { img } from '../lib/images'
+import { img, photo } from '../lib/images'
 import { telHref, useSettings } from '../lib/settings'
 
 const values = [
@@ -14,7 +13,6 @@ const values = [
 
 export default function About() {
   const s = useSettings()
-  usePageMeta(`About Us | ${s.name}`, `Learn about ${s.name}, a Mumbai packers and movers company.`)
 
   return (
     <>
@@ -34,13 +32,15 @@ export default function About() {
               Mumbai moves are different - tight lanes, society rules, small lifts and monsoon rain. Our teams know
               these challenges and plan for them, whether you are moving a 1 RK in Girgaon or an office floor in BKC.
             </p>
-            <a href={telHref(s.phone)} className="btn btn--primary btn--lg">
-              <Icon name="phone" size={18} /> Call {s.phone}
-            </a>
+            {s.phone && (
+              <a href={telHref(s.phone)} className="btn btn--primary btn--lg">
+                <Icon name="phone" size={18} /> Call {s.phone}
+              </a>
+            )}
           </div>
           <div className="media-split__photos">
-            <img src={img.aboutStory} alt="Packed and labelled cartons ready to load" className="media-split__main" loading="lazy" />
-            <img src={img.storage} alt="Cartons stacked on a trolley for loading" className="media-split__small" loading="lazy" />
+            <img {...photo(img.aboutStory, '(max-width: 640px) 92vw, (max-width: 960px) 76vw, 38vw')} alt="Packed and labelled cartons ready to load" className="media-split__main" loading="lazy" />
+            <img {...photo(img.storage, '(max-width: 960px) 42vw, 21vw')} alt="Cartons stacked on a trolley for loading" className="media-split__small" loading="lazy" />
           </div>
         </div>
       </section>
@@ -51,7 +51,7 @@ export default function About() {
           <div className="gallery">
             {img.gallery.map((g) => (
               <figure key={g.label}>
-                <img src={g.src} alt={g.alt} loading="lazy" />
+                <img {...photo(g.src, '(max-width: 960px) 45vw, 22vw')} alt={g.alt} loading="lazy" />
                 <figcaption>{g.label}</figcaption>
               </figure>
             ))}

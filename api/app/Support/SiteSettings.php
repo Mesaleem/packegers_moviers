@@ -82,6 +82,45 @@ class SiteSettings
         return $out;
     }
 
+    /** The admin form retains the original values until the owner replaces them. */
+    public static function publicCompany(): array
+    {
+        $company = self::company();
+        $sample = static fn ($number) => in_array(preg_replace('/\D/', '', (string) $number), ['9000000000', '919000000000'], true);
+        foreach (['phone', 'whatsapp'] as $field) {
+            if ($sample($company[$field])) {
+                $company[$field] = '';
+            }
+        }
+        $company['extra_phones'] = array_values(array_filter($company['extra_phones'],
+            static fn ($phone) => ! $sample($phone['number'])));
+        if ($company['email'] === 'hello@example.com') {
+            $company['email'] = '';
+        }
+        foreach (['address', 'map_query'] as $key) {
+            if ($company[$key] === 'Office address, Andheri East, Mumbai 400069') {
+                $company[$key] = $key === 'address' ? '' : null;
+            }
+        }
+
+        $sizes = collect(config('company.pricing.sizes'))
+            ->map(fn ($s, $key) => ['value' => $key, 'label' => $s['label']])
+            ->values();
+
+        return [
+            ...$company,
+            'house_sizes' => $sizes,
+            'move_types' => [
+                ['value' => 'home', 'label' => 'Home shifting'],
+                ['value' => 'office', 'label' => 'Office relocation'],
+                ['value' => 'intercity', 'label' => 'Intercity move'],
+                ['value' => 'vehicle', 'label' => 'Car / bike transport'],
+                ['value' => 'international', 'label' => 'International move'],
+                ['value' => 'storage', 'label' => 'Storage only'],
+            ],
+        ];
+    }
+
     /**
      * Exact pin for the website map, with the name shown when hovering it.
      * Null when the map is off or no latitude/longitude is set.
