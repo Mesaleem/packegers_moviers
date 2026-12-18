@@ -4,11 +4,14 @@ namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Services\LeadNotifier;
+use App\Support\LogoStorage;
 use App\Support\SiteSettings;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use Throwable;
 
 class SettingsController extends Controller
 {
@@ -85,27 +88,33 @@ class SettingsController extends Controller
     public function uploadLogo(Request $request): JsonResponse
     {
         $request->validate([
-            // No SVG: SVG files can contain scripts.
-            'logo' => ['required', 'file', 'mimes:png,jpg,jpeg,webp', 'max:1024'],
-        ], ['logo.max' => 'Logo must be under 1 MB.', 'logo.mimes' => 'Logo must be a PNG, JPG or WEBP image.']);
+            'logo' => ['bail', 'required', 'file', 'max:1024', 'extensions:png,jpg,jpeg,webp'],
+        ], [
+            'logo.uploaded' => 'The server could not accept the upload. Check the PHP upload limit and temporary directory.',
+            'logo.max' => 'Logo must be 1 MB or smaller.',
+            'logo.extensions' => 'Choose a PNG, JPG or WEBP file.',
+        ]);
 
-        $old = SiteSettings::get('logo_path');
-        $path = $request->file('logo')->store('logos', 'public');
-        SiteSettings::set(['logo_path' => $path]);
-
-        if ($old && $old !== $path) {
-            Storage::disk('public')->delete($old);
-        }
-
-        return response()->json(['data' => SiteSettings::company()]);
+        return $this->changeLogo($request->file('logo'));
     }
 
     public function deleteLogo(): JsonResponse
     {
-        if ($old = SiteSettings::get('logo_path')) {
-            Storage::disk('public')->delete($old);
+        return $this->changeLogo(null);
+    }
+
+    private function changeLogo(?UploadedFile $upload): JsonResponse
+    {
+        try {
+            LogoStorage::replace($upload);
+        } catch (ValidationException $error) {
+            throw $error;
+        } catch (Throwable $error) {
+            report($error);
+            $message = 'Could not save the logo. Check storage/app/public/logos write access, available disk space and the Laravel log.';
+
+            return response()->json(['message' => $message, 'errors' => ['logo' => [$message]]], 503);
         }
-        SiteSettings::set(['logo_path' => null]);
 
         return response()->json(['data' => SiteSettings::company()]);
     }
@@ -116,7 +125,7 @@ class SettingsController extends Controller
 
         try {
             $notifier->test($data['to']);
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             return response()->json(['message' => 'Sending failed: '.$e->getMessage()], 422);
         }
 

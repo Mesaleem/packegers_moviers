@@ -68,8 +68,20 @@ export default function Settings() {
     }
   }
 
+  function showLogoError(err: unknown) {
+    const failure = err as ApiError
+    const message = failure.status === 413 ? 'The server rejected the file size. Choose a logo up to 1 MB.'
+      : failure.fields?.logo?.[0] || failure.message || 'Could not update the logo. Please try again.'
+    setErrors({ logo: [message] })
+  }
+
   async function onLogo(file: File | undefined) {
     if (!file) return
+    if (file.size > 1024 * 1024) {
+      setErrors({ logo: ['Logo must be 1 MB or smaller.'] })
+      if (fileRef.current) fileRef.current.value = ''
+      return
+    }
     setLogoBusy(true)
     setErrors({})
     try {
@@ -77,7 +89,7 @@ export default function Settings() {
       setS((x) => (x ? { ...x, logo_url: d.logo_url } : x))
       reloadSite()
     } catch (err) {
-      setErrors((err as ApiError).fields ?? { logo: [(err as Error).message] })
+      showLogoError(err)
     } finally {
       setLogoBusy(false)
       if (fileRef.current) fileRef.current.value = ''
@@ -86,9 +98,17 @@ export default function Settings() {
 
   async function removeLogo() {
     if (!window.confirm('Remove the logo? The default icon will be shown.')) return
-    const d = await adminApi.deleteLogo()
-    setS((x) => (x ? { ...x, logo_url: d.logo_url } : x))
-    reloadSite()
+    setLogoBusy(true)
+    setErrors({})
+    try {
+      const d = await adminApi.deleteLogo()
+      setS((x) => (x ? { ...x, logo_url: d.logo_url } : x))
+      reloadSite()
+    } catch (err) {
+      showLogoError(err)
+    } finally {
+      setLogoBusy(false)
+    }
   }
 
   async function sendTest() {
@@ -149,12 +169,12 @@ export default function Settings() {
               {logoBusy ? 'Uploading…' : s.logo_url ? 'Change logo' : 'Upload logo'}
             </button>
             {s.logo_url && (
-              <button type="button" className="adm-btn adm-btn--danger-link" onClick={removeLogo}>
+              <button type="button" className="adm-btn adm-btn--danger-link" onClick={removeLogo} disabled={logoBusy}>
                 Remove
               </button>
             )}
             <p className="adm-muted adm-small">PNG, JPG or WEBP, up to 1 MB. A square or wide logo with a transparent background works best.</p>
-            {err('logo') && <p className="adm-alert adm-alert--error">{err('logo')}</p>}
+            {err('logo') && <p role="alert" className="adm-alert adm-alert--error">{err('logo')}</p>}
           </div>
         </div>
         <div className="adm-form__row">

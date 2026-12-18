@@ -5,7 +5,6 @@ namespace App\Support;
 use App\Models\Setting;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * Settings edited in the admin panel. Values saved in the `settings` table
@@ -73,8 +72,7 @@ class SiteSettings
                 $out[$key] = self::get($key);
             }
         }
-        $logo = self::get('logo_path');
-        $out['logo_url'] = $logo && Storage::disk('public')->exists($logo) ? asset('storage/'.$logo) : null;
+        $out['logo_url'] = LogoStorage::url(self::get('logo_path'));
         $out['extra_phones'] = self::extraPhones();
         $out['map_query'] = self::mapQuery();
         $out['map'] = self::mapPin();
