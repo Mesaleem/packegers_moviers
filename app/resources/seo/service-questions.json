@@ -1,0 +1,72 @@
+{
+  "home-shifting": [
+    {
+      "q": "What affects the cost of shifting a 1 BHK or 2 BHK in Mumbai?",
+      "a": "Two flats of the same size can have very different loads. List the beds, cupboards, appliances and cartons, then share both floors, lift sizes and the walk from each lift to the truck. Ask which packing and reassembly costs the quote includes."
+    },
+    {
+      "q": "How should I plan a move between two housing societies?",
+      "a": "Confirm the goods lift slot at each building and ask where the truck can park. Allow time for loading and travel between slots. Share any entry forms or gate pass requirements before moving day."
+    }
+  ],
+  "office-relocation": [
+    {
+      "q": "What should I include in an office relocation quote request?",
+      "a": "Count desks, chairs, screens and filing cabinets by floor. Flag equipment that needs special handling and tell us when the loading bay and goods lift are available at both offices."
+    },
+    {
+      "q": "How can I get priority workstations set up first?",
+      "a": "Mark each box with its team, desk number and destination floor. Give the crew a floor plan and a list of desks to unload first. Agree with your IT team who will disconnect and reconnect equipment."
+    }
+  ],
+  "intercity-moving": [
+    {
+      "q": "How do I compare shared and dedicated truck quotes from Mumbai?",
+      "a": "Ask whether the truck carries other shipments, whether goods change vehicles and what delivery window each option offers. Compare the same inventory and check whether both quotes include unloading at your destination floor."
+    },
+    {
+      "q": "What if my new flat is not ready on the delivery date?",
+      "a": "Share the earliest date you can receive your belongings. Ask about changing the pickup date, temporary storage and the cost of a second delivery before you confirm the move."
+    }
+  ],
+  "car-bike-transport": [
+    {
+      "q": "How do I get a car or bike transport quote from Mumbai?",
+      "a": "Share the make and model, pickup and delivery PIN codes, preferred dates and whether the vehicle runs. Confirm if the price covers collection from your address or if you need to meet the carrier at a loading point."
+    },
+    {
+      "q": "What should I check when handing over a vehicle?",
+      "a": "Take dated photos of all sides, note existing marks and the odometer reading, and agree on a written handover record. Remove personal belongings and confirm which keys and documents the carrier needs."
+    }
+  ],
+  "storage": [
+    {
+      "q": "How can I estimate storage space for household goods?",
+      "a": "Count cartons and measure large furniture, especially pieces that cannot be dismantled. Include the storage period and tell us if any items need to be retrieved before the rest."
+    },
+    {
+      "q": "Which costs should I check besides monthly storage rent?",
+      "a": "Ask for separate amounts for packing, collection, handling and delivery to your next address. Check the minimum billing period and what happens if your move-in date changes."
+    }
+  ],
+  "international-relocation": [
+    {
+      "q": "What information is useful for an overseas moving estimate?",
+      "a": "Share your Mumbai pickup area, destination city and country, expected move date and a room-by-room list of goods. Separate items you need immediately from those that can travel later."
+    },
+    {
+      "q": "How do I compare international door-to-door quotes?",
+      "a": "Check where each quote starts and ends. Ask who handles export packing, destination handling, clearance coordination and final delivery, and request a written list of any excluded charges."
+    }
+  ],
+  "packing-only": [
+    {
+      "q": "Can I request packing for just the kitchen or fragile items?",
+      "a": "List the rooms or individual pieces you want packed and mention any glassware, framed art or appliances. Ask for a quote covering those items and confirm whether cartons and protective materials are included."
+    },
+    {
+      "q": "What if I have already arranged a truck?",
+      "a": "Share the truck arrival time and the number of rooms to pack. Agree who will label cartons, carry them downstairs, load the truck and provide any material needed to secure the load."
+    }
+  ]
+}
