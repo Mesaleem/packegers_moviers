@@ -91,17 +91,17 @@ export default function SearchChecks({ setup, total }: { setup: GoogleSetup; tot
   return <>
     <section className="adm-panel seo-search">
       <div className="adm-panel__head">
-        <h2>Before submitting to Google</h2>
+        <h2>Public pages and sitemap</h2>
         <button className="adm-btn adm-btn--ghost" onClick={check} disabled={busy}>Check public files</button>
       </div>
       <p>{live ? 'Checking the production site.' : 'Preview environment. Repeat this check on gharshift.in after deployment.'}</p>
       {issues && <div role="status">{issues.length ? <ul>{issues.map(s => <li key={s} className="seo-warning">{s}</li>)}</ul> :
         <p className="adm-alert adm-alert--ok">Public file checks passed for {total} sitemap URLs.</p>}</div>}
       <ol>
-        <li>{domain ? 'Verify the domain via DNS in Search Console.' : setup.verification
+        <li>{domain ? 'Keep the DNS verification record for this domain in place.' : setup.verification
           ? 'Check the saved tag above and complete verification in Search Console.'
           : 'Verify ownership in Search Console. For HTML verification, save the Google tag above first.'}</li>
-        <li>After the live checks pass, open <a className="seo-path" href={'https://search.google.com/search-console/sitemaps?resource_id=' + encodeURIComponent(setup.search_site)} target="_blank" rel="noreferrer">Sitemaps ↗</a> and submit <code>{sitemap}</code>.</li>
+        <li>Check <a className="seo-path" href={'https://search.google.com/search-console/sitemaps?resource_id=' + encodeURIComponent(setup.search_site)} target="_blank" rel="noreferrer">Sitemaps ↗</a> for <code>{sitemap}</code>. Submit it if missing.</li>
         <li>Use URL inspection for the homepage, a service page and a published route. Check the indexed URL and selected canonical.</li>
       </ol>
       <small>These checks use the saved settings. Only Google can confirm ownership and indexing.</small>

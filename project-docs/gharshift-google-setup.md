@@ -8,24 +8,22 @@ GitHub Actions mein **Build deploy branch** successful hone ke baad cPanel ya co
 - [Sitemap](https://gharshift.in/sitemap.xml) mein XML aur public URLs hon. Agar homepage ya ShiftEasy dikhe toh deployment aur Apache rules check karein.
 - [Robots file](https://gharshift.in/robots.txt) mein sitemap ka URL ho.
 
-**Locations** aur **City routes** mein har draft ka description aur coverage padh kar publish karein. Published URL ko sitemap mein check karein.
+**Admin → Deploy → Deploy now** se migration chalegi. **Admin → SEO** mein 8 live locations, 7 live routes aur 30 sitemap URLs check karein. Chembur ki existing listing preserve hoti hai. Agar koi original draft badla gaya hai toh use review karke publish karein. Baaki confirmed drafts automatically publish ho jaate hain.
 
 ## 2. Search Console mein website verify karein
 
-1. Business ke Google account se [Search Console](https://search.google.com/search-console/welcome) kholein. **URL prefix** mein `https://gharshift.in/` daalein.
-2. **HTML tag** select karke verification meta tag copy karein. **Admin → SEO → Google** mein URL-prefix property select karein aur tag **HTML verification token** mein paste karke save karein.
-3. **Check public files** dobara chalayein. Google mein **Verify** karein. Verification ke baad bhi tag rehne dein. Domain property ke liye DNS verification chahiye. [Google verification guide](https://support.google.com/webmasters/answer/9008080)
-4. Search Console mein **Sitemaps** se `https://gharshift.in/sitemap.xml` submit karein. **URL inspection** mein homepage, [Home Shifting](https://gharshift.in/services/home-shifting) aur ek published route check karein. [Google sitemap guide](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap)
-5. **Performance → Search results** mein do 28-day periods compare karein. Admin se report chahiye toh [server setup](../README.md#optional-google-setup) follow karein. Google ki average position query, location aur device ke saath badalti hai. [Performance report](https://support.google.com/webmasters/answer/7576553)
+1. [Search Console](https://search.google.com/search-console?resource_id=sc-domain%3Agharshift.in) mein domain property pehle se verified hai. DNS TXT record rehne dein. HTML verification field khaali rakhein.
+2. [Sitemaps](https://search.google.com/search-console/sitemaps?resource_id=sc-domain%3Agharshift.in) mein submitted sitemap ka last read check karein. **URL inspection** mein [Home Shifting](https://gharshift.in/services/home-shifting) aur [Mumbai to Pune](https://gharshift.in/routes/mumbai-to-pune) check karein.
+3. [Performance](https://search.google.com/search-console/performance/search-analytics?resource_id=sc-domain%3Agharshift.in) mein searches aur impressions dekhein. Sirf admin panel mein reports chahiye toh [server setup](../README.md#optional-google-setup) follow karein.
 
 ## 3. Google Maps aur Business Profile
 
-Pehle Google Maps par business name aur phone se existing profile dhoondhein. Listing mile toh uski ownership claim karein. Warna [Google Business Profile](https://business.google.com/) par actual business details se profile banayein aur Google ke diye verification steps complete karein. [Google setup guide](https://support.google.com/business/answer/7039811)
+[Google Business Profile](https://business.google.com/) verification abhi pending hai. Isi profile ka status check karein. Verification ke baad public Maps link, check date aur Google review link **Admin → SEO → Local listings** mein save karein. Status **Live, checked by us** select karne ke baad review message mein saved link aa jayega.
 
 | Field | GharShift details |
 |---|---|
 | Business name | GharShift Packers & Movers, agar branding par yahi naam hai |
-| Primary category | Moving company, agar available aur relevant ho |
+| Primary category | Removals company |
 | Phone aur WhatsApp | +91 8928086302 |
 | Public email | support@gharshift.in |
 | Website | https://gharshift.in/ |

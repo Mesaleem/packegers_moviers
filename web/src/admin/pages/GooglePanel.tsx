@@ -58,7 +58,7 @@ export default function GooglePanel({ setup, onSaved, total }: {
                 }} />
               <small>For a URL-prefix property, paste the token, save, then verify in Search Console. A domain property uses DNS.</small>
             </label>
-            <a className="seo-path" href="https://search.google.com/search-console" target="_blank" rel="noreferrer">Open Search Console ↗</a>
+            <a className="seo-path" href={'https://search.google.com/search-console/performance/search-analytics?resource_id=' + encodeURIComponent(setup.search_site)} target="_blank" rel="noreferrer">Open Search Console performance ↗</a>
           </section>
           <section>
             <h2>Google Analytics 4</h2>

@@ -1,0 +1,71 @@
+{
+  "/": {
+    "title": "Can I book packers and movers near me?",
+    "text": "We collect from homes and offices across Mumbai, Thane and Navi Mumbai. Choose your neighbourhood to fill in the pickup address. For an intercity move, include the destination PIN code and the day you can receive your belongings.",
+    "links": {
+      "/locations": "Find your pickup area",
+      "/services/home-shifting": "Home shifting services in Mumbai",
+      "/services/car-bike-transport": "Car and bike transport from Mumbai",
+      "/routes/mumbai-to-pune": "Plan a Mumbai to Pune move"
+    }
+  },
+  "/services/home-shifting": {
+    "title": "Planning house shifting in Mumbai",
+    "text": "A move from a walk-up in Dadar to a tower in Thane can involve more carrying at pickup and a shorter lift slot at delivery. Tell us the floor at both ends, which beds need dismantling and how close the truck can park. If you’ve packed your own cartons, give us a count so we can estimate the space you’ll need.",
+    "links": {
+      "/locations/thane-west": "Packers and movers in Thane West",
+      "/locations/navi-mumbai": "Packers and movers in Navi Mumbai",
+      "/services/packing-only": "Packing help if you already have a vehicle"
+    }
+  },
+  "/services/car-bike-transport": {
+    "title": "Bike transport from Mumbai",
+    "text": "For a scooter or motorcycle, include the model and any fitted panniers, windscreen or top box in your quote request. Tell us whether the bike will travel separately from your household items. Compare the pickup point, delivery address and packing charges for both options.",
+    "links": {
+      "/services/intercity-moving": "Moving household items between cities",
+      "/routes/mumbai-to-hyderabad": "Moving a bike and furniture to Hyderabad"
+    }
+  },
+  "/services/intercity-moving": {
+    "title": "Choosing a truck for a move from Mumbai",
+    "text": "For a few cartons, compare the minimum charge for a shared load with a separate vehicle. If your new building has a fixed unloading slot, ask for a delivery window before you book the lift. Send the pickup and delivery PIN codes so both approaches can be checked.",
+    "links": {
+      "/routes/mumbai-to-pune": "Mumbai to Pune packing and delivery",
+      "/services/car-bike-transport": "Add a vehicle to your move",
+      "/services/storage": "Storage between tenancies"
+    }
+  },
+  "/services/office-relocation": {
+    "title": "Moving an office in stages",
+    "text": "Group workstations by the order in which teams need to restart. Give each desk, screen and cable bag the same number, then share a seating plan for the new office. Check whether security needs a separate list for computers and other equipment.",
+    "links": {
+      "/locations/bandra": "Planning a pickup near BKC",
+      "/locations/andheri": "Office access in Andheri",
+      "/services/storage": "Short-term storage for office equipment"
+    }
+  },
+  "/services/storage": {
+    "title": "Separate what you need on arrival",
+    "text": "Label cartons for immediate delivery separately from the ones going into storage. If you need to retrieve files or a desk before the rest of the load, flag those items at pickup and keep a copy of the inventory.",
+    "links": {
+      "/services/home-shifting": "Plan delivery to your new flat",
+      "/services/office-relocation": "Coordinate an office move"
+    }
+  },
+  "/services/packing-only": {
+    "title": "What needs packing before the truck arrives?",
+    "text": "Count fragile kitchen items separately from books and clothes. Measure large mirrors and glass table tops so the crew can plan protective packing. Tell us when your driver arrives and which pieces the driver will load.",
+    "links": {
+      "/services/home-shifting": "Full house shifting with transport",
+      "/services/intercity-moving": "Compare intercity transport options"
+    }
+  },
+  "/services/international-relocation": {
+    "title": "Plan your Mumbai pickup before flying",
+    "text": "Make separate lists for items travelling overseas, items staying in Mumbai and luggage travelling with you. If a relative will supervise packing, agree on who can confirm the final inventory and receive the handover paperwork.",
+    "links": {
+      "/services/storage": "Store belongings in Mumbai",
+      "/services/packing-only": "Arrange help with packing"
+    }
+  }
+}

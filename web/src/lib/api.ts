@@ -47,6 +47,7 @@ export type Coverage = {
   meta_description: string | null
 }
 export type Navigation = {
+  plans: Record<string, { title: string; text: string; links: Record<string, string> }>
   areas: { zone: string; areas: { name: string; slug: string; pickup: string }[] }[]
   serviceLinks: Partial<Record<CoverageKind, { path: string; name: string }[]>>
   groups: Partial<Record<CoverageKind, [string, string]>>

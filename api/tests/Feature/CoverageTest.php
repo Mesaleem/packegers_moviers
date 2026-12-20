@@ -6,6 +6,7 @@ use App\Models\SeoPage;
 use App\Models\Service;
 use App\Models\ServiceArea;
 use App\Support\SeoCatalog;
+use App\Support\SiteSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -24,6 +25,7 @@ class CoverageTest extends TestCase
 
     public function test_pickup_directory_works_without_publishing_draft_pages(): void
     {
+        SeoPage::query()->update(['published' => false]);
         $entries = SeoPage::all();
         $this->assertCount(8, $entries->where('kind', 'locations'));
         $this->assertCount(7, $entries->where('kind', 'routes'));
@@ -47,11 +49,15 @@ class CoverageTest extends TestCase
 
     public function test_published_pages_have_consistent_links_headings_and_metadata(): void
     {
-        SeoPage::query()->update(['published' => true, 'first_published_at' => now()]);
+        $this->assertSame(15, SeoPage::where('published', true)->whereNotNull('first_published_at')->count());
         $entries = SeoPage::all();
         $this->assertCount(15, $entries->unique('meta_title'));
         $this->assertCount(15, $entries->unique('meta_description'));
         $map = $this->get('/sitemap.xml')->assertOk();
+        $this->assertCount(30, simplexml_load_string($map->getContent())->url);
+        $this->get('/')->assertOk()->assertSee('href="/locations/thane-west"', false)
+            ->assertSee('href="/locations/navi-mumbai"', false)->assertSee('href="/routes/mumbai-to-pune"', false)
+            ->assertSee('Can I book packers and movers near me?');
         $this->assertCount(SeoCatalog::dashboard(false)['total'], simplexml_load_string($map->getContent())->url);
         $this->get('/services/home-shifting')->assertOk()->assertSee('href="/locations/andheri"', false);
         $this->get('/services/car-bike-transport')->assertOk()
@@ -75,5 +81,71 @@ class CoverageTest extends TestCase
         }
         Service::whereSlug('intercity-moving')->update(['is_active' => false]);
         $this->get('/routes/mumbai-to-pune')->assertOk()->assertDontSee('href="/services/intercity-moving"', false);
+    }
+
+    public function test_deploy_publishes_only_confirmed_original_drafts_and_preserves_chembur(): void
+    {
+        $migration = require database_path('migrations/2026_12_20_000000_publish_confirmed_coverage_pages.php');
+        $chembur = SeoPage::whereSlug('chembur')->firstOrFail();
+        $chembur->update(['summary' => 'Updated by owner']);
+        SeoPage::where('slug', '!=', 'chembur')->update(['published' => false, 'first_published_at' => null]);
+        $this->assertSame(15, SeoCatalog::dashboard(false)['total']);
+        $migration->up();
+        $this->assertSame(30, SeoCatalog::dashboard(false)['total']);
+        $this->assertSame($chembur->getRawOriginal(), $chembur->fresh()->getRawOriginal());
+
+        SeoPage::whereSlug('powai')->update(['published' => false]);
+        SeoPage::whereSlug('thane-west')->update(['published' => false, 'first_published_at' => null, 'body' => 'Unfinished']);
+        $custom = $chembur->replicate();
+        $custom->fill(['slug' => 'new-draft', 'published' => false, 'first_published_at' => null])->save();
+        $migration->up();
+        $this->assertSame(13, SeoPage::where('published', true)->count());
+        $this->get('/sitemap.xml')->assertDontSee('/locations/powai')->assertDontSee('/locations/thane-west')
+            ->assertDontSee('new-draft');
+        $this->get('/services/home-shifting')->assertDontSee('href="/locations/thane-west"', false)
+            ->assertDontSee('Unfinished');
+    }
+
+    public function test_upgrade_sets_report_property_and_missing_metadata_without_overwriting_saved_settings(): void
+    {
+        $migration = require database_path('migrations/2026_12_20_010000_configure_gharshift_search.php');
+        $bike = Service::whereSlug('car-bike-transport')->firstOrFail();
+        SiteSettings::set(['seo_search_site' => 'https://gharshift.in/', 'seo_keywords' => array_slice(SeoCatalog::DEFAULT_KEYWORDS, 0, 15),
+            'seo_service_'.$bike->id => json_encode(['meta_title' => 'My custom title']),
+            'seo_measurement' => 'G-TEST1234']);
+        $migration->up();
+        $settings = SeoCatalog::dashboard(true);
+        $this->assertSame('sc-domain:gharshift.in', $settings['google']['search_site']);
+        $this->assertSame('G-TEST1234', $settings['google']['measurement']);
+        $this->assertSame(SeoCatalog::DEFAULT_KEYWORDS, $settings['google']['keywords']);
+        $this->assertSame('pending', $settings['local']['listings'][0]['state']);
+        $this->get('/services/home-shifting')->assertSee('<title>Home Shifting Services in Mumbai | GharShift</title>', false);
+        $this->get('/services/car-bike-transport')->assertSee('<title>My custom title</title>', false);
+        $this->get('/')->assertDontSee('Justdial')->assertDontSee('sc-domain:');
+    }
+
+    public function test_all_public_pages_are_reachable_with_no_broken_internal_links(): void
+    {
+        $map = simplexml_load_string($this->get('/sitemap.xml')->getContent());
+        $paths = [];
+        foreach ($map->url as $url) {
+            $paths[] = parse_url((string) $url->loc, PHP_URL_PATH);
+        }
+        $queue = ['/'];
+        $seen = [];
+        while ($path = array_shift($queue)) {
+            if (isset($seen[$path])) {
+                continue;
+            }
+            $seen[$path] = true;
+            $this->assertContains($path, $paths);
+            $html = $this->get($path)->assertOk()->assertDontSee('noindex')
+                ->assertSee('rel="canonical" href="https://gharshift.in'.$path.'"', false)->getContent();
+            preg_match_all('~<a [^>]*href="(/[^"]*)"~', $html, $links);
+            foreach ($links[1] as $href) {
+                $queue[] = parse_url($href, PHP_URL_PATH);
+            }
+        }
+        $this->assertEqualsCanonicalizing($paths, array_keys($seen));
     }
 }

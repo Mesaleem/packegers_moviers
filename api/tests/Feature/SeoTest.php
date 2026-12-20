@@ -98,6 +98,13 @@ class SeoTest extends TestCase
         $row = [...$row, 'checked' => now()->toDateString(), 'url' => 'https://partner.example.org/movers'];
         $this->putJson($endpoint, ['listings' => [[...$row, 'url' => 'javascript:invalid']]])->assertUnprocessable();
         $this->putJson($endpoint, ['listings' => [$row]])->assertOk()->assertJsonPath('local.listings.0.state', 'live');
+        $link = 'https://g.page/r/example-id/review';
+        $this->putJson($endpoint, ['listings' => [$row], 'review_url' => 'https://g.page.example.org/r/example-id/review'])
+            ->assertJsonValidationErrors('review_url');
+        $this->putJson($endpoint, ['listings' => [$row], 'review_url' => $link])
+            ->assertOk()->assertJsonPath('local.review_url', $link);
+        $this->get('/')->assertDontSee($link);
+        $this->getJson('/api/v1/seo')->assertDontSee('g.page');
         $this->getJson(self::ADMIN)->assertJsonPath('local.listings.0.url', $row['url']);
         $this->getJson('/api/v1/seo')->assertDontSee('partner.example.org');
         $this->get('/')->assertDontSee('partner.example.org');
@@ -174,6 +181,8 @@ class SeoTest extends TestCase
 
     public function test_draft_publish_unpublish_and_delete(): void
     {
+        // Exercise the first and last published route transitions.
+        SeoPage::query()->update(['published' => false]);
         $this->admin();
         $url = self::ADMIN.'/entries';
         $path = '/routes/test-pune';

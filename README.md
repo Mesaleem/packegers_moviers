@@ -29,7 +29,9 @@ Run `php artisan migrate` on the existing database when deploying. The deploymen
 
 ### Coverage pages
 
-The coverage migration imports eight local pages and seven routes from `api/database/seeders/data/coverage.json` as drafts. It preserves existing rows with the same type and slug, including edits. Use the SEO dashboard to review each page and choose **Publish on website and include in sitemap** before saving. Unpublished pages stay out of public navigation, search metadata and the sitemap.
+Deployment imports eight local pages and seven routes from `api/database/seeders/data/coverage.json`. The December 20 migration publishes only confirmed pages that still match their original drafts. It preserves editor changes, deleted entries, previously published pages and custom drafts. With all 15 entries and seven active services, the sitemap lists 30 URLs including both directories. Use **Admin → SEO** to inspect counts and manage any later changes.
+
+The search migration selects the DNS domain property for the previously unconfigured panel, fills unused tracking slots up to 20, records the pending Google listing and fills missing metadata for four existing services. Existing custom page metadata, analytics IDs and verified listings are retained. The changes apply inside GharShift. Google and directory accounts still require their own verification.
 
 | Search topic | Destination |
 |---|---|

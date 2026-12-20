@@ -30,6 +30,8 @@ export default function LocalPanel({ data, onSaved }: {
 }) {
   const settings = useSettings()
   const [rows, setRows] = useState<Listing[]>(() => data.listings.length ? data.listings : directories.map(([name]) => empty(name)))
+  const [reviewUrl, setReviewUrl] = useState(data.review_url ?? '')
+  const verified = data.listings.some(row => row.name === 'Google Business Profile' && row.state === 'live')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const summary = [settings.name, settings.phone, settings.email, settings.hours, 'Mumbai, Thane and Navi Mumbai', 'https://gharshift.in/'].filter(Boolean).join('\n')
@@ -42,7 +44,7 @@ export default function LocalPanel({ data, onSaved }: {
     setBusy(true)
     setError('')
     try {
-      const next = await adminApi.saveListings(rows)
+      const next = await adminApi.saveListings(rows, reviewUrl.trim() || null)
       setRows(next.local!.listings)
       onSaved(next, 'Saved your listing records. No information was sent to any directory.')
     } catch (err) { setError((err as Error).message) }
@@ -56,7 +58,7 @@ export default function LocalPanel({ data, onSaved }: {
         <CopyText label="Business details" value={summary} />
         <CopyText label="Profile description" value={description} />
       </div>
-      <p><strong>Suggested category</strong> · Moving company, if offered and accurate</p>
+      <p><strong>Google category</strong> · Removals company</p>
       <p><strong>Active services</strong> · {data.services.join(' · ') || 'Check Services before publishing.'}</p>
       <p>Use photos of your own team, vehicles and packing work. Confirm your profile is verified before sharing your Google review link.</p>
       <div className="seo-links">
@@ -88,14 +90,21 @@ export default function LocalPanel({ data, onSaved }: {
         </div>
         <button type="button" className="adm-btn adm-btn--ghost" onClick={() => setRows(rows.filter((_, n) => n !== i))}>Remove record</button>
       </fieldset>)}
+      <label className="adm-field"><span>Google review link for completed moves</span>
+        <input type="url" maxLength={1000} value={reviewUrl} placeholder="https://g.page/r/…/review"
+          onChange={e => setReviewUrl(e.target.value)} />
+        <small>After verification, copy the review link from your Business Profile. Put the public Maps listing in the Google row above.</small>
+      </label>
       {error && <p className="adm-alert adm-alert--error" role="alert">{error}</p>}
       <button className="adm-btn adm-btn--primary" disabled={busy}>Save listing records</button>
     </form>
     <section className="adm-panel seo-search">
       <h2>Reviews and local partners</h2>
-      <p>Use the same neutral request for all customers after a move. Add your own review link before sending. Ask a partner only if you have worked together and they maintain a useful provider list.</p>
+      <p>Ask all customers for honest feedback after a move. Only approach partners you have worked with who maintain a useful provider list.</p>
       <div className="adm-form__row">
-        <CopyText label="Review request" value={'Thank you for moving with ' + settings.short_name + '. Would you share your experience in an honest Google review? Your feedback helps us improve. [Google review link]'} />
+        {verified && data.review_url
+          ? <CopyText label="Review request" value={'Thank you for moving with ' + settings.short_name + '. Would you share your experience in an honest Google review? Your feedback helps us improve. ' + data.review_url} />
+          : <p>Confirm the Google Business Profile is live, add its public URL and check date, then save the review link to prepare your message.</p>}
         <CopyText label="Partner request" value={'Hello, we recently worked with your team on [move or project]. If you keep a list of local movers for residents, could you include ' + settings.name + '? Our service areas and quote form are at https://gharshift.in/locations. Thank you.'} />
       </div>
     </section>

@@ -83,13 +83,19 @@ class SeoController extends Controller
             'listings.*.url' => 'present|nullable|url:https|max:1000',
             'listings.*.state' => ['required', Rule::in(['planned', 'pending', 'live', 'fix'])],
             'listings.*.checked' => 'present|nullable|date_format:Y-m-d|before_or_equal:today',
+            'review_url' => ['sometimes', 'nullable', 'url:https', 'max:1000',
+                'regex:~^https://(?:g\.page/r/[\w-]+/review|(?:(?:www|search)\.)?google\.com/local/writereview\?placeid=[\w-]+|maps\.app\.goo\.gl/[\w-]+)(?:[/?&#].*)?$~i'],
         ]);
         foreach ($values['listings'] as $row) {
             if ($row['state'] === 'live' && (! $row['url'] || ! $row['checked'])) {
                 throw ValidationException::withMessages(['listings' => 'Add the public URL and check date for each live listing.']);
             }
         }
-        SiteSettings::set(['seo_listings' => $values['listings']]);
+        $settings = ['seo_listings' => $values['listings']];
+        if (array_key_exists('review_url', $values)) {
+            $settings['seo_review_url'] = $values['review_url'];
+        }
+        SiteSettings::set($settings);
 
         return $this->index($request);
     }

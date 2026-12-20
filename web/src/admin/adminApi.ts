@@ -297,7 +297,7 @@ export type Entry = Coverage & { body: string; published: boolean; id?: number; 
 export type Listing = {
   name: string; state: 'planned' | 'pending' | 'live' | 'fix'; checked: string | null; url: string | null
 }
-export type LocalData = { listings: Listing[]; services: string[] }
+export type LocalData = { listings: Listing[]; services: string[]; review_url: string | null }
 type Period = {
   startDate: string; endDate: string
   results: Record<string, { clicks: number; impressions: number; position: number }> | null
@@ -328,7 +328,7 @@ export const adminApi = {
     : send<SeoData>('POST', '/seo/entries', entry),
   removeEntry: (id: number) => send<SeoData>('DELETE', '/seo/entries/' + id),
   googleSetup: (setup: GoogleSetup) => send<SeoData>('PUT', '/seo/google', setup),
-  saveListings: (listings: Listing[]) => send<SeoData>('PUT', '/seo/listings', { listings }),
+    saveListings: (listings: Listing[], review_url: string | null) => send<SeoData>('PUT', '/seo/listings', { listings, review_url }),
   tracking: () => json<Tracking>('/seo/tracking'),
   googleReports: () => json<GoogleReport>('/seo/reports'),
   login: (email: string, password: string) =>

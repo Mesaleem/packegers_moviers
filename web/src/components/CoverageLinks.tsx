@@ -6,6 +6,21 @@ import Icon from './Icon'
 
 const kinds: CoverageKind[] = ['locations', 'routes']
 
+export function MovePlan() {
+  const { pathname } = useLocation()
+  const { data } = useNavigationData()
+  const plan = data?.plans?.[pathname.replace(/\/+$/, '') || '/']
+  if (!plan) return null
+  const links = Object.entries(plan.links)
+  return <>
+    <h2>{plan.title}</h2>
+    <p>{plan.text}</p>
+    {!!links.length && <ul className="move-plan-links">
+      {links.map(([path, label]) => <li key={path}><Link to={path}>{label}</Link></li>)}
+    </ul>}
+  </>
+}
+
 export function CoverageLinks({ service, entry }: { service?: string; entry?: CoverageKind }) {
   const { pathname } = useLocation()
   const { data } = useNavigationData()

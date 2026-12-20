@@ -32,7 +32,7 @@
                 <div class="hero__copy">
                     <span class="pill">Mumbai · Thane · Navi Mumbai</span>
                     <h1><?= $escape($heading) ?></h1>
-                    <p class="hero__lead">Home shifting, office relocation, intercity moves and vehicle transport - with a free survey, a fixed written quote and a crew that treats your things like their own.</p>
+                    <p class="hero__lead">Moving a flat in Mumbai, shifting offices in Thane or sending a bike from Navi Mumbai? Tell us what needs to move and where. We’ll plan the pickup and give you a written quote after a free survey.</p>
                     <ul class="hero__ticks">
                         <li>Same-day local moves</li>
                         <li>Society &amp; lift coordination</li>
@@ -64,6 +64,17 @@
         </section>
     <?php endif ?>
     <section class="container section prose">
+        <?php if ($plan = $seo['plans']->{$path} ?? null): ?>
+            <h2><?= $escape($plan['title']) ?></h2>
+            <p><?= $escape($plan['text']) ?></p>
+            <?php if ((array) $plan['links']): ?>
+                <ul class="move-plan-links">
+                    <?php foreach ($plan['links'] as $href => $label): ?>
+                        <li><a href="<?= $escape($href) ?>"><?= $escape($label) ?></a></li>
+                    <?php endforeach ?>
+                </ul>
+            <?php endif ?>
+        <?php endif ?>
         <?php if ($entry): ?>
             <?php foreach (preg_split('/\r?\n\s*\r?\n/', trim($content)) as $paragraph): ?>
                 <?php if (str_starts_with($paragraph, '## ')): ?>

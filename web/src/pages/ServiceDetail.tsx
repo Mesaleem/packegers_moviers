@@ -1,6 +1,6 @@
 import { useParams } from 'react-router-dom'
 import questions from '../../../api/resources/seo/service-questions.json'
-import { CoverageLinks } from '../components/CoverageLinks'
+import { CoverageLinks, MovePlan } from '../components/CoverageLinks'
 import { CtaBanner, Faq, ServiceCard } from '../components/Blocks'
 import Icon from '../components/Icon'
 import PageHero from '../components/PageHero'
@@ -56,6 +56,7 @@ export default function ServiceDetail() {
                 ))}
               </ul>
             )}
+            <MovePlan />
             <h2>Common questions</h2>
             <Faq key={slug} items={items} />
           </div>

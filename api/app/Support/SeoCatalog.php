@@ -7,22 +7,24 @@ use App\Models\Service;
 
 final class SeoCatalog
 {
-    private const KEYWORDS = [
+    public const DEFAULT_KEYWORDS = [
         'packers and movers in mumbai', 'packers and movers in thane', 'packers and movers in navi mumbai',
         'home shifting services in mumbai', 'office shifting in mumbai', 'local shifting in thane',
         'house shifting in navi mumbai', 'bike transport in mumbai', 'car transport in mumbai',
         'household goods transport mumbai', 'packers and movers in andheri', 'packers and movers in powai',
         'mumbai to pune packers and movers', 'mumbai to bangalore packers and movers', 'gharshift',
+        'packers and movers near me', 'home shifting services mumbai', 'house shifting mumbai',
+        'bike transport mumbai', 'ghar shift packers and movers',
     ];
 
     public static function keywords(): array
     {
-        return json_decode(SiteSettings::get('seo_keywords', 'null'), true) ?? self::KEYWORDS;
+        return json_decode(SiteSettings::get('seo_keywords', 'null'), true) ?? self::DEFAULT_KEYWORDS;
     }
 
     private const GROUPS = [
-        'locations' => ['Service areas', 'Find packers and movers for home or office shifting in Mumbai, Thane and Navi Mumbai. Choose a pickup area to request a quote.'],
-        'routes' => ['Intercity routes', 'Plan intercity household shifting from Mumbai. Compare pickup and delivery arrangements and request a quote for your route.'],
+        'locations' => ['Service areas', 'Find packers and movers in Mumbai, Thane and Navi Mumbai. Choose a pickup area for a quote or check local loading and lift arrangements.'],
+        'routes' => ['Intercity routes', 'Plan a move from Mumbai to another city. Check vehicle options, delivery arrangements and what to include in your shifting quote.'],
     ];
 
     /** Keys stay attached to service IDs even after a service slug changes. */
@@ -52,7 +54,9 @@ final class SeoCatalog
     public static function navigation(array $services): array
     {
         $overrides = [];
+        $paths = [];
         foreach (self::editable($services) as $page) {
+            $paths[$page['path']] = true;
             if ($page['meta_title'] || $page['meta_description']) {
                 $overrides[$page['path']] = [$page['meta_title'], $page['meta_description']];
             }
@@ -61,7 +65,11 @@ final class SeoCatalog
         $items = [];
         $published = SeoPage::where('published', true)->orderBy('origin')->orderBy('destination')
             ->get(['kind', 'slug', 'origin', 'destination', 'heading', 'summary', 'meta_title', 'meta_description']);
-        foreach ($published as $page) {
+        // Both HTML and React feature the first four published links in each group.
+        $featured = ['/locations/thane-west', '/locations/navi-mumbai', '/locations/andheri',
+            '/locations/powai', '/routes/mumbai-to-pune'];
+        $order = array_flip($featured);
+        foreach ($published->sortBy(fn ($page) => $order[$page->path()] ?? count($order)) as $page) {
             $groups[$page->kind] = self::GROUPS[$page->kind];
             $items[$page->path()] = $page->toArray();
         }
@@ -71,7 +79,17 @@ final class SeoCatalog
             $groups['locations'] = self::GROUPS['locations'];
         }
 
-        return ['areas' => $areas, 'serviceLinks' => (object) CoverageLinks::services($services),
+        $paths += $items;
+        foreach (array_keys($groups) as $kind) {
+            $paths['/'.$kind] = true;
+        }
+        $plans = json_decode(file_get_contents(resource_path('seo/move-plans.json')), true, 512, JSON_THROW_ON_ERROR);
+        $plans = array_intersect_key($plans, $paths);
+        foreach ($plans as $path => $plan) {
+            $plans[$path]['links'] = (object) array_intersect_key($plan['links'], $paths);
+        }
+
+        return ['areas' => $areas, 'plans' => (object) $plans, 'serviceLinks' => (object) CoverageLinks::services($services),
             'overrides' => (object) $overrides, 'groups' => (object) $groups, 'items' => (object) $items,
             'measurement' => SiteSettings::get('seo_measurement')];
     }
@@ -92,6 +110,7 @@ final class SeoCatalog
             'total' => $total, 'origin' => PublicSite::ORIGIN,
             'local' => $super ? [
                 'listings' => json_decode(SiteSettings::get('seo_listings', '[]'), true),
+                'review_url' => SiteSettings::get('seo_review_url'),
                 'services' => array_column($services, 'name'),
             ] : null,
             'google' => $super ? [

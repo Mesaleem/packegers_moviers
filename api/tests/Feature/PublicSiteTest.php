@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\SeoPage;
 use App\Models\Service;
 use App\Support\SiteSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -39,7 +40,7 @@ class PublicSiteTest extends TestCase
             ->assertHeader('Content-Type', 'application/xml; charset=UTF-8')
             ->assertDontSee('/admin')->assertDontSee('/api/');
         $urls = simplexml_load_string($map->getContent())->url;
-        $this->assertCount(7, $urls);
+        $this->assertCount(7 + 2 + SeoPage::where('published', true)->count(), $urls);
         foreach ($urls as $entry) {
             $url = (string) $entry->loc;
             $page = $this->get(parse_url($url, PHP_URL_PATH).'?utm_source=test')->assertOk()

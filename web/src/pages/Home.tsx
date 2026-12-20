@@ -1,4 +1,4 @@
-import { CoverageLinks } from '../components/CoverageLinks'
+import { CoverageLinks, MovePlan } from '../components/CoverageLinks'
 import { Link } from 'react-router-dom'
 import { CtaBanner, Faq, SectionHeading, ServicesGrid, TestimonialsSection } from '../components/Blocks'
 import Icon from '../components/Icon'
@@ -42,8 +42,8 @@ export default function Home() {
               Packers and Movers <span>in Mumbai</span>
             </h1>
             <p className="hero__lead">
-              Home shifting, office relocation, intercity moves and vehicle transport - with a free survey, a fixed
-              written quote and a crew that treats your things like their own.
+              Moving a flat in Mumbai, shifting offices in Thane or sending a bike from Navi Mumbai? Tell us what
+              needs to move and where. We’ll plan the pickup and give you a written quote after a free survey.
             </p>
             <ul className="hero__ticks">
               <li><Icon name="check" size={18} /> Same-day local moves</li>
@@ -138,7 +138,7 @@ export default function Home() {
         <div className="container">
           <SectionHeading
             eyebrow="What we do"
-            title="Moving services for every need"
+            title="Home shifting and transport services in Mumbai"
             text="From a single room to a full office floor - one team, one point of contact."
           />
           <ServicesGrid />
@@ -178,6 +178,9 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="container section prose move-plan">
+        <MovePlan />
+      </section>
       <CoverageLinks />
       <TestimonialsSection />
 
