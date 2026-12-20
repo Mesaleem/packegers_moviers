@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { CtaBanner, SectionHeading } from '../components/Blocks'
 import Icon from '../components/Icon'
 import PageHero from '../components/PageHero'
@@ -16,9 +17,11 @@ export default function About() {
 
   return (
     <>
-      <PageHero eyebrow="About us" title={`About ${s.name}`} text={s.tagline} image={img.aboutHero} />
+      <PageHero eyebrow="About us" title={`About ${s.name}`} text={s.tagline} image={img.aboutHero}>
+        <Link to="/get-quote" className="btn btn--primary btn--lg">Get Free Quote</Link>
+      </PageHero>
       <section className="section">
-        <div className="container media-split media-split--reverse">
+        <div className="container media-split media-split--story">
           <div className="prose">
             {/* TODO: replace with the company's real story, founding year and team. */}
             <span className="eyebrow">Our story</span>
