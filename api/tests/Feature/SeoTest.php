@@ -39,17 +39,30 @@ class SeoTest extends TestCase
         Sanctum::actingAs(User::factory()->create(['is_admin' => true, 'is_super_admin' => $super]));
     }
 
-    public function test_admin_permissions_and_google_configuration(): void
+    public function test_regular_admin_cannot_read_or_change_seo(): void
     {
-        $url = self::ADMIN.'/google';
         $this->getJson(self::ADMIN)->assertUnauthorized();
         $this->admin();
-        $this->getJson(self::ADMIN)->assertOk()->assertJsonPath('google', null);
-        $this->putJson($url)->assertForbidden();
+        $draft = SeoPage::create(self::ENTRY);
+        $entries = self::ADMIN.'/entries';
+        $this->getJson(self::ADMIN)->assertForbidden();
+        $this->putJson(self::ADMIN.'/pages/home', ['meta_title' => 'Changed', 'meta_description' => null])->assertForbidden();
+        $this->postJson($entries, [...self::ENTRY, 'slug' => 'another-draft'])->assertForbidden();
+        $this->putJson($entries.'/'.$draft->id, [...self::ENTRY, 'published' => true])->assertForbidden();
+        $this->deleteJson($entries.'/'.$draft->id)->assertForbidden();
+        $this->assertDatabaseHas('seo_pages', ['id' => $draft->id, 'published' => false]);
+        $this->putJson(self::ADMIN.'/google')->assertForbidden();
         $this->getJson(self::ADMIN.'/reports')->assertForbidden();
         $this->getJson(self::ADMIN.'/tracking')->assertForbidden();
         $this->putJson(self::ADMIN.'/listings')->assertForbidden();
+        $this->getJson('/api/v1/seo')->assertOk()->assertDontSee('test-pune');
+    }
+
+    public function test_super_admin_can_access_seo_and_configure_google(): void
+    {
+        $url = self::ADMIN.'/google';
         $this->admin(true);
+        $this->getJson(self::ADMIN)->assertOk()->assertJsonStructure(['pages', 'entries', 'local', 'google']);
         $data = ['measurement' => 'G-ABCDEFGHIJ', 'verification' => 'test_ABC', 'property' => '123456', 'search_site' => 'https://gharshift.in/'];
         $this->putJson($url, [...$data, 'measurement' => '<script>'])->assertUnprocessable();
         $this->putJson($url, $data)->assertOk()->assertJsonPath('google.credentials', false);
@@ -108,8 +121,6 @@ class SeoTest extends TestCase
         $this->getJson(self::ADMIN)->assertJsonPath('local.listings.0.url', $row['url']);
         $this->getJson('/api/v1/seo')->assertDontSee('partner.example.org');
         $this->get('/')->assertDontSee('partner.example.org');
-        $this->admin();
-        $this->getJson(self::ADMIN)->assertJsonPath('local', null);
     }
 
     public function test_tracking_compares_exact_searches_and_preserves_missing_results(): void
@@ -162,7 +173,7 @@ class SeoTest extends TestCase
 
     public function test_custom_metadata_changes_only_search_fields_and_survives_service_rename(): void
     {
-        $this->admin();
+        $this->admin(true);
         $base = self::ADMIN.'/pages/';
         $meta = ['meta_title' => 'Move & pack', 'meta_description' => 'A "custom" summary.'];
         $this->putJson($base.'admin', $meta)->assertNotFound();
@@ -183,7 +194,7 @@ class SeoTest extends TestCase
     {
         // Exercise the first and last published route transitions.
         SeoPage::query()->update(['published' => false]);
-        $this->admin();
+        $this->admin(true);
         $url = self::ADMIN.'/entries';
         $path = '/routes/test-pune';
         $before = SeoPage::count();
@@ -213,7 +224,7 @@ class SeoTest extends TestCase
 
     public function test_locations_and_route_validation(): void
     {
-        $this->admin();
+        $this->admin(true);
         $url = self::ADMIN.'/entries';
         $this->postJson($url, [...self::ENTRY, 'slug' => '../admin', 'destination' => null])->assertJsonValidationErrors(['slug', 'destination']);
         $this->postJson($url, [...self::ENTRY, 'destination' => 'mumbai'])->assertJsonValidationErrors(['destination']);

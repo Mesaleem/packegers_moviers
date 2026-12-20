@@ -1,4 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { Navigate } from 'react-router-dom'
+import { useAdminAuth } from '../auth'
 import { ApiError, type CoverageKind } from '../../lib/api'
 import { adminApi, type Entry, type PageMeta, type SeoData } from '../adminApi'
 import MovingDetails from '../../components/MovingDetails'
@@ -20,6 +22,11 @@ const blank = (kind: CoverageKind): Entry => ({
 })
 
 export default function Seo() {
+  const { user } = useAdminAuth()
+  return user?.is_super_admin ? <SeoDashboard /> : <Navigate to="/admin" replace />
+}
+
+function SeoDashboard() {
   const [data, setData] = useState<SeoData>()
   const [tab, setTab] = useState<Tab>('pages')
   const [editing, setEditing] = useState<Edit>()

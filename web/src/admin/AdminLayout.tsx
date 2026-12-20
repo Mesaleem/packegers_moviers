@@ -112,7 +112,7 @@ export default function AdminLayout() {
     { to: '/admin/reports', label: 'Reports', icon: 'chart' },
     { to: '/admin/services', label: 'Services', icon: 'box' },
     { to: '/admin/testimonials', label: 'Testimonials', icon: 'star' },
-    { to: '/admin/seo', label: 'SEO', icon: 'globe' },
+    ...(user?.is_super_admin ? [{ to: '/admin/seo', label: 'SEO', icon: 'globe' }] : []),
     { to: '/admin/settings', label: 'Settings', icon: 'shield' },
     { to: '/admin/profile', label: 'Profile & password', icon: 'users' },
     ...(user?.is_super_admin

@@ -21,7 +21,7 @@ Deploy both the API and web build through the existing deploy branch and cPanel 
 
 ## SEO dashboard
 
-Run `php artisan migrate` on the existing database when deploying. The deployment script does this already. Go to **Admin → SEO** at `/admin/seo`.
+Run `php artisan migrate` on the existing database when deploying. The deployment script does this already. Only super admins can open **Admin → SEO** at `/admin/seo` or use its management API.
 
 - **Page SEO** edits the search title and description for core pages and active services. Empty fields restore defaults. The preview is illustrative. The sitemap count reports eligible URLs, not indexed URLs.
 - **Locations** and **City routes** save as drafts by default. Publish only routes and areas you actually serve. Separate paragraphs with a blank line. Start a section with `## Heading` on its own line and review it under **Preview page content**. Publishing adds the page to the sitemap and the relevant directory at `/locations` or `/routes`. The route directory and its footer link appear with the first published route. The slug locks on first publication. Unpublishing removes the URL and returns 404. Delete only after unpublishing.

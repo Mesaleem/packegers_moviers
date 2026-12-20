@@ -62,13 +62,12 @@ Route::prefix('v1')->group(function () {
             Route::delete('settings/logo', [SettingsController::class, 'deleteLogo']);
             Route::post('settings/test-email', [SettingsController::class, 'testEmail'])->middleware('throttle:5,1');
 
-            Route::get('seo', [SeoController::class, 'index']);
-            Route::put('seo/pages/{key}', [SeoController::class, 'metadata']);
-            Route::post('seo/entries', [SeoController::class, 'save']);
-            Route::put('seo/entries/{entry}', [SeoController::class, 'save']);
-            Route::delete('seo/entries/{entry}', [SeoController::class, 'destroy']);
-
             Route::middleware(EnsureSuperAdmin::class)->group(function () {
+                Route::get('seo', [SeoController::class, 'index']);
+                Route::put('seo/pages/{key}', [SeoController::class, 'metadata']);
+                Route::post('seo/entries', [SeoController::class, 'save']);
+                Route::put('seo/entries/{entry}', [SeoController::class, 'save']);
+                Route::delete('seo/entries/{entry}', [SeoController::class, 'destroy']);
                 Route::put('seo/google', [SeoController::class, 'google']);
                 Route::put('seo/listings', [SeoController::class, 'listings']);
                 Route::get('seo/tracking', [GoogleReports::class, 'tracking'])->middleware('throttle:10,1');
