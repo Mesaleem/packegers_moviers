@@ -28,9 +28,12 @@ class Captcha
         if (! $key || ! $input) {
             return false;
         }
-        $code = Cache::pull("captcha:$key"); // single use
+        // Cache::pull is a read followed by a delete. Serialize double taps on the same challenge.
+        return (bool) Cache::lock("captcha-check:$key", 10)->get(static function () use ($key, $input) {
+            $code = Cache::pull("captcha:$key");
 
-        return $code !== null && hash_equals($code, trim($input));
+            return $code !== null && hash_equals($code, trim($input));
+        });
     }
 
     private static function svg(string $code): string

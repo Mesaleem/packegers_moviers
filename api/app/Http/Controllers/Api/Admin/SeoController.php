@@ -103,7 +103,7 @@ class SeoController extends Controller
     public function google(Request $request): array
     {
         $values = $request->validate([
-            'keywords' => 'sometimes|array|min:1|max:20',
+            'keywords' => 'sometimes|array|min:1|max:30',
             'keywords.*' => ['required', 'string', 'max:80', 'distinct:ignore_case', 'regex:/^[^\\x00-\\x1F\\x7F]+$/u'],
             'verification' => ['present', 'nullable', 'string', 'max:160', 'regex:/^[A-Za-z0-9_-]+$/'],
             'measurement' => ['present', 'nullable', 'string', 'regex:/^G-[A-Z0-9]{6,20}$/'],

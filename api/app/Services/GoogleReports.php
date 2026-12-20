@@ -5,8 +5,10 @@ namespace App\Services;
 use App\Support\PublicSite;
 use App\Support\SeoCatalog;
 use App\Support\SiteSettings;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Validation\Rule;
 use Throwable;
 
 class GoogleReports
@@ -21,6 +23,48 @@ class GoogleReports
     public function tracking(): array
     {
         return $this->load(true);
+    }
+
+    /** Read the last indexed version only. Never submit URLs or inspect private pages. */
+    public function inspect(Request $request): array
+    {
+        $paths = $request->validate([
+            'paths' => 'required|array|min:1|max:2',
+            'paths.*' => ['required', 'string', 'distinct', Rule::in(PublicSite::sitemapPaths())],
+        ])['paths'];
+        $site = SiteSettings::get('seo_search_site', PublicSite::ORIGIN.'/');
+        $file = config('services.google_reports.credentials');
+        $results = [];
+        if (! $file || ! is_readable($file)) {
+            return ['error' => 'Set up read-only Search Console access on the server first.'];
+        }
+
+        try {
+            $credentials = json_decode(file_get_contents($file), true, 16, JSON_THROW_ON_ERROR);
+            $token = null;
+            foreach ($paths as $path) {
+                $key = hash('sha256', json_encode([$credentials['client_email'], $site, $path], JSON_THROW_ON_ERROR));
+                $results[$path] = Cache::remember('seo.inspection.'.$key, 900, function () use (&$token, $credentials, $path, $site) {
+                    $token ??= $this->accessToken($credentials);
+                    $data = $this->report($token, 'https://searchconsole.googleapis.com/v1/urlInspection/index:inspect', [
+                        'inspectionUrl' => PublicSite::ORIGIN.$path, 'siteUrl' => $site, 'languageCode' => 'en-US',
+                    ]);
+                    $status = $data['inspectionResult']['indexStatusResult'] ?? null;
+                    if (! is_array($status)) {
+                        return null;
+                    }
+
+                    return array_intersect_key($status, array_flip(['verdict', 'coverageState', 'lastCrawlTime', 'googleCanonical']));
+                });
+                if ($results[$path] === null) {
+                    return ['results' => $results, 'error' => 'Inspection unavailable. Check Search Console access and API quota, then retry.'];
+                }
+            }
+        } catch (Throwable) {
+            return ['error' => 'Unable to connect. Check the server credentials and try again.'];
+        }
+
+        return ['results' => $results];
     }
 
     private function load(bool $tracking): array

@@ -51,7 +51,7 @@ function Detail({ path, entry }: { path: string; entry: Coverage }) {
           <Link to="/services" className="btn btn--ghost">Explore moving services</Link>
         </article>
         <aside><QuoteForm source={(entry.kind + '/' + entry.slug).slice(0, 40)} initial={{
-          from_location: entry.origin, to_location: entry.destination ?? '', move_type: route ? 'intercity' : 'home',
+          from_location: entry.origin, to_location: entry.destination ?? '', move_type: route ? 'intercity' : entry.slug === 'bkc' ? 'office' : 'home',
         }} /></aside>
       </section>
       <CoverageLinks entry={entry.kind} />

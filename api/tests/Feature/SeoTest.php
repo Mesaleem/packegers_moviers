@@ -54,6 +54,7 @@ class SeoTest extends TestCase
         $this->putJson(self::ADMIN.'/google')->assertForbidden();
         $this->getJson(self::ADMIN.'/reports')->assertForbidden();
         $this->getJson(self::ADMIN.'/tracking')->assertForbidden();
+        $this->postJson(self::ADMIN.'/inspect', ['paths' => ['/']])->assertForbidden();
         $this->putJson(self::ADMIN.'/listings')->assertForbidden();
         $this->getJson('/api/v1/seo')->assertOk()->assertDontSee('test-pune');
     }
@@ -85,6 +86,9 @@ class SeoTest extends TestCase
             config(['services.google_reports.credentials' => $file]);
             SiteSettings::set(['seo_property' => '1234567', 'seo_search_site' => 'sc-domain:gharshift.in']);
             Http::fake([
+                'https://searchconsole.googleapis.com/v1/urlInspection/index:inspect' => Http::response([
+                    'inspectionResult' => ['indexStatusResult' => ['verdict' => 'PASS', 'coverageState' => 'Indexed']],
+                ]),
                 'https://oauth2.googleapis.com/token' => Http::response(['access_token' => 'fake-test-token']),
                 'https://www.googleapis.com/webmasters/v3/sites/sc-domain%3Agharshift.in/searchAnalytics/query' => Http::response([
                     'rows' => [['keys' => ['house shifting'], 'clicks' => 3, 'position' => 5, 'impressions' => 6, 'ctr' => 0.5]],
@@ -97,6 +101,14 @@ class SeoTest extends TestCase
                 ->assertJsonPath('metrics.2', '43')->assertDontSee('fake-test-token');
             $this->getJson(self::ADMIN.'/reports')->assertOk();
             Http::assertSentCount(3);
+            $url = self::ADMIN.'/inspect';
+            $this->postJson($url, ['paths' => ['/admin']])->assertUnprocessable();
+            $this->postJson($url, ['paths' => ['https://example.org/']])->assertUnprocessable();
+            $this->postJson($url, ['paths' => ['/']])->assertOk()->assertJsonPath('results./.verdict', 'PASS')
+                ->assertDontSee('fake-test-token');
+            $this->postJson($url, ['paths' => ['/']])->assertOk();
+            Http::assertSentCount(5);
+            Http::assertSent(fn ($r) => str_ends_with($r->url(), 'index:inspect') && $r['siteUrl'] === 'sc-domain:gharshift.in' && $r['inspectionUrl'] === 'https://gharshift.in/');
         } finally {
             unlink($file);
         }
@@ -128,7 +140,7 @@ class SeoTest extends TestCase
         $this->admin(true);
         $settings = ['verification' => null, 'property' => null, 'measurement' => null, 'search_site' => 'https://gharshift.in/'];
         $this->putJson(self::ADMIN.'/google', [...$settings, 'keywords' => ['Mumbai', 'mumbai']])->assertUnprocessable();
-        $this->putJson(self::ADMIN.'/google', [...$settings, 'keywords' => array_fill(0, 21, 'query')])->assertUnprocessable();
+        $this->putJson(self::ADMIN.'/google', [...$settings, 'keywords' => array_map(fn ($n) => 'query '.$n, range(1, 31))])->assertUnprocessable();
         $this->putJson(self::ADMIN.'/google', [...$settings, 'keywords' => ['Packers (Mumbai)', 'moving in thane']])
             ->assertOk()->assertJsonPath('google.keywords.0', 'packers (mumbai)');
         $this->getJson(self::ADMIN.'/tracking')->assertJsonStructure(['error']);

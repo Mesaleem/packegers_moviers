@@ -32,7 +32,7 @@ Route::prefix('v1')->group(function () {
     Route::get('testimonials', [SiteController::class, 'testimonials']);
 
     // Lead capture (rate limited per IP)
-    Route::get('captcha', [QuoteController::class, 'captcha'])->middleware('throttle:30,1');
+    Route::get('captcha', [QuoteController::class, 'captcha'])->middleware('throttle:30,1,captcha');
     Route::post('quotes', [QuoteController::class, 'store'])->middleware('throttle:6,1');
     Route::post('contact', [ContactController::class, 'store'])->middleware('throttle:6,1');
 
@@ -70,6 +70,7 @@ Route::prefix('v1')->group(function () {
                 Route::delete('seo/entries/{entry}', [SeoController::class, 'destroy']);
                 Route::put('seo/google', [SeoController::class, 'google']);
                 Route::put('seo/listings', [SeoController::class, 'listings']);
+                Route::post('seo/inspect', [GoogleReports::class, 'inspect'])->middleware('throttle:45,1,inspection');
                 Route::get('seo/tracking', [GoogleReports::class, 'tracking'])->middleware('throttle:10,1');
                 Route::get('seo/reports', GoogleReports::class)->middleware('throttle:10,1');
                 Route::get('activity', ActivityController::class);

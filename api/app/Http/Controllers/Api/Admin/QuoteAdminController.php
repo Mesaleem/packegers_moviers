@@ -40,8 +40,8 @@ class QuoteAdminController extends Controller
             'channel' => ['required', Rule::in(self::CHANNELS)],
             'from_location' => ['required', 'string', 'max:200'],
             'to_location' => ['required', 'string', 'max:200'],
-            'move_type' => ['required', Rule::in(['home', 'office', 'intercity', 'vehicle', 'international', 'storage'])],
-            'house_size' => ['nullable', Rule::in(array_keys(config('company.pricing.sizes')))],
+            'move_type' => ['required', Rule::in(['home', 'items', 'office', 'intercity', 'vehicle', 'international', 'storage'])],
+            'house_size' => ['exclude_unless:move_type,home,intercity,storage', 'nullable', 'not_in:office', Rule::in(array_keys(config('company.pricing.sizes')))],
             'distance_km' => ['nullable', 'integer', 'min:0', 'max:20000'],
             'move_date' => ['nullable', 'date'],
             'needs_vehicle_transport' => ['boolean'],
@@ -49,7 +49,7 @@ class QuoteAdminController extends Controller
             'callback_type' => ['required', Rule::in(['now', 'scheduled'])],
             'callback_at' => ['nullable', 'required_if:callback_type,scheduled', 'date'],
             'status' => ['required', Rule::in(QuoteRequest::STATUSES)],
-            'notes' => ['nullable', 'string', 'max:2000'],
+            'notes' => ['nullable', 'string', 'max:10000'],
             'admin_notes' => ['nullable', 'string', 'max:5000'],
         ], [
             'phone.regex' => 'Enter a valid 10-digit Indian mobile number.',
@@ -65,7 +65,7 @@ class QuoteAdminController extends Controller
             $data['contacted_at'] = now();
         }
 
-        if (! empty($data['house_size']) && $data['move_type'] !== 'international') {
+        if (! empty($data['house_size'])) {
             $estimate = $estimator->estimate(
                 $data['house_size'],
                 (int) ($data['distance_km'] ?? 0),

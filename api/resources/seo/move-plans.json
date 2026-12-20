@@ -1,9 +1,11 @@
 {
   "/": {
     "title": "Can I book packers and movers near me?",
-    "text": "We collect from homes and offices across Mumbai, Thane and Navi Mumbai. Choose your neighbourhood to fill in the pickup address. For an intercity move, include the destination PIN code and the day you can receive your belongings.",
+    "text": "We collect from homes and offices across Mumbai, Thane and Navi Mumbai. For a single appliance or a few cartons, select A few items on the quote form. For office relocation, list your equipment, the pickup and delivery floors and your preferred moving hours.",
     "links": {
       "/locations": "Find your pickup area",
+      "/services/office-relocation": "Office shifting in Mumbai",
+      "/locations/kurla": "Small moves in Kurla",
       "/services/home-shifting": "Home shifting services in Mumbai",
       "/services/car-bike-transport": "Car and bike transport from Mumbai",
       "/routes/mumbai-to-pune": "Plan a Mumbai to Pune move"
@@ -14,6 +16,8 @@
     "text": "A move from a walk-up in Dadar to a tower in Thane can involve more carrying at pickup and a shorter lift slot at delivery. Tell us the floor at both ends, which beds need dismantling and how close the truck can park. If you’ve packed your own cartons, give us a count so we can estimate the space you’ll need.",
     "links": {
       "/locations/thane-west": "Packers and movers in Thane West",
+      "/locations/ghatkopar": "Furniture shifting in Ghatkopar",
+      "/locations/sion": "House shifting in Sion",
       "/locations/navi-mumbai": "Packers and movers in Navi Mumbai",
       "/services/packing-only": "Packing help if you already have a vehicle"
     }
@@ -36,16 +40,17 @@
     }
   },
   "/services/office-relocation": {
-    "title": "Moving an office in stages",
+    "title": "Planning an office move in Mumbai",
     "text": "Group workstations by the order in which teams need to restart. Give each desk, screen and cable bag the same number, then share a seating plan for the new office. Check whether security needs a separate list for computers and other equipment.",
     "links": {
       "/locations/bandra": "Planning a pickup near BKC",
       "/locations/andheri": "Office access in Andheri",
+      "/locations/bkc": "Office relocation in Bandra Kurla Complex",
       "/services/storage": "Short-term storage for office equipment"
     }
   },
   "/services/storage": {
-    "title": "Separate what you need on arrival",
+    "title": "Short-term storage for furniture and office equipment",
     "text": "Label cartons for immediate delivery separately from the ones going into storage. If you need to retrieve files or a desk before the rest of the load, flag those items at pickup and keep a copy of the inventory.",
     "links": {
       "/services/home-shifting": "Plan delivery to your new flat",

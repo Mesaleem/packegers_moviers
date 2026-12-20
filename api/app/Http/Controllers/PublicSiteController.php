@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\SeoPage;
 use App\Models\Service;
-use App\Models\ServiceArea;
 use App\Support\PublicSite;
 use App\Support\SiteSettings;
 use Illuminate\Http\Request;
@@ -14,15 +13,7 @@ class PublicSiteController extends Controller
 {
     public function sitemap(): Response
     {
-        $slugs = Service::active()->pluck('slug')->all();
-
-        $paths = ServiceArea::where('is_active', true)->exists() ? ['/locations' => true] : [];
-        foreach (SeoPage::where('published', true)->get(['kind', 'slug']) as $page) {
-            $paths['/'.$page->kind] = true;
-            $paths[$page->path()] = true;
-        }
-
-        return response(PublicSite::sitemap($slugs, array_keys($paths)), 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
+        return response(PublicSite::sitemap(), 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
     }
 
     public function page(Request $request): Response

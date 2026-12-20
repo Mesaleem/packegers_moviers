@@ -18,7 +18,7 @@ export default function GooglePanel({ setup, onSaved, total }: {
     setError('')
     try {
       const keywords = terms.split(/\r?\n/).map(s => s.trim()).filter(Boolean)
-      if (!keywords.length || keywords.length > 20 || keywords.some(k => k.length > 80)) throw new Error('Enter 1 to 20 searches, up to 80 characters each.')
+      if (!keywords.length || keywords.length > 30 || keywords.some(k => k.length > 80)) throw new Error('Enter 1 to 30 searches, up to 80 characters each.')
       if (new Set(keywords.map(k => k.toLowerCase())).size !== keywords.length) throw new Error('Remove duplicate searches before saving.')
       const next = await adminApi.googleSetup({ ...draft, keywords })
       setTerms(next.google!.keywords.join('\n'))
@@ -74,7 +74,7 @@ export default function GooglePanel({ setup, onSaved, total }: {
         </div>
         <label className="adm-field"><span>Searches to track</span>
           <textarea rows={6} value={terms} onChange={e => setTerms(e.target.value)} />
-          <small>One exact query per line, up to 20. These saved terms appear only in the admin panel.</small>
+          <small>One exact query per line, up to 30. These saved terms appear only in the admin panel.</small>
         </label>
         <div className="adm-form__foot"><button disabled={busy} className="adm-btn adm-btn--primary">Save Google settings</button></div>
       </form>

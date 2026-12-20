@@ -3,6 +3,8 @@
 namespace App\Support;
 
 use App\Models\SeoPage;
+use App\Models\Service;
+use App\Models\ServiceArea;
 
 /** Stateless public HTML for cPanel. React mounts the full interactive UI in #root. */
 final class PublicSite
@@ -14,15 +16,28 @@ final class PublicSite
         return json_decode(file_get_contents(__DIR__.'/../../resources/seo/pages.json'), true, 512, JSON_THROW_ON_ERROR);
     }
 
-    public static function sitemap(array $slugs, array $contentPaths): string
+    public static function sitemapPaths(): array
     {
-        $paths = [...array_keys(self::pages()), ...$contentPaths];
-        foreach ($slugs as $slug) {
-            $paths[] = '/services/'.rawurlencode($slug);
+        $paths = array_fill_keys(array_keys(self::pages()), true);
+        if (ServiceArea::where('is_active', true)->exists()) {
+            $paths['/locations'] = true;
         }
+        foreach (SeoPage::where('published', true)->get(['kind', 'slug']) as $page) {
+            $paths['/'.$page->kind] = true;
+            $paths[$page->path()] = true;
+        }
+        foreach (Service::active()->pluck('slug') as $slug) {
+            $paths['/services/'.rawurlencode($slug)] = true;
+        }
+
+        return array_keys($paths);
+    }
+
+    public static function sitemap(): string
+    {
         $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n";
         $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n";
-        foreach ($paths as $path) {
+        foreach (self::sitemapPaths() as $path) {
             $xml .= '  <url><loc>'.self::ORIGIN.$path.'</loc></url>'."\n";
         }
 
@@ -87,7 +102,8 @@ final class PublicSite
             $head .= '<script id="ld-business" type="application/ld+json">'
                 .json_encode($graph, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR).'</script>';
 
-            $head .= '<script id="site-data" type="application/json">'
+            // Let the browser discover the stylesheet and module before the page payload.
+            $siteData = '<script id="site-data" type="application/json">'
                 .json_encode(['company' => $company, 'services' => $services, 'seo' => $seo, 'path' => $path, 'body' => $content], JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR).'</script>';
 
             ob_start();
@@ -101,7 +117,7 @@ final class PublicSite
             static fn ($match) => match (substr($match[0], 0, 4)) {
                 '<tit' => $head,
                 '<met' => '<meta name="description" content="'.$escape($description).'">',
-                '<div' => '<div id="root">'.$body.'</div>',
+                '<div' => '<div id="root">'.$body.'</div>'.($siteData ?? ''),
             },
             $template, -1, $count
         );

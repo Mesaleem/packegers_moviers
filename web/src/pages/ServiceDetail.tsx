@@ -62,6 +62,7 @@ export default function ServiceDetail() {
           </div>
           <aside className="split__aside">
             <QuoteForm
+              key={slug}
               title={`Quote for ${service.name.toLowerCase()}`}
               source={`service-${slug}`}
               initial={{ move_type: moveTypeFor[slug] ?? 'home' }}

@@ -37,12 +37,12 @@ class QuoteController extends Controller
             'phone' => ['required', self::PHONE_RULE],
             'from_location' => ['required', 'string', 'max:200'],
             'to_location' => ['required', 'string', 'max:200'],
-            'move_type' => ['required', Rule::in(['home', 'office', 'intercity', 'vehicle', 'international', 'storage'])],
-            'house_size' => ['nullable', Rule::in(array_keys(config('company.pricing.sizes')))],
+            'move_type' => ['required', Rule::in(['home', 'items', 'office', 'intercity', 'vehicle', 'international', 'storage'])],
+            'house_size' => ['exclude_unless:move_type,home,intercity,storage', 'nullable', 'not_in:office', Rule::in(array_keys(config('company.pricing.sizes')))],
             'distance_km' => ['nullable', 'integer', 'min:0', 'max:20000'],
             'needs_vehicle_transport' => ['boolean'],
             'needs_storage' => ['boolean'],
-            'notes' => ['nullable', 'string', 'max:2000'], // items to move, in the customer's words
+            'notes' => ['required', 'string', 'max:10000'], // items to move, in the customer's words
             'callback_type' => ['required', Rule::in(['now', 'scheduled'])],
             'callback_at' => ['nullable', 'required_if:callback_type,scheduled', 'date', 'after:now', 'before:+60 days'],
             'consent' => ['accepted'],
@@ -59,7 +59,8 @@ class QuoteController extends Controller
             'callback_at.required_if' => 'Please pick a date and time for the callback.',
             'callback_at.after' => 'Callback time must be in the future.',
             'consent.accepted' => 'Please accept to continue.',
-            'notes.max' => 'Please keep the item list under 2000 characters.',
+            'notes.required' => 'Please list what you need to move.',
+            'notes.max' => 'Please keep the item list to 10,000 characters or fewer.',
             'captcha.required' => 'Enter the captcha.',
         ]);
 
@@ -77,7 +78,7 @@ class QuoteController extends Controller
             : null;
 
         // Internal estimate for the admin team (not shown to the customer).
-        if (! empty($data['house_size']) && $data['move_type'] !== 'international') {
+        if (! empty($data['house_size'])) {
             $estimate = $estimator->estimate(
                 $data['house_size'],
                 (int) ($data['distance_km'] ?? 0),

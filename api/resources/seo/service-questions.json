@@ -1,6 +1,14 @@
 {
   "home-shifting": [
     {
+      "q": "Can I move just one fridge, sofa or washing machine in Mumbai?",
+      "a": "Yes. Select A few items under Type of move and list the appliance or furniture. Include the pickup and delivery areas, the floor at each end and whether the item fits in the lift. For a sofa, include its length and whether the legs come off."
+    },
+    {
+      "q": "How do I request a quote for a rented room or studio flat?",
+      "a": "List the items you own, including bags, cartons and any furniture. Leave the home size blank if it does not fit your situation. Include any time limit for returning the keys so we can plan the pickup."
+    },
+    {
       "q": "What affects the cost of shifting a 1 BHK or 2 BHK in Mumbai?",
       "a": "Two flats of the same size can have very different loads. List the beds, cupboards, appliances and cartons, then share both floors, lift sizes and the walk from each lift to the truck. Ask which packing and reassembly costs the quote includes."
     },
@@ -10,6 +18,14 @@
     }
   ],
   "office-relocation": [
+    {
+      "q": "How can I compare office shifting costs in Mumbai?",
+      "a": "Use the same inventory and access hours for each estimate. Ask for packing, dismantling, transport, reassembly and any evening or weekend charges to be listed separately. Specify which computers your IT team will handle."
+    },
+    {
+      "q": "Can I request a move for a small office or a single department?",
+      "a": "Enter the relevant desks, chairs, monitors and files in the office inventory field. For example, a team moving from BKC to Andheri can list the desks to dismantle, the cartons to deliver and the time the new floor will be ready."
+    },
     {
       "q": "What should I include in an office relocation quote request?",
       "a": "Count desks, chairs, screens and filing cabinets by floor. Flag equipment that needs special handling and tell us when the loading bay and goods lift are available at both offices."
@@ -21,6 +37,10 @@
   ],
   "intercity-moving": [
     {
+      "q": "Can I send a few boxes from Mumbai to Pune?",
+      "a": "Include the carton count, approximate dimensions, pickup area and destination PIN code. Mention any fragile contents and the latest time someone can receive the boxes. Ask whether a shared vehicle is available for those dates."
+    },
+    {
       "q": "How do I compare shared and dedicated truck quotes from Mumbai?",
       "a": "Ask whether the truck carries other shipments, whether goods change vehicles and what delivery window each option offers. Compare the same inventory and check whether both quotes include unloading at your destination floor."
     },
@@ -30,6 +50,10 @@
     }
   ],
   "car-bike-transport": [
+    {
+      "q": "Can my bike travel separately from my household goods?",
+      "a": "Request a separate estimate with the bike model, pickup and delivery areas and preferred dates. Compare the packing and handover arrangements with the option of moving the bike alongside your furniture."
+    },
     {
       "q": "How do I get a car or bike transport quote from Mumbai?",
       "a": "Share the make and model, pickup and delivery PIN codes, preferred dates and whether the vehicle runs. Confirm if the price covers collection from your address or if you need to meet the carrier at a loading point."

@@ -15,6 +15,9 @@ final class SeoCatalog
         'mumbai to pune packers and movers', 'mumbai to bangalore packers and movers', 'gharshift',
         'packers and movers near me', 'home shifting services mumbai', 'house shifting mumbai',
         'bike transport mumbai', 'ghar shift packers and movers',
+        'packers and movers mumbai', 'office shifting mumbai', 'office relocation bkc',
+        'packers and movers in kurla', 'packers and movers in ghatkopar', 'packers and movers in sion',
+        'single item shifting mumbai', 'furniture shifting mumbai', 'house movers mumbai', 'office movers in mumbai',
     ];
 
     public static function keywords(): array
@@ -115,6 +118,7 @@ final class SeoCatalog
             ] : null,
             'google' => $super ? [
                 'keywords' => self::keywords(),
+                'paths' => PublicSite::sitemapPaths(),
                 'verification' => SiteSettings::get('seo_verification'),
                 'measurement' => SiteSettings::get('seo_measurement'),
                 'property' => SiteSettings::get('seo_property'),

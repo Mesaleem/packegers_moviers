@@ -306,7 +306,9 @@ export type Tracking = {
   error?: string; keywords: string[]; current: Period; previous: Period
   sitemap: { status: 'pending' | 'processed' | 'missing' | 'unavailable'; downloaded?: string; errors?: number; warnings?: number }
 }
+export type IndexResult = { verdict?: string; coverageState?: string; lastCrawlTime?: string; googleCanonical?: string }
 export type GoogleSetup = {
+  paths: string[]
   keywords: string[]
   verification: string | null; measurement: string | null; property: string | null; search_site: string; credentials: boolean
 }
@@ -329,6 +331,7 @@ export const adminApi = {
   removeEntry: (id: number) => send<SeoData>('DELETE', '/seo/entries/' + id),
   googleSetup: (setup: GoogleSetup) => send<SeoData>('PUT', '/seo/google', setup),
     saveListings: (listings: Listing[], review_url: string | null) => send<SeoData>('PUT', '/seo/listings', { listings, review_url }),
+  inspect: (paths: string[]) => send<{ results?: Record<string, IndexResult | null>; error?: string }>('POST', '/seo/inspect', { paths }),
   tracking: () => json<Tracking>('/seo/tracking'),
   googleReports: () => json<GoogleReport>('/seo/reports'),
   login: (email: string, password: string) =>
@@ -419,6 +422,7 @@ export const statusLabel: Record<LeadStatus, string> = {
 export const moveTypeLabel: Record<string, string> = {
   home: 'Home',
   office: 'Office',
+  items: 'A few items',
   intercity: 'Intercity',
   vehicle: 'Vehicle',
   international: 'International',

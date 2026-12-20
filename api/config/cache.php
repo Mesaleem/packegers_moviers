@@ -17,6 +17,11 @@ return [
 
     'default' => env('CACHE_STORE', 'database'),
 
+    // SQLite cannot reliably upgrade concurrent counter reads to writes. Keep
+    // local rate limits off that database while retaining shared production stores.
+    'limiter' => env('CACHE_LIMITER', env('DB_CONNECTION', 'sqlite') === 'sqlite' && env('CACHE_STORE', 'database') === 'database'
+        ? 'file' : null),
+
     /*
     |--------------------------------------------------------------------------
     | Cache Stores

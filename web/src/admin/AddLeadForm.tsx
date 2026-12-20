@@ -12,7 +12,7 @@ const empty: NewLead = {
   from_location: '',
   to_location: '',
   move_type: 'home',
-  house_size: '2bhk',
+  house_size: '',
   distance_km: null,
   move_date: '',
   needs_vehicle_transport: false,
@@ -36,7 +36,7 @@ export default function AddLeadForm({ onClose, onSaved }: { onClose: () => void;
     setF((x) => ({ ...x, [k]: v }))
     if (errors[k as string]) setErrors(({ [k as string]: _, ...rest }) => rest)
   }
-  const needsSize = !['vehicle', 'international'].includes(f.move_type)
+  const needsSize = ['home', 'intercity', 'storage'].includes(f.move_type)
 
   async function submit(e: FormEvent) {
     e.preventDefault()
@@ -46,7 +46,7 @@ export default function AddLeadForm({ onClose, onSaved }: { onClose: () => void;
       const lead = await adminApi.createLead({
         ...f,
         email: f.email || undefined,
-        house_size: needsSize ? f.house_size : undefined,
+        house_size: needsSize ? f.house_size || undefined : undefined,
         distance_km: f.distance_km || undefined,
         move_date: f.move_date || undefined,
         callback_at: f.callback_type === 'scheduled' && f.callback_at ? new Date(f.callback_at).toISOString() : undefined,
@@ -114,9 +114,10 @@ export default function AddLeadForm({ onClose, onSaved }: { onClose: () => void;
             </select>
           </Field>
           {needsSize ? (
-            <Field label="Home / office size" error={err('house_size')}>
+            <Field label="Home size (optional)" error={err('house_size')}>
               <select value={f.house_size} onChange={(e) => set('house_size', e.target.value)}>
-                {s.house_sizes.map((h) => (
+                <option value="">Not sure / Discuss on call</option>
+                {s.house_sizes.filter(h => h.value !== 'office').map((h) => (
                   <option key={h.value} value={h.value}>
                     {h.label}
                   </option>
@@ -173,7 +174,7 @@ export default function AddLeadForm({ onClose, onSaved }: { onClose: () => void;
         )}
 
         <Field label="Customer's requirements" error={err('notes')}>
-          <textarea rows={2} value={f.notes} onChange={(e) => set('notes', e.target.value)} placeholder="Floor, lift, heavy items, preferred timing…" />
+          <textarea rows={4} maxLength={10000} value={f.notes} onChange={(e) => set('notes', e.target.value)} placeholder={f.move_type === 'office' ? 'Desks, computers, files, special handling, preferred timing…' : 'Items, floor, lift, preferred timing…'} />
         </Field>
         <Field label="Internal notes" error={err('admin_notes')}>
           <textarea rows={2} value={f.admin_notes} onChange={(e) => set('admin_notes', e.target.value)} placeholder="Only visible to your team" />

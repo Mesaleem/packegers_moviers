@@ -170,6 +170,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .hero__ticks { list-style: none; margin: 22px 0 26px; padding: 0; border-top: 2px solid var(--ink); }
 .hero__ticks li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--rule); font-weight: 600; }
 .hero__ticks svg { color: var(--tape-text); }
+.quote-card :is(textarea, input, select) { scroll-margin-block: 135px; }
+.quote-card select { max-width: 100%; }
+.quote-success { scroll-margin-top: 125px; }
 .hero__ctas { display: flex; flex-wrap: wrap; gap: 12px; }
 
 /* Evidence photo with caption (proof, not decoration) */

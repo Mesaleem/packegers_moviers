@@ -74,15 +74,21 @@ export default function Analytics({ measurement }: { measurement: string }) {
       script.id = 'ga-tag'
       script.async = true
       script.src = 'https://www.googletagmanager.com/gtag/js?id=' + measurement
-      document.head.append(script)
+      tag('set', 'send_page_view', false)
       tag('js', new Date())
+      document.head.append(script)
     }
-    tag('config', measurement, {
-      send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false,
-      page_location: location.origin + pathname, page_referrer: '',
-    })
     const track = (name: string) => tag('event', name, { send_to: measurement })
-    track('page_view')
+    // Wait for the layout to set this route's title. Ignore cancelled effects.
+    let cancelled = false
+    queueMicrotask(() => {
+      if (cancelled) return
+      tag('config', measurement, {
+        send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false,
+        page_location: location.origin + pathname, page_title: document.title, page_referrer: '',
+      })
+      track('page_view')
+    })
     reportTo = measurement
     void observeVitals().catch(() => { /* optional metrics must never interrupt enquiries */ })
     const lead = () => track('generate_lead')
@@ -96,6 +102,7 @@ export default function Analytics({ measurement }: { measurement: string }) {
     window.addEventListener('message-received', contact)
     document.addEventListener('click', click)
     return () => {
+      cancelled = true
       reportTo = null
       window[disable] = true
       window.removeEventListener('quote-received', lead)

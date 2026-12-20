@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { adminApi, type GoogleSetup, type Tracking } from '../adminApi'
+import { adminApi, type GoogleSetup, type IndexResult, type Tracking } from '../adminApi'
 
 const origin = 'https://gharshift.in'
 const sitemap = origin + '/sitemap.xml'
@@ -66,6 +66,56 @@ function Comparison({ data }: { data: Tracking }) {
   </>
 }
 
+function IndexCheck({ setup }: { setup: GoogleSetup }) {
+  const [rows, setRows] = useState<Record<string, IndexResult | null>>({})
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  async function inspect() {
+    setBusy(true)
+    setError('')
+    setRows({})
+    try {
+      for (let i = 0; i < setup.paths.length; i += 2) {
+        const { results, error } = await adminApi.inspect(setup.paths.slice(i, i + 2))
+        if (results) setRows(prev => ({ ...prev, ...results }))
+        if (error) { setError(error); break }
+      }
+    } catch {
+      setError('Could not complete inspection. Try again later.')
+    } finally {
+      setBusy(false)
+    }
+  }
+  const checked = Object.values(rows).filter(Boolean).length
+  const indexed = Object.values(rows).filter(row => row?.verdict === 'PASS').length
+  return <section className="adm-panel seo-search">
+    <div className="adm-panel__head">
+      <h2>Google indexing</h2>
+      <button disabled={busy || !setup.credentials} className="adm-btn adm-btn--ghost" onClick={inspect}>
+        {busy ? 'Checking…' : 'Check sitemap URLs'}
+      </button>
+    </div>
+    <p>Google’s last crawl, cached for 15 minutes. This check does not request indexing.</p>
+    {!setup.credentials && <p>Connect the service account or inspect these URLs in <a className="seo-path" href={'https://search.google.com/search-console?resource_id=' + encodeURIComponent(setup.search_site)} target="_blank" rel="noreferrer">Search Console ↗</a>.</p>}
+    {error && <p role="alert" className="adm-alert adm-alert--error">{error}</p>}
+    <details open={busy || checked > 0}>
+      <summary aria-live="polite">{checked} of {setup.paths.length} checked{checked > 0 && ' · ' + indexed + ' confirmed indexed'}</summary>
+      <div className="adm-table-wrap"><table className="adm-table">
+        <thead><tr><th>URL</th><th>Google status</th><th>Last crawl</th><th>Google canonical</th></tr></thead>
+        <tbody>{setup.paths.map(path => {
+          const row = rows[path]
+          return <tr key={path}>
+            <td><a href={origin + path} target="_blank" rel="noreferrer">{origin + path}</a></td>
+            <td>{row?.coverageState || row?.verdict || (row === null ? 'Unavailable' : 'Unchecked')}</td>
+            <td>{row?.lastCrawlTime?.slice(0, 10) ?? '—'}</td>
+            <td>{row?.googleCanonical === origin + path ? 'Matches' : row?.googleCanonical || '—'}</td>
+          </tr>
+        })}</tbody>
+      </table></div>
+    </details>
+  </section>
+}
+
 export default function SearchChecks({ setup, total }: { setup: GoogleSetup; total: number }) {
   const [issues, setIssues] = useState<string[]>()
   const [tracking, setTracking] = useState<Tracking>()
@@ -106,6 +156,7 @@ export default function SearchChecks({ setup, total }: { setup: GoogleSetup; tot
       </ol>
       <small>These checks use the saved settings. Only Google can confirm ownership and indexing.</small>
     </section>
+    <IndexCheck setup={setup} />
     <section className="adm-panel seo-search">
       <div className="adm-panel__head">
         <h2>Tracked searches</h2>

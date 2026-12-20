@@ -29,7 +29,7 @@ Run `php artisan migrate` on the existing database when deploying. The deploymen
 
 ### Coverage pages
 
-Deployment imports eight local pages and seven routes from `api/database/seeders/data/coverage.json`. The December 20 migration publishes only confirmed pages that still match their original drafts. It preserves editor changes, deleted entries, previously published pages and custom drafts. With all 15 entries and seven active services, the sitemap lists 30 URLs including both directories. Use **Admin → SEO** to inspect counts and manage any later changes.
+Deployment imports eight local pages and seven routes from `api/database/seeders/data/coverage.json`. The December 20 migration publishes only confirmed pages that still match their original drafts. It preserves editor changes, deleted entries, previously published pages and custom drafts. A further migration adds Kurla, Ghatkopar, Sion and BKC unless their slugs already exist. With 12 locations, seven routes and seven active services, the sitemap lists 34 URLs including both directories. Use **Admin → SEO** to inspect counts and manage any later changes.
 
 The search migration selects the DNS domain property for the previously unconfigured panel, fills unused tracking slots up to 20, records the pending Google listing and fills missing metadata for four existing services. Existing custom page metadata, analytics IDs and verified listings are retained. The changes apply inside GharShift. Google and directory accounts still require their own verification.
 
@@ -52,7 +52,7 @@ The default service area data contains 43 pickups across six zones. The public d
 
 ### Google and local listings
 
-Follow the [owner setup guide in Hinglish](project-docs/gharshift-google-setup.md) after deployment. Super admins can use **Admin → SEO → Google** to check the current site's public files, paste a verification tag, and track up to 20 exact web search queries. The report compares adjacent 28-day intervals using Pacific dates and shows the sitemap status from Search Console. A blank result means the query was absent or the report was unavailable. The checks do not submit the sitemap or prove indexing.
+Follow the [owner setup guide in Hinglish](project-docs/gharshift-google-setup.md) after deployment. Super admins can use **Admin → SEO → Google** to check the current site's public files, paste a verification tag, and track up to 30 exact web search queries. The report compares adjacent 28-day intervals using Pacific dates and shows the sitemap status from Search Console. A blank result means the query was absent or the report was unavailable. Public file checks do not prove indexing. Check sitemap URLs uses the read-only URL Inspection API to show Google’s last known index status. It never requests indexing.
 
 **Local listings** provides business details, sample copy and a manual register for directories and genuine partners. Verify each external page before marking it live. Records and tracked terms remain private to super admins.
 

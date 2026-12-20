@@ -28,6 +28,7 @@ const fallback: Settings = {
   move_types: [
     { value: 'home', label: 'Home shifting' },
     { value: 'office', label: 'Office relocation' },
+    { value: 'items', label: 'A few items' },
     { value: 'intercity', label: 'Intercity move' },
     { value: 'vehicle', label: 'Car / bike transport' },
     { value: 'international', label: 'International move' },
