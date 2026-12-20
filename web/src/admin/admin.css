@@ -254,7 +254,8 @@ a.adm-strong:hover { color: var(--brand); }
 .adm-phones__add { justify-self: start; }
 @media (max-width: 640px) { .adm-phones__row { grid-template-columns: 1fr; } .adm-phones__row > button { margin-top: 0; justify-self: start; } }
 .adm-map { display: grid; gap: 6px; margin-top: 4px; }
-.adm-map__frame { width: 100%; height: 260px; border: 1px solid #dde1e4; border-radius: 4px; z-index: 0; }
+.adm-map__frame { width: 100%; height: 340px; border: 1px solid #dde1e4; border-radius: 4px; z-index: 0; }
+.adm-map__frame.leaflet-container { cursor: crosshair; }
 .office-pin { background: none; border: 0; }
 .office-pin__tip { font-weight: 600; font-size: 14px; padding: 6px 10px; border-radius: 4px; }
 

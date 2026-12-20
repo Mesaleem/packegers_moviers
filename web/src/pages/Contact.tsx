@@ -133,17 +133,17 @@ export default function Contact() {
           <div className="container">
             <div className="contact-map__head">
               <div>
-                <h2>Visit our office</h2>
-                <p className="muted">{s.address}</p>
+                <h2>{s.map ? 'Visit our office' : 'Office location'}</h2>
+                {s.address && <p className="muted">{s.address}</p>}
+                {!s.map && <small>Map shows the area. Please call to confirm the entrance before visiting.</small>}
               </div>
               <a className="btn btn--ghost" href={mapDirectionsUrl(s.map_query)} target="_blank" rel="noreferrer">
                 <Icon name="pin" size={18} /> Get directions
               </a>
             </div>
             {s.map ? (
-              // Exact pin: red marker with the company name on hover.
               <Suspense fallback={<div className="contact-map__frame" />}>
-                <OfficeMap className="contact-map__frame" lat={s.map.lat} lng={s.map.lng} label={s.map.label} />
+                <OfficeMap className="contact-map__frame" pin={s.map} label={s.map.label} />
               </Suspense>
             ) : (
               // Address only: let Google Maps find it.

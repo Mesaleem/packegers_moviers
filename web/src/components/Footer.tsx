@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useNavigationData, useServices } from '../lib/hooks'
-import { telHref, useSettings, waHref } from '../lib/settings'
+import { mapDirectionsUrl, telHref, useSettings, waHref } from '../lib/settings'
 import Brand from './Brand'
 import Icon from './Icon'
 
@@ -43,9 +43,13 @@ export default function Footer() {
               <Link to="/locations"><Icon name="pin" size={18} /> Mumbai, Thane and Navi Mumbai</Link>
             )}
             {s.address && (
-              <span>
-                <Icon name="pin" size={18} /> {s.address}
-              </span>
+              s.map_query ? (
+                <a href={mapDirectionsUrl(s.map_query)} target="_blank" rel="noreferrer">
+                  <Icon name="pin" size={18} /> Office · {s.address}
+                </a>
+              ) : (
+                <span><Icon name="pin" size={18} /> Office · {s.address}</span>
+              )
             )}
           </div>
         </div>

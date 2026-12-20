@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import Icon from '../../components/Icon'
 import OfficeMap from '../../components/OfficeMap'
 import type { ApiError } from '../../lib/api'
-import { mapEmbedUrl, useReloadSettings } from '../../lib/settings'
+import { useReloadSettings } from '../../lib/settings'
 import { adminApi, type AdminSettings } from '../adminApi'
 import { useAdminAuth } from '../auth'
 import { PageHeader, Toggle } from '../ui'
@@ -45,8 +45,8 @@ export default function Settings() {
 
   const fields: Record<Section, (keyof AdminSettings)[]> = {
     brand: ['name', 'short_name', 'tagline'],
-    contact: ['phone', 'extra_phones', 'whatsapp', 'email', 'address', 'hours', 'gstin'],
-    map: ['map_enabled', 'map_lat', 'map_lng', 'map_label', 'map_address'],
+    contact: ['phone', 'extra_phones', 'whatsapp', 'email', 'hours', 'gstin'],
+    map: ['address', 'map_enabled', 'map_lat', 'map_lng', 'map_label', 'map_address'],
     email: ['mail_enabled', 'mail_host', 'mail_port', 'mail_username', 'mail_password', 'mail_encryption', 'mail_from_address', 'mail_from_name', 'notify_emails'],
   }
 
@@ -58,7 +58,10 @@ export default function Settings() {
     try {
       const payload = Object.fromEntries(fields[section].map((k) => [k, s[k]])) as Partial<AdminSettings>
       const res = await adminApi.saveSettings(payload)
-      setS({ ...res.data, mail_password: '' })
+      // Saving one panel must not discard an office pin or edits in another panel.
+      const updated = Object.fromEntries(fields[section].map((k) => [k, res.data[k]]))
+      if (section === 'email') Object.assign(updated, { mail_password: '', has_mail_password: res.data.has_mail_password })
+      setS((current) => current && { ...current, ...updated })
       setSaved(section)
       reloadSite() // header/footer pick up the change straight away
     } catch (err) {
@@ -135,11 +138,10 @@ export default function Settings() {
     setErrors({}) // row numbers in old errors no longer match
   }
 
-  // Same rule as the API: exact pin if both numbers are set, else map address, else office address.
   const lat = String(s.map_lat ?? '').trim()
   const lng = String(s.map_lng ?? '').trim()
-  const pinOk = lat !== '' && lng !== '' && !isNaN(Number(lat)) && !isNaN(Number(lng))
-  const previewQuery = pinOk ? `${lat},${lng}` : (s.map_address || s.address || '').trim()
+  const pinOk = lat !== '' && lng !== '' && Math.abs(Number(lat)) <= 90 && Math.abs(Number(lng)) <= 180
+  const publicAddress = s.address?.trim() || (s.map_enabled && s.map_address?.trim())
 
   // Pasting "19.1136, 72.8697" (as copied from Google Maps) into either box fills both.
   const onCoord = (k: 'map_lat' | 'map_lng', v: string) => {
@@ -193,7 +195,7 @@ export default function Settings() {
 
       {/* Contact */}
       <form className="adm-panel adm-settings" onSubmit={(e) => save('contact', e)}>
-        <SectionHead icon="phone" title="Contact details" text="Callback number, WhatsApp, email, address and opening hours shown across the website." />
+        <SectionHead icon="phone" title="Contact details" text="Callback number, WhatsApp, email and opening hours shown across the website." />
         <div className="adm-form__row">
           <Field label="Callback / phone number" error={err('phone')} hint="Shown on the Call buttons, e.g. +91 98200 12345">
             <input value={s.phone} onChange={(e) => set('phone', e.target.value)} inputMode="tel" />
@@ -233,9 +235,6 @@ export default function Settings() {
             <input value={s.hours ?? ''} onChange={(e) => set('hours', e.target.value)} />
           </Field>
         </div>
-        <Field label="Office address" error={err('address')}>
-          <textarea rows={2} value={s.address ?? ''} onChange={(e) => set('address', e.target.value)} />
-        </Field>
         <div className="adm-form__row">
           <Field label="GSTIN (optional)" error={err('gstin')}>
             <input value={s.gstin ?? ''} onChange={(e) => set('gstin', e.target.value.toUpperCase())} maxLength={20} />
@@ -249,9 +248,12 @@ export default function Settings() {
       <form className="adm-panel adm-settings" onSubmit={(e) => save('map', e)}>
         <SectionHead
           icon="pin"
-          title="Map on Contact page"
-          text="Pin your office exactly with latitude and longitude, or just give an address. If both are empty, the office address above is used."
+          title="Office address and map"
+          text="Save the address and pin together. The office address appears on Contact and in every public page footer."
         />
+        <Field label="Office address" error={err('address')} hint="This address stays public even when the map is off.">
+          <textarea rows={2} value={s.address ?? ''} onChange={(e) => set('address', e.target.value)} maxLength={300} />
+        </Field>
         <label className="adm-inline adm-settings__toggle">
           <Toggle checked={s.map_enabled} onChange={(v) => set('map_enabled', v)} label="Show map" />
           Show a map on the Contact page
@@ -267,26 +269,32 @@ export default function Settings() {
         <p className="adm-muted adm-small">
           To get these: open Google Maps, right-click your office, and click the numbers at the top of the menu to copy them.
         </p>
-        <Field label="Name on map pin" error={err('map_label')} hint={`Shown when visitors hover the red pin. Leave empty to use “${s.name}”. Needs latitude and longitude.`}>
+        <Field label="Name on map pin" error={err('map_label')} hint={`Shown above the red pin. Leave empty to use “${s.name}”.`}>
           <input value={s.map_label ?? ''} onChange={(e) => set('map_label', e.target.value)} placeholder={s.name} maxLength={120} />
         </Field>
-        <Field label="Map address (optional)" error={err('map_address')} hint="Used when latitude/longitude are empty, e.g. a building name and area">
+        <Field label="Map address (optional)" error={err('map_address')} hint="Used for directions without a pin. Also shown publicly if the map is on and Office address is blank.">
           <input value={s.map_address ?? ''} onChange={(e) => set('map_address', e.target.value)} placeholder="e.g. Solitaire Corporate Park, Andheri East, Mumbai" />
         </Field>
-        {s.map_enabled && previewQuery ? (
+        <p className="adm-small"><strong>Public address</strong> · {publicAddress || 'Hidden'}</p>
+        {s.map_enabled ? (
           <div className="adm-map">
             <span className="adm-muted adm-small">
-              Preview - showing: {previewQuery}
-              {pinOk ? ' · hover the pin to see the name' : ' · add latitude/longitude for a pin with your name'}
+              {pinOk ? 'Click to move the pin, then save.' : 'No exact pin yet. Zoom in, click the office entrance and save. Without a pin, Google Maps searches by address.'}
             </span>
-            {pinOk ? (
-              <OfficeMap className="adm-map__frame" lat={Number(lat)} lng={Number(lng)} label={s.map_label?.trim() || s.name} />
-            ) : (
-              <iframe className="adm-map__frame" src={mapEmbedUrl(previewQuery)} title="Map preview" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
-            )}
+            <OfficeMap className="adm-map__frame" pin={pinOk ? { lat: Number(lat), lng: Number(lng) } : null}
+              label={s.map_label?.trim() || s.name}
+              onPick={(latitude, longitude) => {
+                set('map_lat', latitude.toFixed(6))
+                set('map_lng', longitude.toFixed(6))
+              }}
+            />
+            {(lat || lng) && <button type="button" className="adm-btn adm-btn--ghost" onClick={() => {
+              set('map_lat', '')
+              set('map_lng', '')
+            }}>Clear pin</button>}
           </div>
         ) : (
-          <p className="adm-muted adm-small">{s.map_enabled ? 'Add a location to see a preview.' : 'The map is hidden on the website.'}</p>
+          <p className="adm-muted adm-small">The map is hidden on the website.</p>
         )}
         <SaveBar saving={saving === 'map'} saved={saved === 'map'} />
       </form>

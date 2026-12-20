@@ -378,7 +378,7 @@ a.contact-tile:hover strong { text-decoration: underline; text-decoration-color:
 @media (max-width: 640px) { .contact-map__frame { height: 300px; } }
 .contact-map__frame.leaflet-container { z-index: 0; } /* keep the map under the sticky header */
 .office-pin { background: none; border: 0; }
-.office-pin__tip { font: 600 14px var(--font); padding: 6px 10px; border-radius: 4px; }
+.leaflet-tooltip.office-pin__tip { font: 600 14px/1.3 var(--head); padding: 6px 10px; border-radius: 4px; width: max-content; max-width: min(240px, 65vw); overflow-wrap: anywhere; white-space: normal; text-align: center; }
 
 /* ---------- Footer ---------- */
 .footer { background: var(--ink); color: #b4bbc0; padding-top: 60px; }

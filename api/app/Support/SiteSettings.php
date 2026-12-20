@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Crypt;
 class SiteSettings
 {
     private const CACHE_KEY = 'site_settings';
+    private const SAMPLE_ADDRESS = 'Office address, Andheri East, Mumbai 400069';
 
     /** Brand and contact fields, shown on the public website. */
     public const COMPANY_KEYS = [
@@ -95,11 +96,11 @@ class SiteSettings
         if ($company['email'] === 'hello@example.com') {
             $company['email'] = '';
         }
-        foreach (['address', 'map_query'] as $key) {
-            if ($company[$key] === 'Office address, Andheri East, Mumbai 400069') {
-                $company[$key] = $key === 'address' ? '' : null;
-            }
-        }
+        // Older settings can have just a map address. Never display coordinates
+        // as a street address or expose a disabled map's alternate address.
+        $map = self::map();
+        $company['address'] = self::addressText($company['address'])
+            ?: ($map['map_enabled'] ? self::addressText($map['map_address']) : '');
 
         $sizes = collect(config('company.pricing.sizes'))
             ->map(fn ($s, $key) => ['value' => $key, 'label' => $s['label']])
@@ -161,6 +162,13 @@ class SiteSettings
         ];
     }
 
+    private static function addressText(?string $value): string
+    {
+        $address = trim((string) $value);
+
+        return $address === self::SAMPLE_ADDRESS ? '' : $address;
+    }
+
     /**
      * What the Contact page map should point at: "lat,lng" when both are set,
      * otherwise the map address, otherwise the office address. Null hides the map.
@@ -175,7 +183,7 @@ class SiteSettings
             return $m['map_lat'].','.$m['map_lng'];
         }
 
-        return trim((string) ($m['map_address'] ?: self::get('address'))) ?: null;
+        return self::addressText($m['map_address']) ?: self::addressText(self::get('address')) ?: null;
     }
 
     /** SMTP settings for the admin form. Never returns the password itself. */

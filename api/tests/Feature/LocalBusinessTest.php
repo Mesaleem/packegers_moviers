@@ -2,8 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
 use App\Support\SiteSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 class LocalBusinessTest extends TestCase
@@ -54,6 +56,47 @@ class LocalBusinessTest extends TestCase
         $this->assertStringContainsString('19.12%2C72.86', $updated['hasMap']);
         SiteSettings::set(['map_enabled' => false]);
         $this->get('/contact')->assertDontSee('GeoCoordinates')->assertDontSee('hasMap');
+    }
+
+    public function test_map_address_fills_public_footers_and_an_exact_pin_controls_directions(): void
+    {
+        $this->seed();
+        config(['company.address' => 'Office address, Andheri East, Mumbai 400069']);
+        SiteSettings::set(['address' => null, 'map_enabled' => true, 'map_address' => 'Example Road, Kurla East']);
+        $this->getJson('/api/v1/settings')->assertJsonPath('data.address', 'Example Road, Kurla East')
+            ->assertJsonPath('data.map_query', 'Example Road, Kurla East')->assertJsonPath('data.map', null);
+        foreach (['/', '/about', '/contact', '/services'] as $url) {
+            $this->get($url)->assertOk()->assertSee('<strong>Office</strong> Example Road, Kurla East', false);
+        }
+
+        Sanctum::actingAs(User::factory()->create(['is_admin' => true, 'is_super_admin' => true]));
+        $this->putJson('/api/v1/admin/settings', ['map_lat' => '19.12', 'map_lng' => '72.86', 'map_label' => 'Main office'])->assertOk();
+        $this->getJson('/api/v1/settings')->assertJsonPath('data.address', 'Example Road, Kurla East')
+            ->assertJsonPath('data.map_query', '19.12,72.86')->assertJsonPath('data.map.label', 'Main office');
+        $this->putJson('/api/v1/admin/settings', ['map_enabled' => false])->assertOk();
+        $this->get('/contact')->assertDontSee('Example Road')->assertDontSee('GeoCoordinates');
+        $this->getJson('/api/v1/settings')->assertJsonPath('data.address', '')->assertJsonPath('data.map_query', null);
+        SiteSettings::set(['address' => 'New public address']);
+        $this->get('/about')->assertSee('New public address')->assertDontSee('Example Road');
+    }
+
+    public function test_office_migration_moves_only_the_confirmed_public_address_and_preserves_edits(): void
+    {
+        config(['company.address' => '']);
+        $migration = require database_path('migrations/2026_12_20_020000_move_gharshift_map_address_to_office.php');
+        $legacy = 'Kurla East, Vasila Tai Nayak Nagar ,Thakkar Bappa Pipeline Maharashtra - 400071';
+        SiteSettings::set(['map_address' => $legacy, 'map_enabled' => false]);
+        $migration->up();
+        $this->assertSame('', SiteSettings::publicCompany()['address']);
+        SiteSettings::set(['map_enabled' => true]);
+        $migration->up();
+        $this->assertStringContainsString('Kurla East, Mumbai, Maharashtra 400071', SiteSettings::get('address'));
+        $this->assertNull(SiteSettings::get('map_address'));
+        $this->assertSame(SiteSettings::get('address'), SiteSettings::mapQuery());
+        SiteSettings::set(['address' => 'Edited office address', 'map_address' => $legacy]);
+        $migration->up();
+        $this->assertSame('Edited office address', SiteSettings::publicCompany()['address']);
+        $this->assertSame($legacy, SiteSettings::mapQuery());
     }
 
     public function test_initial_html_includes_all_quote_options_and_public_navigation(): void

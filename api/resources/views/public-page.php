@@ -135,7 +135,6 @@
         <?php if ($path === '/contact'): ?>
             <h2>Service areas</h2>
             <p>Mumbai, Thane and Navi Mumbai</p>
-            <?php if ($company['address']): ?><p><?= $escape($company['address']) ?></p><?php endif ?>
             <?php if ($company['whatsapp']): ?>
                 <a href="https://wa.me/<?= preg_replace('/\D/', '', $company['whatsapp']) ?>">WhatsApp</a>
             <?php endif ?>
@@ -149,6 +148,9 @@
     </section>
 </main>
 <footer class="container">
+    <?php if ($company['address']): ?>
+        <p><strong>Office</strong> <?= $escape($company['address']) ?></p>
+    <?php endif ?>
     <?php foreach ($seo['groups'] as $kind => $labels): ?>
         <a href="/<?= $escape($kind) ?>"><?= $escape($labels[0]) ?></a>
     <?php endforeach ?>
