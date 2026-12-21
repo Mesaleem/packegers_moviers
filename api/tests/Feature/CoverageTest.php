@@ -54,7 +54,7 @@ class CoverageTest extends TestCase
         $this->assertCount(19, $entries->unique('meta_title'));
         $this->assertCount(19, $entries->unique('meta_description'));
         $map = $this->get('/sitemap.xml')->assertOk();
-        $this->assertCount(34, simplexml_load_string($map->getContent())->url);
+        $this->assertCount(35, simplexml_load_string($map->getContent())->url);
         $this->get('/')->assertOk()->assertSee('href="/locations/thane-west"', false)
             ->assertSee('href="/locations/navi-mumbai"', false)->assertSee('href="/routes/mumbai-to-pune"', false)
             ->assertSee('Can I book packers and movers near me?');
@@ -89,9 +89,9 @@ class CoverageTest extends TestCase
         $chembur = SeoPage::whereSlug('chembur')->firstOrFail();
         $chembur->update(['summary' => 'Updated by owner']);
         SeoPage::where('slug', '!=', 'chembur')->update(['published' => false, 'first_published_at' => null]);
-        $this->assertSame(15, SeoCatalog::dashboard(false)['total']);
+        $this->assertSame(16, SeoCatalog::dashboard(false)['total']);
         $migration->up();
-        $this->assertSame(30, SeoCatalog::dashboard(false)['total']);
+        $this->assertSame(31, SeoCatalog::dashboard(false)['total']);
         $this->assertSame($chembur->getRawOriginal(), $chembur->fresh()->getRawOriginal());
 
         SeoPage::whereSlug('powai')->update(['published' => false]);
@@ -141,6 +141,41 @@ class CoverageTest extends TestCase
         $this->get('/services/home-shifting')->assertSee('<title>Home Shifting Services in Mumbai | GharShift</title>', false);
         $this->get('/services/car-bike-transport')->assertSee('<title>My custom title</title>', false);
         $this->get('/')->assertDontSee('Justdial')->assertDontSee('sc-domain:');
+    }
+
+    public function test_each_move_has_a_linked_service_and_the_current_business_number(): void
+    {
+        SiteSettings::set(['phone' => '+91 9876543210', 'short_name' => 'GharShift']);
+        $home = $this->get('/')->assertOk()
+            ->assertSee('<meta name="description" content="Call GharShift on +91 9876543210', false);
+        $map = $this->get('/sitemap.xml')->assertOk();
+        $titles = [];
+        foreach (['home-shifting', 'office-relocation', 'single-item-shifting', 'intercity-moving',
+            'car-bike-transport', 'international-relocation', 'storage'] as $slug) {
+            $path = '/services/'.$slug;
+            $home->assertSee('href="'.$path.'"', false);
+            $map->assertSee($path.'</loc>', false);
+            $page = $this->get($path)->assertOk()
+                ->assertSee('href="tel:+919876543210"><strong>GharShift on <span>+91 9876543210</span>', false)
+                ->assertSee('"telephone":"+91 9876543210"', false);
+            preg_match('~<title>([^<]+)</title>~', $page->getContent(), $matches);
+            $titles[] = $matches[1];
+        }
+        $this->assertCount(7, array_unique($titles));
+        SiteSettings::set(['seo_home' => json_encode(['meta_description' => 'Custom description'])]);
+        $this->get('/')->assertSee('<meta name="description" content="Custom description">', false);
+    }
+
+    public function test_single_item_service_respects_admin_edits_and_visibility(): void
+    {
+        $service = Service::whereSlug('single-item-shifting')->sole();
+        $this->get('/services/single-item-shifting')->assertOk()->assertSee('What details do you need to move a sofa');
+        $service->update(['is_active' => false, 'summary' => 'Edited by owner']);
+        (require database_path('migrations/2026_12_21_000000_publish_single_item_shifting.php'))->up();
+        $this->assertSame('Edited by owner', $service->fresh()->summary);
+        $this->get('/services/single-item-shifting')->assertNotFound();
+        $this->get('/sitemap.xml')->assertDontSee('/services/single-item-shifting');
+        $this->get('/')->assertDontSee('href="/services/single-item-shifting"', false);
     }
 
     public function test_all_public_pages_are_reachable_with_no_broken_internal_links(): void

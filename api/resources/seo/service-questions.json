@@ -2,7 +2,7 @@
   "home-shifting": [
     {
       "q": "Can I move just one fridge, sofa or washing machine in Mumbai?",
-      "a": "Yes. Select A few items under Type of move and list the appliance or furniture. Include the pickup and delivery areas, the floor at each end and whether the item fits in the lift. For a sofa, include its length and whether the legs come off."
+      "a": "Yes. Select A Few Items under Type of move and list the appliance or furniture. Include the pickup and delivery areas, the floor at each end and whether the item fits in the lift. For a sofa, include its length and whether the legs come off."
     },
     {
       "q": "How do I request a quote for a rented room or studio flat?",
@@ -15,6 +15,20 @@
     {
       "q": "How should I plan a move between two housing societies?",
       "a": "Confirm the goods lift slot at each building and ask where the truck can park. Allow time for loading and travel between slots. Share any entry forms or gate pass requirements before moving day."
+    }
+  ],
+  "single-item-shifting": [
+    {
+      "q": "Can I arrange a fridge or washing machine pickup without moving house?",
+      "a": "Yes. Choose A Few Items, enter both addresses and list the appliance model. Mention whether it is disconnected, whether you have the original packing and whether there are steps between the entrance and the vehicle."
+    },
+    {
+      "q": "What details do you need to move a sofa or wardrobe?",
+      "a": "Include the length, width and height. Tell us if the legs, doors or shelves come off. If the stairs have a tight turn, share a photo of the landing before confirming the pickup."
+    },
+    {
+      "q": "Can I include a few packed boxes with my furniture?",
+      "a": "List the cartons alongside the furniture, with approximate sizes and any fragile contents. Include the number of bags or suitcases so the quote covers the full load."
     }
   ],
   "office-relocation": [

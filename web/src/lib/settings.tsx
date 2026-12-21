@@ -26,13 +26,13 @@ const fallback: Settings = {
     { value: 'office', label: 'Office (small)' },
   ],
   move_types: [
-    { value: 'home', label: 'Home shifting' },
-    { value: 'office', label: 'Office relocation' },
-    { value: 'items', label: 'A few items' },
-    { value: 'intercity', label: 'Intercity move' },
-    { value: 'vehicle', label: 'Car / bike transport' },
-    { value: 'international', label: 'International move' },
-    { value: 'storage', label: 'Storage only' },
+    { value: 'home', label: 'Home Shifting' },
+    { value: 'office', label: 'Office Relocation' },
+    { value: 'items', label: 'A Few Items' },
+    { value: 'intercity', label: 'Intercity Move' },
+    { value: 'vehicle', label: 'Car / Bike Transport' },
+    { value: 'international', label: 'International Move' },
+    { value: 'storage', label: 'Storage Only' },
   ],
 }
 

@@ -39,7 +39,7 @@
                         <li>Pay balance after delivery</li>
                     </ul>
                     <?php if ($company['phone']): ?>
-                        <a class="btn btn--light btn--lg" href="tel:<?= $escape(preg_replace('/[^\d+]/', '', $company['phone'])) ?>">Call <?= $escape($company['phone']) ?></a>
+                        <a class="btn btn--light btn--lg" href="tel:<?= $escape(preg_replace('/[^\d+]/', '', $company['phone'])) ?>">Call <?= $escape($company['short_name']) ?> on <?= $escape($company['phone']) ?></a>
                     <?php endif ?>
                 </div>
                 <div class="hero__form quote-card">
@@ -60,6 +60,9 @@
                 <?php if ($service || $entry): ?><span class="eyebrow"><?= $entry ? $escape($seo['groups']->{$entry['kind']}[0]) : 'Service' ?></span><?php endif ?>
                 <h1><?= $escape($heading) ?></h1>
                 <p><?= $escape($summary) ?></p>
+                <?php if ($service && $company['phone']): ?>
+                    <p class="service-call">Call <a href="tel:<?= $escape(preg_replace('/[^\d+]/', '', $company['phone'])) ?>"><strong><?= $escape($company['short_name']) ?> on <span><?= $escape($company['phone']) ?></span></strong></a></p>
+                <?php endif ?>
             </div>
         </section>
     <?php endif ?>

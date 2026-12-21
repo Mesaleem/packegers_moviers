@@ -27,7 +27,7 @@ final class CoverageLinks
         foreach ($services as $service) {
             $path = '/services/'.rawurlencode($service['slug']);
             $item = ['path' => $path, 'name' => $service['name']];
-            if (in_array($service['slug'], ['home-shifting', 'office-relocation', 'packing-only', 'storage', 'car-bike-transport'], true)) {
+            if (in_array($service['slug'], ['home-shifting', 'office-relocation', 'single-item-shifting', 'packing-only', 'storage', 'car-bike-transport'], true)) {
                 $links['locations'][] = $item;
             }
             if (in_array($service['slug'], ['intercity-moving', 'car-bike-transport', 'storage', 'home-shifting'], true)) {

@@ -323,6 +323,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .page-hero__img { width: 100%; aspect-ratio: 2/1; object-fit: cover; background: var(--paper-2); }
 .page-hero h1 { margin-bottom: 12px; }
 .page-hero p { color: var(--ink-2); font-size: 18px; max-width: 60ch; }
+.page-hero .service-call { margin-top: 12px; font-size: 16px; }
+.service-call a { text-decoration: underline; text-underline-offset: 3px; }
+.service-call span { white-space: nowrap; }
 .page-hero__price strong { color: var(--tape-text); font-family: var(--mono); }
 .crumbs { display: flex; flex-wrap: wrap; overflow-wrap: anywhere; gap: 8px; font: 500 12px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin-bottom: 18px; }
 .crumbs a:hover { color: var(--ink); }
@@ -471,7 +474,8 @@ a.contact-tile:hover strong { text-decoration: underline; text-decoration-color:
   .brand__logo { max-width: 56px; }
   .public-preview .header__actions .btn { padding-inline: 10px; font-size: 14px; }
   .header__actions { gap: 8px; }
-  .hero__ctas { display: none; } /* the sticky bottom bar already offers Call and WhatsApp */
+  .hero__ctas .btn:not([href^="tel:"]) { display: none; }
+  .hero__ctas .btn[href^="tel:"] { width: 100%; padding: 8px; white-space: normal; font-size: 15px; }
   .section { padding-block: 52px; }
   .form-grid, .grid--3, .grid--4, .steps, .footer__grid { grid-template-columns: 1fr; }
   .gallery { grid-template-columns: 1fr 1fr; gap: 12px; }

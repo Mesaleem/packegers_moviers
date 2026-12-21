@@ -8,7 +8,7 @@ GitHub Actions mein **Build deploy branch** successful hone ke baad cPanel ya co
 - [Sitemap](https://gharshift.in/sitemap.xml) mein XML aur public URLs hon. Agar homepage ya ShiftEasy dikhe toh deployment aur Apache rules check karein.
 - [Robots file](https://gharshift.in/robots.txt) mein sitemap ka URL ho.
 
-**Admin → Deploy → Deploy now** se migration chalegi. **Admin → SEO** mein 12 live locations, 7 live routes aur 34 sitemap URLs check karein. Chembur ki existing listing preserve hoti hai. Agar koi original draft badla gaya hai toh use review karke publish karein. Baaki confirmed drafts automatically publish ho jaate hain.
+Choose **Admin → Deploy → Deploy now** to run migrations. Check **Admin → SEO** for 12 live locations, 7 live routes and 35 sitemap URLs with all eight services active. Review any edited drafts before publishing. The existing Chembur listing is preserved.
 
 ## 2. Search Console mein website verify karein
 

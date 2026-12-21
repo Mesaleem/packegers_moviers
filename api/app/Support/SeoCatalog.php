@@ -43,7 +43,11 @@ final class SeoCatalog
                 'meta_description' => $meta['meta_description'] ?? null,
             ];
         };
+        $company = SiteSettings::publicCompany();
         foreach (PublicSite::pages() as $path => [$title, $summary]) {
+            if ($path === '/' && $company['phone']) {
+                $summary = "Call {$company['short_name']} on {$company['phone']} for a written quote for home shifting, office relocation or small moves in Mumbai, Thane and Navi Mumbai.";
+            }
             $add($path === '/' ? 'home' : substr($path, 1), $path, $title, $summary);
         }
         foreach ($services as $service) {
@@ -60,8 +64,9 @@ final class SeoCatalog
         $paths = [];
         foreach (self::editable($services) as $page) {
             $paths[$page['path']] = true;
-            if ($page['meta_title'] || $page['meta_description']) {
-                $overrides[$page['path']] = [$page['meta_title'], $page['meta_description']];
+            // Send the same phone-aware default to the initial HTML and client navigation.
+            if ($page['path'] === '/' || $page['meta_title'] || $page['meta_description']) {
+                $overrides[$page['path']] = [$page['meta_title'], $page['meta_description'] ?? $page['summary']];
             }
         }
         $groups = [];

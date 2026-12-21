@@ -422,7 +422,7 @@ export const statusLabel: Record<LeadStatus, string> = {
 export const moveTypeLabel: Record<string, string> = {
   home: 'Home',
   office: 'Office',
-  items: 'A few items',
+  items: 'A Few Items',
   intercity: 'Intercity',
   vehicle: 'Vehicle',
   international: 'International',

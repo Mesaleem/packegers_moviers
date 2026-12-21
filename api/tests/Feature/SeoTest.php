@@ -210,7 +210,8 @@ class SeoTest extends TestCase
         $url = self::ADMIN.'/entries';
         $path = '/routes/test-pune';
         $before = SeoPage::count();
-        $id = $this->postJson($url, self::ENTRY)->assertOk()->assertJsonPath('total', 6)->json('entries.0.id');
+        $basePages = 6 + Service::active()->count();
+        $id = $this->postJson($url, self::ENTRY)->assertOk()->assertJsonPath('total', $basePages)->json('entries.0.id');
         $this->get('/')->assertDontSee('test-pune');
         $this->get($path)->assertNotFound();
         $this->get('/routes')->assertNotFound();
@@ -218,7 +219,7 @@ class SeoTest extends TestCase
         $this->get('/sitemap.xml')->assertDontSee('/routes');
         $this->postJson($url, self::ENTRY)->assertUnprocessable();
         $live = [...self::ENTRY, 'published' => true];
-        $this->putJson("$url/$id", $live)->assertOk()->assertJsonPath('total', 8);
+        $this->putJson("$url/$id", $live)->assertOk()->assertJsonPath('total', $basePages + 2);
         $this->get('/')->assertSee('href="/routes"', false);
         $this->get('/routes')->assertOk()->assertSee('href="'.$path.'"', false);
         $this->get($path)->assertOk()->assertSee('<title>Mumbai to Pune | Moving options</title>', false)

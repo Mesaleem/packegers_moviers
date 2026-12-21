@@ -7,11 +7,13 @@ import PageHero from '../components/PageHero'
 import QuoteForm from '../components/QuoteForm'
 import { inr } from '../lib/api'
 import { useServices } from '../lib/hooks'
+import { telHref, useSettings } from '../lib/settings'
 import NotFound from './NotFound'
 
 const moveTypeFor: Record<string, string> = {
   'home-shifting': 'home',
   'office-relocation': 'office',
+  'single-item-shifting': 'items',
   'intercity-moving': 'intercity',
   'car-bike-transport': 'vehicle',
   storage: 'storage',
@@ -21,6 +23,7 @@ const moveTypeFor: Record<string, string> = {
 
 export default function ServiceDetail() {
   const { slug = '' } = useParams()
+  const company = useSettings()
   const { data: all, loading, error } = useServices()
   const service = all?.find(item => item.slug === slug)
 
@@ -35,6 +38,9 @@ export default function ServiceDetail() {
   return (
     <>
       <PageHero service eyebrow="Service" title={`${service.name} in Mumbai`} text={service.summary} crumb={service.name}>
+        {company.phone && (
+          <p className="service-call">Call <a href={telHref(company.phone)}><strong>{company.short_name} on <span>{company.phone}</span></strong></a></p>
+        )}
         {service.starting_price && (
           <p className="page-hero__price">
             Starting from <strong>{inr(service.starting_price)}</strong>

@@ -2,7 +2,8 @@
 
 ## Release and measure
 
-- [ ] Sign in as a super admin and choose [Deploy now](https://gharshift.in/admin/deploy) after the GitHub build succeeds. The deployment runs migrations. In [SEO](https://gharshift.in/admin/seo), expect 12 locations, 7 intercity routes and 34 URLs with the current seven services and no unpublished pages. An existing draft with the same address stays a draft.
+- [ ] Sign in as a super admin and choose [Deploy now](https://gharshift.in/admin/deploy) after the GitHub build succeeds. The deployment runs migrations. In [SEO](https://gharshift.in/admin/seo), expect 12 locations, 7 intercity routes and 35 URLs with eight active services. An existing draft with the same address stays a draft.
+- [ ] Check [Single Item Shifting](https://gharshift.in/services/single-item-shifting) on a phone. The form should select A Few Items. Check the call link and confirm the new URL is in the sitemap.
 - [ ] Under **Google**, run **Check public files**. Check the [live sitemap](https://gharshift.in/sitemap.xml) and the [last read date in Search Console](https://search.google.com/search-console/sitemaps?resource_id=sc-domain%3Agharshift.in). Google may still be processing the earlier version. Keep the DNS verification record in place.
 - [ ] In [Page indexing](https://search.google.com/search-console/index?resource_id=sc-domain%3Agharshift.in), filter by the submitted sitemap and review excluded pages. For individual URLs use URL Inspection. The Live test shows whether Google can access the page. The Google Index tab shows its last known index status.
 - [ ] In [Performance](https://search.google.com/search-console/performance/search-analytics?resource_id=sc-domain%3Agharshift.in), compare 28-day periods for India. Look at impressions, clicks, search terms, landing pages and quote requests. Separate brand searches from service searches. Check mobile field data in Core Web Vitals when enough visits have accumulated.

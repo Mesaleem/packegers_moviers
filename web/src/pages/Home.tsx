@@ -54,7 +54,7 @@ export default function Home() {
               {!s.phone && <Link to="/get-quote" className="btn btn--light btn--lg">Request a moving quote</Link>}
               {s.phone && (
                 <a href={telHref(s.phone)} className="btn btn--light btn--lg">
-                  <Icon name="phone" size={18} /> Call {s.phone}
+                  <Icon name="phone" size={18} /> Call {s.short_name} on {s.phone}
                 </a>
               )}
               {s.whatsapp && (
