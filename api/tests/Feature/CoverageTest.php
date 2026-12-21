@@ -100,12 +100,12 @@ class CoverageTest extends TestCase
             }
         }
         foreach (['1rk', '1bhk', '2bhk', '3bhk'] as $size) {
-            $this->assertStringContainsString('href="/get-quote?size='.$size.'"', $html);
+            $this->assertStringContainsString('href="/get-quote?source=home-rates&amp;size='.$size.'"', $html);
         }
         $this->assertStringContainsString('₹4,000 – ₹7,000', $html);
         $this->assertStringContainsString('₹13,000 – ₹24,000', $html);
         Service::whereIn('slug', ['home-shifting', 'office-relocation'])->update(['is_active' => false]);
-        $this->get('/')->assertDontSee('/get-quote?size=')->assertDontSee('<h3>Corporate relocation</h3>', false)
+        $this->get('/')->assertDontSee('source=home-rates')->assertDontSee('<h3>Corporate relocation</h3>', false)
             ->assertDontSee('href="/services/office-relocation"', false);
     }
 

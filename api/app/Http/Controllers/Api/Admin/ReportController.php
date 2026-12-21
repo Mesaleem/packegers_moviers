@@ -165,6 +165,7 @@ class ReportController extends Controller
         return match (true) {
             $source === 'home-hero' => 'Website · Home page',
             $source === 'quote-page' => 'Website · Quote page',
+            $source === 'home-rates' => 'Website · Home page prices',
             $source === 'moving-charges' => 'Website · Mumbai moving charges',
             str_starts_with($source, 'service-') => 'Website · Service page',
             $source === 'demo' => 'Demo data',

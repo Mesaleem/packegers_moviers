@@ -34,7 +34,7 @@ $rates = $seo['localRates'];
                 <p>Indicative prices for standard packing up to <?= (int) $rates['distance'] ?> km. We confirm your price after a survey.</p>
                 <ul>
                     <?php foreach ($rates['sizes'] as $size => $rate): ?>
-                        <li><a href="/get-quote?size=<?= rawurlencode($size) ?>">
+                        <li><a href="/get-quote?source=home-rates&amp;size=<?= rawurlencode($size) ?>">
                             <strong><?= $escape($rate['label']) ?></strong>
                             <?= implode(' – ', array_map($money, $rate['range'])) ?>
                             <span>Get a quote</span>

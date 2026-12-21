@@ -98,7 +98,7 @@ export default function Home() {
             <p>Indicative prices for standard packing up to {rates.distance} km. We confirm your price after a survey.</p>
             <ul>
               {Object.entries(rates.sizes).map(([size, rate]) => <li key={size}>
-                <Link to={'/get-quote?size=' + size}>
+                <Link to={'/get-quote?source=home-rates&size=' + size}>
                   <strong>{rate.label}</strong> {rate.range.map(inr).join(' – ')}
                   <span>Get a quote <Icon name="arrow" size={14} /></span>
                 </Link>
