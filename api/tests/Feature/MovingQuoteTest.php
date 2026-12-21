@@ -51,6 +51,19 @@ class MovingQuoteTest extends TestCase
         $this->assertDatabaseCount('quote_requests', 1);
     }
 
+    public function test_moving_charges_quotes_save_the_selected_size_and_local_estimate(): void
+    {
+        foreach (['1rk', '1bhk', '2bhk', '3bhk'] as $size) {
+            Cache::put('captcha:fixture', '54321', 600);
+            $this->postJson('/api/v1/quotes', [...self::FORM, 'source' => 'moving-charges',
+                'house_size' => $size, 'distance_km' => 50, 'notes' => 'Bed and kitchen cartons',
+            ])->assertCreated();
+            $lead = QuoteRequest::where('house_size', $size)->sole();
+            $this->assertSame('moving-charges', $lead->source);
+            $this->assertSame(config('company.pricing.sizes.'.$size.'.local'), [(int) $lead->estimate_min, (int) $lead->estimate_max]);
+        }
+    }
+
     public function test_captcha_refreshes_do_not_consume_the_quote_limit(): void
     {
         for ($i = 0; $i < 7; $i++) {

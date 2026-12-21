@@ -4,6 +4,7 @@
     "text": "We collect from homes and offices across Mumbai, Thane and Navi Mumbai. Choose your pickup area or enter the full address in the quote form. Include the building name, floor and nearest vehicle entrance. For a fridge, a sofa or a few cartons, select A Few Items.",
     "links": {
       "/locations/kurla": "Packers and movers in Kurla",
+      "/moving-charges-mumbai": "Mumbai shifting charges by home size",
       "/services/home-shifting": "Home shifting services in Mumbai",
       "/services/office-relocation": "Office shifting in Mumbai",
       "/locations": "Find your pickup area",
@@ -31,6 +32,7 @@
     "links": {
       "/services/home-shifting": "House shifting and furniture assembly",
       "/services/office-relocation": "Plan an office relocation",
+      "/locations/mulund": "Moving between Mulund and Thane",
       "/locations/navi-mumbai": "Moving to Navi Mumbai"
     }
   },
@@ -40,6 +42,8 @@
     "links": {
       "/services/home-shifting": "Home shifting and unpacking",
       "/services/office-relocation": "Move office furniture and computers",
+      "/locations/kharghar": "High-rise moves in Kharghar",
+      "/locations/vashi": "Plan a move in Vashi",
       "/locations/thane-west": "Moving to Thane"
     }
   },
@@ -67,7 +71,10 @@
     "title": "How to estimate house shifting costs in Mumbai",
     "text": "A furnished 1 BHK with a large wardrobe can take longer to move than a 2 BHK with built-in storage. For a written quote, count the cartons, list appliances and flag furniture that needs dismantling. Include both floors, lift access and the distance from the truck to each entrance.",
     "links": {
+      "/moving-charges-mumbai": "Compare 1 RK to 3 BHK moving costs",
       "/locations/kurla": "Home shifting in Kurla East and West",
+      "/locations/malad": "Rental moves in Malad",
+      "/locations/kandivali": "Move a family flat in Kandivali",
       "/locations/thane-west": "Packers and movers in Thane West",
       "/locations/ghatkopar": "Furniture shifting in Ghatkopar",
       "/locations/sion": "House shifting in Sion",
@@ -98,7 +105,10 @@
     "title": "Office shifting in Mumbai with a phased handover",
     "text": "For an office move from Kurla to BKC, start with the time each team needs to be back online. List the workstations, monitors, printers and filing cabinets by department. Give each desk, screen and cable bag the same number, then share a seating plan and confirm the loading bay slot at both buildings.",
     "links": {
+      "/moving-charges-mumbai": "Compare moving charges in Mumbai",
       "/locations/kurla": "Office pickups in Kurla",
+      "/locations/goregaon": "Workstation packing in Goregaon",
+      "/locations/vashi": "Office and shop moves in Vashi",
       "/locations/andheri": "Office access in Andheri",
       "/locations/bkc": "Office relocation in Bandra Kurla Complex",
       "/services/storage": "Short-term storage for office equipment"

@@ -20,9 +20,20 @@ final class SeoCatalog
         'single item shifting mumbai', 'furniture shifting mumbai', 'house movers mumbai', 'office movers in mumbai',
     ];
 
+    public const LOCAL_SEARCHES = [
+        'packers and movers thane', 'packers and movers navi mumbai', 'home shifting mumbai',
+        'packers and movers in malad', 'packers and movers in goregaon', 'packers and movers in kandivali',
+        'packers and movers in mulund', 'packers and movers in vashi', 'packers and movers in kharghar',
+        'packers and movers in bkc', 'packers and movers in kurla east',
+        'packers and movers charges in mumbai', 'house shifting charges in mumbai',
+        '1 rk shifting charges in mumbai', '1 bhk shifting charges in mumbai',
+        '2 bhk shifting charges in mumbai', '3 bhk shifting charges in mumbai',
+        'office shifting charges in mumbai', 'bike transport charges in mumbai', 'mumbai to pune shifting charges',
+    ];
+
     public static function keywords(): array
     {
-        return json_decode(SiteSettings::get('seo_keywords', 'null'), true) ?? self::DEFAULT_KEYWORDS;
+        return json_decode(SiteSettings::get('seo_keywords', 'null'), true) ?? [...self::DEFAULT_KEYWORDS, ...self::LOCAL_SEARCHES];
     }
 
     private const GROUPS = [
@@ -97,7 +108,16 @@ final class SeoCatalog
             $plans[$path]['links'] = (object) array_intersect_key($plan['links'], $paths);
         }
 
-        return ['areas' => $areas, 'plans' => (object) $plans, 'serviceLinks' => (object) CoverageLinks::services($services),
+        $localRates = null;
+        if (isset($paths['/services/home-shifting'])) {
+            $localRates = ['distance' => config('company.pricing.local_km'), 'sizes' => []];
+            foreach (['1rk', '1bhk', '2bhk', '3bhk'] as $size) {
+                $rate = config('company.pricing.sizes.'.$size);
+                $localRates['sizes'][$size] = ['label' => $rate['label'], 'range' => $rate['local']];
+            }
+        }
+
+        return ['areas' => $areas, 'localRates' => $localRates, 'plans' => (object) $plans, 'serviceLinks' => (object) CoverageLinks::services($services),
             'overrides' => (object) $overrides, 'groups' => (object) $groups, 'items' => (object) $items,
             'measurement' => SiteSettings::get('seo_measurement')];
     }

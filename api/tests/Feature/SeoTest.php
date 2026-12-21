@@ -140,7 +140,8 @@ class SeoTest extends TestCase
         $this->admin(true);
         $settings = ['verification' => null, 'property' => null, 'measurement' => null, 'search_site' => 'https://gharshift.in/'];
         $this->putJson(self::ADMIN.'/google', [...$settings, 'keywords' => ['Mumbai', 'mumbai']])->assertUnprocessable();
-        $this->putJson(self::ADMIN.'/google', [...$settings, 'keywords' => array_map(fn ($n) => 'query '.$n, range(1, 31))])->assertUnprocessable();
+        $this->putJson(self::ADMIN.'/google', [...$settings, 'keywords' => array_map(fn ($n) => 'query '.$n, range(1, 51))])->assertUnprocessable();
+        $this->putJson(self::ADMIN.'/google', [...$settings, 'keywords' => array_map(fn ($n) => 'query '.$n, range(1, 50))])->assertOk();
         $this->putJson(self::ADMIN.'/google', [...$settings, 'keywords' => ['Packers (Mumbai)', 'moving in thane']])
             ->assertOk()->assertJsonPath('google.keywords.0', 'packers (mumbai)');
         $this->getJson(self::ADMIN.'/tracking')->assertJsonStructure(['error']);
@@ -210,7 +211,7 @@ class SeoTest extends TestCase
         $url = self::ADMIN.'/entries';
         $path = '/routes/test-pune';
         $before = SeoPage::count();
-        $basePages = 6 + Service::active()->count();
+        $basePages = 7 + Service::active()->count();
         $id = $this->postJson($url, self::ENTRY)->assertOk()->assertJsonPath('total', $basePages)->json('entries.0.id');
         $this->get('/')->assertDontSee('test-pune');
         $this->get($path)->assertNotFound();

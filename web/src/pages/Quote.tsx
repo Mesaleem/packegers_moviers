@@ -8,6 +8,8 @@ export default function Quote() {
   const s = useSettings()
   const [params] = useSearchParams()
   const pickup = params.get('from')?.trim().slice(0, 200) ?? ''
+  const size = s.house_sizes.find(item => item.value === params.get('size')
+    && ['1rk', '1bhk', '2bhk', '3bhk'].includes(item.value))?.value ?? ''
 
   return (
     <>
@@ -18,7 +20,8 @@ export default function Quote() {
       />
       <section className="section">
         <div className="container split split--quote">
-          <QuoteForm key={pickup} source={pickup ? 'area-directory' : 'quote-page'} initial={{ from_location: pickup }} />
+          <QuoteForm key={JSON.stringify([pickup, size])} source={size ? 'moving-charges' : pickup ? 'area-directory' : 'quote-page'}
+            initial={{ from_location: pickup, house_size: size }} />
           <aside className="quote-side">
             {(s.phone || s.whatsapp) && <h3>Prefer to talk?</h3>}
             {s.phone && (

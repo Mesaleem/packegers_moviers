@@ -80,7 +80,9 @@
                 </ul>
             <?php endif ?>
         <?php endif ?>
-        <?php if ($entry): ?>
+        <?php if ($path === '/moving-charges-mumbai'): ?>
+            <?php require __DIR__.'/moving-charges.php'; ?>
+        <?php elseif ($entry): ?>
             <?php foreach (preg_split('/\r?\n\s*\r?\n/', trim($content)) as $paragraph): ?>
                 <?php if (str_starts_with($paragraph, '## ')): ?>
                     <?php [$subtitle, $paragraph] = array_pad(preg_split('/\r?\n/', $paragraph, 2), 2, ''); ?>
@@ -153,6 +155,7 @@
     </section>
 </main>
 <footer class="container">
+    <a href="/moving-charges-mumbai">Mumbai moving charges</a>
     <?php if ($company['address']): ?>
         <p><strong>Office</strong> <?= $escape($company['address']) ?></p>
     <?php endif ?>

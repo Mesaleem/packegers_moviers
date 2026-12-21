@@ -70,6 +70,7 @@ export default function Footer() {
           <ul>
             <li><Link to="/about">About us</Link></li>
             <li><Link to="/get-quote">Get a quote</Link></li>
+            <li><Link to="/moving-charges-mumbai">Mumbai moving charges</Link></li>
             <li><Link to="/contact">Contact</Link></li>
             {Object.entries(navigation?.groups ?? {}).map(([kind, group]) => (
               <li key={kind}><Link to={'/' + kind}>{group[0]}</Link></li>

@@ -27,7 +27,7 @@ class CoverageTest extends TestCase
     {
         SeoPage::query()->update(['published' => false]);
         $entries = SeoPage::all();
-        $this->assertCount(12, $entries->where('kind', 'locations'));
+        $this->assertCount(18, $entries->where('kind', 'locations'));
         $this->assertCount(7, $entries->where('kind', 'routes'));
         $this->assertCount(0, $entries->where('published', true));
         $this->get('/sitemap.xml')->assertOk()->assertSee('/locations</loc>', false)
@@ -44,17 +44,17 @@ class CoverageTest extends TestCase
         $entry->update(['heading' => 'Edited by the owner']);
         (require database_path('migrations/2026_12_18_010000_prepare_coverage_pages.php'))->up();
         $this->assertSame('Edited by the owner', $entry->fresh()->heading);
-        $this->assertSame(19, SeoPage::count());
+        $this->assertSame(25, SeoPage::count());
     }
 
     public function test_published_pages_have_consistent_links_headings_and_metadata(): void
     {
-        $this->assertSame(19, SeoPage::where('published', true)->whereNotNull('first_published_at')->count());
+        $this->assertSame(25, SeoPage::where('published', true)->whereNotNull('first_published_at')->count());
         $entries = SeoPage::all();
-        $this->assertCount(19, $entries->unique('meta_title'));
-        $this->assertCount(19, $entries->unique('meta_description'));
+        $this->assertCount(25, $entries->unique('meta_title'));
+        $this->assertCount(25, $entries->unique('meta_description'));
         $map = $this->get('/sitemap.xml')->assertOk();
-        $this->assertCount(35, simplexml_load_string($map->getContent())->url);
+        $this->assertCount(42, simplexml_load_string($map->getContent())->url);
         $this->get('/')->assertOk()->assertSee('href="/locations/thane-west"', false)
             ->assertSee('href="/locations/navi-mumbai"', false)->assertSee('href="/routes/mumbai-to-pune"', false)
             ->assertSee('Can I book packers and movers near me?');
@@ -116,9 +116,9 @@ class CoverageTest extends TestCase
         $chembur = SeoPage::whereSlug('chembur')->firstOrFail();
         $chembur->update(['summary' => 'Updated by owner']);
         SeoPage::where('slug', '!=', 'chembur')->update(['published' => false, 'first_published_at' => null]);
-        $this->assertSame(16, SeoCatalog::dashboard(false)['total']);
+        $this->assertSame(17, SeoCatalog::dashboard(false)['total']);
         $migration->up();
-        $this->assertSame(31, SeoCatalog::dashboard(false)['total']);
+        $this->assertSame(32, SeoCatalog::dashboard(false)['total']);
         $this->assertSame($chembur->getRawOriginal(), $chembur->fresh()->getRawOriginal());
 
         SeoPage::whereSlug('powai')->update(['published' => false]);
@@ -143,12 +143,44 @@ class CoverageTest extends TestCase
         $migration->up();
         $this->assertSame('Custom heading', $area->fresh()->heading);
         $this->assertFalse($area->fresh()->published);
-        $this->assertSame(19, SeoPage::count());
+        $this->assertSame(25, SeoPage::count());
         $this->assertSame('Custom query', SeoCatalog::keywords()[0]);
         $this->assertCount(30, SeoCatalog::keywords());
         $this->get('/')->assertDontSee('href="/locations/kurla"', false);
         $this->get('/services/office-relocation')->assertSee('href="/locations/bkc"', false);
         $this->get('/services/home-shifting')->assertSee('Can I move just one fridge');
+    }
+
+    public function test_new_area_migration_respects_edits_and_existing_keywords(): void
+    {
+        $this->assertSame([...SeoCatalog::DEFAULT_KEYWORDS, ...SeoCatalog::LOCAL_SEARCHES], SeoCatalog::keywords());
+        $area = SeoPage::whereSlug('malad')->firstOrFail();
+        $area->update(['published' => false, 'heading' => 'Saved draft']);
+        SiteSettings::set(['seo_keywords' => ['Custom query', 'Home Shifting Mumbai']]);
+        $migration = require database_path('migrations/2026_12_21_010000_expand_local_moving_coverage.php');
+        $migration->up();
+        $migration->up();
+        $this->assertSame('Saved draft', $area->fresh()->heading);
+        $this->assertFalse($area->fresh()->published);
+        $this->assertCount(21, SeoCatalog::keywords());
+        $this->assertSame('Custom query', SeoCatalog::keywords()[0]);
+        $this->get('/sitemap.xml')->assertDontSee('/locations/malad')->assertSee('/locations/goregaon');
+    }
+
+    public function test_local_charges_match_the_estimator_and_link_to_size_specific_quotes(): void
+    {
+        $this->get('/')->assertSee('href="/moving-charges-mumbai"', false);
+        $page = $this->get('/moving-charges-mumbai')->assertOk()->assertSee('standard packing')->assertSee('50 km');
+        $rates = $this->getJson('/api/v1/seo')->assertOk()->json('localRates.sizes');
+        foreach (['1rk', '1bhk', '2bhk', '3bhk'] as $key) {
+            $price = config('company.pricing.sizes.'.$key);
+            $this->assertSame(['label' => $price['label'], 'range' => $price['local']], $rates[$key]);
+            $page->assertSee('href="/get-quote?size='.$key.'"', false)
+                ->assertSee('₹'.number_format($price['local'][0]).' – ₹'.number_format($price['local'][1]));
+        }
+        Service::whereSlug('home-shifting')->update(['is_active' => false]);
+        $this->get('/moving-charges-mumbai')->assertOk()->assertDontSee('/get-quote?size=')
+            ->assertDontSee('/services/home-shifting');
     }
 
     public function test_upgrade_sets_report_property_and_missing_metadata_without_overwriting_saved_settings(): void

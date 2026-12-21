@@ -13,6 +13,7 @@ import CoveragePage from './pages/CoveragePage'
 
 // Admin is a separate chunk: public visitors never download it.
 const AdminApp = lazy(() => import('./admin/AdminApp'))
+const MovingCharges = lazy(() => import('./pages/MovingCharges'))
 
 export default function App() {
   return (
@@ -28,6 +29,7 @@ export default function App() {
       <Route element={<Layout />}>
         <Route index element={<Home />} />
         <Route path="services" element={<Services />} />
+        <Route path="moving-charges-mumbai" element={<Suspense fallback={<p className="container">Loading moving charges…</p>}><MovingCharges /></Suspense>} />
         <Route path="services/:slug" element={<ServiceDetail />} />
         <Route path="get-quote" element={<Quote />} />
         <Route path="about" element={<About />} />
