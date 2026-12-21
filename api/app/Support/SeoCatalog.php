@@ -74,7 +74,7 @@ final class SeoCatalog
         $published = SeoPage::where('published', true)->orderBy('origin')->orderBy('destination')
             ->get(['kind', 'slug', 'origin', 'destination', 'heading', 'summary', 'meta_title', 'meta_description']);
         // Both HTML and React feature the first four published links in each group.
-        $featured = ['/locations/thane-west', '/locations/navi-mumbai', '/locations/andheri',
+        $featured = ['/locations/kurla', '/locations/thane-west', '/locations/navi-mumbai', '/locations/andheri',
             '/locations/powai', '/routes/mumbai-to-pune'];
         $order = array_flip($featured);
         foreach ($published->sortBy(fn ($page) => $order[$page->path()] ?? count($order)) as $page) {

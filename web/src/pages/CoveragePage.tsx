@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom'
-import { AreaDirectory, CoverageLinks } from '../components/CoverageLinks'
+import { AreaDirectory, CoverageLinks, MovePlan } from '../components/CoverageLinks'
 import MovingDetails from '../components/MovingDetails'
 import { CtaBanner } from '../components/Blocks'
 import Icon from '../components/Icon'
@@ -47,6 +47,7 @@ function Detail({ path, entry }: { path: string; entry: Coverage }) {
         crumb={route ? entry.origin + ' to ' + entry.destination : entry.origin} parent={entry.kind} />
       <section className="section container split">
         <article className="prose">
+          <MovePlan />
           {body ? <MovingDetails body={body} /> : <p>{loading ? 'Loading…' : error}</p>}
           <Link to="/services" className="btn btn--ghost">Explore moving services</Link>
         </article>

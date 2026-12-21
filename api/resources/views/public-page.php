@@ -32,14 +32,16 @@
                 <div class="hero__copy">
                     <span class="pill">Mumbai · Thane · Navi Mumbai</span>
                     <h1><?= $escape($heading) ?></h1>
-                    <p class="hero__lead">Moving a flat in Mumbai, shifting offices in Thane or sending a bike from Navi Mumbai? Tell us what needs to move and where. We’ll plan the pickup and give you a written quote after a free survey.</p>
+                    <p class="hero__lead">Get a written quote for home shifting, office relocation or bike transport across Mumbai, Thane and Navi Mumbai.</p>
                     <ul class="hero__ticks">
                         <li>Same-day local moves</li>
                         <li>Society &amp; lift coordination</li>
                         <li>Pay balance after delivery</li>
                     </ul>
                     <?php if ($company['phone']): ?>
-                        <a class="btn btn--light btn--lg" href="tel:<?= $escape(preg_replace('/[^\d+]/', '', $company['phone'])) ?>">Call <?= $escape($company['short_name']) ?> on <?= $escape($company['phone']) ?></a>
+                        <div class="hero__ctas">
+                            <a class="btn btn--light btn--lg" href="tel:<?= $escape(preg_replace('/[^\d+]/', '', $company['phone'])) ?>">Call <?= $escape($company['short_name']) ?> on <?= $escape($company['phone']) ?></a>
+                        </div>
                     <?php endif ?>
                 </div>
                 <div class="hero__form quote-card">

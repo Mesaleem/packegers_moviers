@@ -73,7 +73,15 @@ export default function FloatingActions() {
             <Icon name="whatsapp" size={20} /> WhatsApp
           </a>
         )}
-        <Link to="/get-quote" className="mobile-bar__primary">
+        <Link to="/get-quote" className="mobile-bar__primary" onClick={event => {
+          // Stay on the current form so a pickup, service or partially filled inventory survives.
+          if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+          const pickup = document.querySelector<HTMLInputElement>('form.quote-card input[name="from_location"]')
+          if (!pickup) return
+          event.preventDefault()
+          pickup.focus({ preventScroll: true })
+          pickup.scrollIntoView({ block: 'start' })
+        }}>
           Free Quote
         </Link>
       </div>

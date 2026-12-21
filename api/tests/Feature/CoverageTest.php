@@ -83,6 +83,33 @@ class CoverageTest extends TestCase
         $this->get('/routes/mumbai-to-pune')->assertOk()->assertDontSee('href="/services/intercity-moving"', false);
     }
 
+    public function test_local_move_plans_are_linked_in_public_html_and_navigation(): void
+    {
+        $plans = $this->getJson('/api/v1/seo')->assertOk()->json('plans');
+        $targets = [
+            '/locations/kurla', '/locations/thane-west', '/locations/navi-mumbai',
+            '/services/home-shifting', '/services/office-relocation',
+            '/services/car-bike-transport', '/routes/mumbai-to-pune',
+        ];
+        $home = $this->get('/')->assertOk();
+        foreach ($targets as $target) {
+            $home->assertSee('href="'.$target.'"', false);
+            $page = $this->get($target)->assertOk();
+            $html = explode('<script id="site-data"', $page->getContent())[0];
+            $this->assertStringContainsString('<h2>'.e($plans[$target]['title']).'</h2>', $html);
+            foreach ($plans[$target]['links'] as $path => $label) {
+                $this->assertStringContainsString('href="'.$path.'">'.e($label).'</a>', $html);
+            }
+        }
+
+        SeoPage::whereSlug('kurla')->update(['published' => false]);
+        Service::whereSlug('office-relocation')->update(['is_active' => false]);
+        $this->getJson('/api/v1/seo')->assertDontSee('Office pickups in Kurla')
+            ->assertDontSee('Home and office shifting in Kurla');
+        $this->get('/locations/navi-mumbai')->assertDontSee('href="/services/office-relocation"', false);
+        $this->get('/services/home-shifting')->assertDontSee('href="/locations/kurla"', false);
+    }
+
     public function test_deploy_publishes_only_confirmed_original_drafts_and_preserves_chembur(): void
     {
         $migration = require database_path('migrations/2026_12_20_000000_publish_confirmed_coverage_pages.php');

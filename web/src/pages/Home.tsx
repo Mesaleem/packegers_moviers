@@ -42,8 +42,7 @@ export default function Home() {
               Packers and Movers <span>in Mumbai</span>
             </h1>
             <p className="hero__lead">
-              Moving a flat in Mumbai, shifting offices in Thane or sending a bike from Navi Mumbai? Tell us what
-              needs to move and where. We’ll plan the pickup and give you a written quote after a free survey.
+              Get a written quote for home shifting, office relocation or bike transport across Mumbai, Thane and Navi Mumbai.
             </p>
             <ul className="hero__ticks">
               <li><Icon name="check" size={18} /> Same-day local moves</li>
@@ -138,8 +137,8 @@ export default function Home() {
         <div className="container">
           <SectionHeading
             eyebrow="What we do"
-            title="Home shifting and transport services in Mumbai"
-            text="From a single room to a full office floor - one team, one point of contact."
+            title="Home and office shifting services in Mumbai"
+            text="Choose a service to see what’s included and request a quote for your move."
           />
           <ServicesGrid />
         </div>
