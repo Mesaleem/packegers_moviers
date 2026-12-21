@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\SeoPage;
 use App\Models\Service;
 use App\Models\ServiceArea;
+use App\Models\Testimonial;
 
 /** Stateless public HTML for cPanel. React mounts the full interactive UI in #root. */
 final class PublicSite
@@ -102,9 +103,11 @@ final class PublicSite
             $head .= '<script id="ld-business" type="application/ld+json">'
                 .json_encode($graph, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR).'</script>';
 
+            $testimonials = $path === '/' ? Testimonial::publishedForSite()->toArray() : null;
+
             // Let the browser discover the stylesheet and module before the page payload.
             $siteData = '<script id="site-data" type="application/json">'
-                .json_encode(['company' => $company, 'services' => $services, 'seo' => $seo, 'path' => $path, 'body' => $content], JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR).'</script>';
+                .json_encode(compact('company', 'services', 'seo', 'path', 'testimonials') + ['body' => $content], JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR).'</script>';
 
             ob_start();
             require __DIR__.'/../../resources/views/public-page.php';
@@ -159,6 +162,16 @@ final class PublicSite
         }
         if (! empty($company['map_query'])) {
             $business['hasMap'] = 'https://www.google.com/maps/search/?api=1&query='.rawurlencode($company['map_query']);
+        }
+        // A partner mention is not an identity link. Only publish explicitly selected profiles.
+        $profiles = [];
+        foreach (json_decode(SiteSettings::get('seo_listings', '[]'), true) ?? [] as $listing) {
+            if (! empty($listing['official']) && $listing['state'] === 'live' && ! empty($listing['checked']) && ! empty($listing['url'])) {
+                $profiles[] = $listing['url'];
+            }
+        }
+        if ($profiles) {
+            $business['sameAs'] = array_values(array_unique($profiles));
         }
         $graph = [$business];
         if ($service || $entry) {

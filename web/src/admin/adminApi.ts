@@ -295,6 +295,7 @@ export type SearchMeta = { meta_title: string | null; meta_description: string |
 export type PageMeta = SearchMeta & { key: string; path: string; heading: string; summary: string }
 export type Entry = Coverage & { body: string; published: boolean; id?: number; first_published_at?: string | null }
 export type Listing = {
+  official?: boolean
   name: string; state: 'planned' | 'pending' | 'live' | 'fix'; checked: string | null; url: string | null
 }
 export type LocalData = { listings: Listing[]; services: string[]; review_url: string | null }
@@ -306,8 +307,9 @@ export type Tracking = {
   error?: string; keywords: string[]; current: Period; previous: Period
   sitemap: { status: 'pending' | 'processed' | 'missing' | 'unavailable'; downloaded?: string; errors?: number; warnings?: number }
 }
-export type IndexResult = { verdict?: string; coverageState?: string; lastCrawlTime?: string; googleCanonical?: string }
+export type IndexResult = { checkedAt: number; verdict?: string; coverageState?: string; lastCrawlTime?: string; googleCanonical?: string }
 export type GoogleSetup = {
+  inspections: Record<string, IndexResult>
   paths: string[]
   keywords: string[]
   verification: string | null; measurement: string | null; property: string | null; search_site: string; credentials: boolean
@@ -329,9 +331,10 @@ export const adminApi = {
     ? send<SeoData>('PUT', '/seo/entries/' + entry.id, entry)
     : send<SeoData>('POST', '/seo/entries', entry),
   removeEntry: (id: number) => send<SeoData>('DELETE', '/seo/entries/' + id),
-  googleSetup: (setup: GoogleSetup) => send<SeoData>('PUT', '/seo/google', setup),
+  googleSetup: ({ keywords, verification, measurement, property, search_site }: GoogleSetup) =>
+    send<SeoData>('PUT', '/seo/google', { keywords, verification, measurement, property, search_site }),
     saveListings: (listings: Listing[], review_url: string | null) => send<SeoData>('PUT', '/seo/listings', { listings, review_url }),
-  inspect: (paths: string[]) => send<{ results?: Record<string, IndexResult | null>; error?: string }>('POST', '/seo/inspect', { paths }),
+  inspect: (paths: string[]) => send<{ results?: Record<string, IndexResult>; error?: string }>('POST', '/seo/inspect', { paths }),
   tracking: () => json<Tracking>('/seo/tracking'),
   googleReports: () => json<GoogleReport>('/seo/reports'),
   login: (email: string, password: string) =>

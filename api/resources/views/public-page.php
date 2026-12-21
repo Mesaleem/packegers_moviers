@@ -26,6 +26,7 @@
     </div>
 </header>
 <main>
+    <?php $money = static fn ($amount) => '₹'.preg_replace('/(\d)(?=(\d\d)*\d\d\d$)/', '$1,', (string) $amount); ?>
     <?php if ($path === '/'): ?>
         <section class="hero">
             <div class="container hero__inner">
@@ -38,11 +39,16 @@
                         <li>Society &amp; lift coordination</li>
                         <li>Pay balance after delivery</li>
                     </ul>
-                    <?php if ($company['phone']): ?>
-                        <div class="hero__ctas">
+                    <div class="hero__ctas">
+                        <?php if ($company['phone']): ?>
                             <a class="btn btn--light btn--lg" href="tel:<?= $escape(preg_replace('/[^\d+]/', '', $company['phone'])) ?>">Call <?= $escape($company['short_name']) ?> on <?= $escape($company['phone']) ?></a>
-                        </div>
-                    <?php endif ?>
+                        <?php else: ?>
+                            <a class="btn btn--light btn--lg" href="/get-quote">Request a moving quote</a>
+                        <?php endif ?>
+                        <?php if ($company['whatsapp']): ?>
+                            <a class="btn btn--wa btn--lg" href="https://wa.me/<?= preg_replace('/\D/', '', $company['whatsapp']) ?>">WhatsApp us</a>
+                        <?php endif ?>
+                    </div>
                 </div>
                 <div class="hero__form quote-card">
                     <h2 class="quote-card__title">Get a free moving quote</h2>
@@ -50,6 +56,7 @@
                 </div>
             </div>
         </section>
+        <?php require __DIR__.'/mumbai-home.php'; ?>
     <?php else: ?>
         <section class="page-hero">
             <div class="container">
@@ -125,7 +132,7 @@
         <?php elseif ($path === '/get-quote' || $path === '/contact'): ?>
             <noscript>Enable JavaScript to send the enquiry form.</noscript>
         <?php endif ?>
-        <?php if ($path === '/' || $path === '/services' || $service): ?>
+        <?php if ($path === '/services' || $service): ?>
             <h2>Moving services</h2>
             <ul>
                 <?php foreach ($services as $item): ?>
@@ -136,6 +143,26 @@
             </ul>
         <?php endif ?>
         <?php require __DIR__.'/coverage-links.php'; ?>
+        <?php if ($path === '/'): ?>
+            <?php if ($testimonials): ?>
+                <h2>What our customers say</h2>
+                <?php foreach ($testimonials as $review): ?>
+                    <figure>
+                        <blockquote><?= $escape($review['message']) ?></blockquote>
+                        <figcaption><?= $escape(implode(' · ', array_filter([$review['name'], $review['move_type'], $review['location']]))) ?> (<?= (int) $review['rating'] ?>/5)</figcaption>
+                    </figure>
+                <?php endforeach ?>
+            <?php endif ?>
+            <h2>Questions people ask before moving</h2>
+            <?php foreach ($home['faqs'] as $faq): ?>
+                <details>
+                    <summary><?= $escape($faq['q']) ?></summary>
+                    <p><?= $escape($faq['a']) ?></p>
+                </details>
+            <?php endforeach ?>
+            <h2>Planning a move? Get your free quote today.</h2>
+            <p>Tell us where and when. We'll call you back with a clear, written price.</p>
+        <?php endif ?>
         <?php if ($path !== '/get-quote'): ?>
             <a class="btn btn--primary" href="/get-quote">Get a free moving quote</a>
         <?php endif ?>

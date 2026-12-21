@@ -44,7 +44,8 @@
       "/services/office-relocation": "Move office furniture and computers",
       "/locations/kharghar": "High-rise moves in Kharghar",
       "/locations/vashi": "Plan a move in Vashi",
-      "/locations/thane-west": "Moving to Thane"
+      "/locations/thane-west": "Moving to Thane",
+      "/locations/nerul": "Moving to a Nerul sector"
     }
   },
   "/routes/mumbai-to-pune": {
@@ -64,7 +65,8 @@
       "/locations/ghatkopar": "Furniture pickup in Ghatkopar",
       "/services/home-shifting": "Moving an entire flat",
       "/services/packing-only": "Packing help for fragile items",
-      "/services/intercity-moving": "Sending boxes to another city"
+      "/services/intercity-moving": "Sending boxes to another city",
+      "/locations/bhandup": "Furniture pickup in Bhandup"
     }
   },
   "/services/home-shifting": {
@@ -80,7 +82,9 @@
       "/locations/sion": "House shifting in Sion",
       "/services/single-item-shifting": "Move just one appliance or piece of furniture",
       "/locations/navi-mumbai": "Packers and movers in Navi Mumbai",
-      "/services/packing-only": "Packing help if you already have a vehicle"
+      "/services/packing-only": "Packing help if you already have a vehicle",
+      "/locations/worli": "High-rise moves in Worli",
+      "/locations/bhandup": "Flat shifting in Bhandup"
     }
   },
   "/services/car-bike-transport": {
@@ -111,7 +115,8 @@
       "/locations/vashi": "Office and shop moves in Vashi",
       "/locations/andheri": "Office access in Andheri",
       "/locations/bkc": "Office relocation in Bandra Kurla Complex",
-      "/services/storage": "Short-term storage for office equipment"
+      "/services/storage": "Short-term storage for office equipment",
+      "/locations/lower-parel": "Office and retail moves in Lower Parel"
     }
   },
   "/services/storage": {
@@ -127,7 +132,8 @@
     "text": "Count fragile kitchen items separately from books and clothes. Measure large mirrors and glass table tops so the crew can plan protective packing. Tell us when your driver arrives and which pieces the driver will load.",
     "links": {
       "/services/home-shifting": "Full house shifting with transport",
-      "/services/intercity-moving": "Compare intercity transport options"
+      "/services/intercity-moving": "Compare intercity transport options",
+      "/locations/worli": "Preparing for a lift slot in Worli"
     }
   },
   "/services/international-relocation": {

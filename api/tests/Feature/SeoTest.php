@@ -107,7 +107,17 @@ class SeoTest extends TestCase
             $this->postJson($url, ['paths' => ['/']])->assertOk()->assertJsonPath('results./.verdict', 'PASS')
                 ->assertDontSee('fake-test-token');
             $this->postJson($url, ['paths' => ['/']])->assertOk();
+            $this->getJson(self::ADMIN)->assertOk()->assertJsonPath('google.inspections./.verdict', 'PASS')
+                ->assertJsonStructure(['google' => ['inspections' => ['/' => ['checkedAt']]]]);
+            $this->postJson($url, ['paths' => ['/']])->assertOk()->assertJsonPath('results./.verdict', 'PASS');
             Http::assertSentCount(5);
+            $this->travel(16)->minutes();
+            $this->getJson(self::ADMIN)->assertJsonPath('google.inspections./.verdict', 'PASS');
+            SiteSettings::set(['seo_search_site' => 'https://gharshift.in/']);
+            $this->getJson(self::ADMIN)->assertJsonMissingPath('google.inspections./');
+            SiteSettings::set(['seo_search_site' => 'sc-domain:gharshift.in']);
+            $this->travel(31)->days();
+            $this->getJson(self::ADMIN)->assertJsonMissingPath('google.inspections./');
             Http::assertSent(fn ($r) => str_ends_with($r->url(), 'index:inspect') && $r['siteUrl'] === 'sc-domain:gharshift.in' && $r['inspectionUrl'] === 'https://gharshift.in/');
         } finally {
             unlink($file);
@@ -133,6 +143,20 @@ class SeoTest extends TestCase
         $this->getJson(self::ADMIN)->assertJsonPath('local.listings.0.url', $row['url']);
         $this->getJson('/api/v1/seo')->assertDontSee('partner.example.org');
         $this->get('/')->assertDontSee('partner.example.org');
+    }
+
+    public function test_only_confirmed_opt_in_business_profiles_appear_in_schema(): void
+    {
+        $this->admin(true);
+        $endpoint = self::ADMIN.'/listings';
+        $row = ['name' => 'Business profile', 'url' => 'https://directory.example.org/gharshift',
+            'checked' => now()->toDateString(), 'official' => true, 'state' => 'pending'];
+        $this->putJson($endpoint, ['listings' => [$row]])->assertUnprocessable();
+        $row['state'] = 'live';
+        $this->putJson($endpoint, ['listings' => [$row]])->assertOk();
+        $this->get('/')->assertSee('"sameAs":["https://directory.example.org/gharshift"]', false);
+        $this->putJson($endpoint, ['listings' => [[...$row, 'official' => false]]])->assertOk();
+        $this->get('/')->assertDontSee('directory.example.org');
     }
 
     public function test_tracking_compares_exact_searches_and_preserves_missing_results(): void

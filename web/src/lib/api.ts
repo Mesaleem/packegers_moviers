@@ -58,7 +58,7 @@ export type Navigation = {
 }
 
 // Public records embedded by Laravel are available before React's first paint.
-export const initialSite: { company?: Partial<Settings>; services?: Service[]; seo?: Navigation; path?: string; body?: string } =
+export const initialSite: { company?: Partial<Settings>; services?: Service[]; testimonials?: Testimonial[]; seo?: Navigation; path?: string; body?: string } =
   JSON.parse(document.getElementById('site-data')?.textContent || '{}')
 
 export type Area = { id: number; name: string; slug: string; zone: string; pincode: string | null }

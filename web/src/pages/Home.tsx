@@ -5,30 +5,18 @@ import Icon from '../components/Icon'
 import QuoteForm from '../components/QuoteForm'
 import { img, photo } from '../lib/images'
 import { telHref, useSettings, waHref } from '../lib/settings'
+import content from '../../../api/resources/seo/mumbai-home.json'
+import { useNavigationData, useServices } from '../lib/hooks'
+import { inr } from '../lib/api'
 
-const promises = [
-  { icon: 'survey', title: 'Free survey', text: 'In-person or video survey, no charge' },
-  { icon: 'rupee', title: 'Fixed written quote', text: 'No surprises on moving day' },
-  { icon: 'users', title: 'Own trained crew', text: 'Verified, uniformed staff' },
-  { icon: 'shield', title: 'Transit insurance', text: 'Optional cover, terms in writing' },
-]
-
-const steps = [
-  { title: 'Request a quote', text: 'Fill the form or call us. Takes 30 seconds.' },
-  { title: 'Free survey', text: 'We list your items and confirm a fixed price in writing.' },
-  { title: 'Pack & move', text: 'Multi-layer packing, careful loading and tracked transport.' },
-  { title: 'Unpack & settle', text: 'We unload, re-assemble furniture and take away the waste.' },
-]
-
-const reasons = [
-  { icon: 'box', title: 'Right material for every item', text: 'Bubble wrap, corrugated sheets, wardrobe cartons, TV boxes and wooden crates for fragile items.' },
-  { icon: 'clock', title: 'Built for Mumbai buildings', text: 'We plan around society timings, small lifts, narrow staircases and no-entry hours for trucks.' },
-  { icon: 'tracking', title: 'Live updates', text: 'A single move manager and WhatsApp updates from packing to delivery.' },
-  { icon: 'check', title: 'GST invoice, no hidden costs', text: 'Every charge - packing, labour, transport, floor charges - is listed before you book.' },
-]
+const { promises, steps, reasons, packing, moves } = content
 
 export default function Home() {
   const s = useSettings()
+  const { data: services } = useServices()
+  const { data: navigation } = useNavigationData()
+  const available = moves.filter(move => services?.some(service => service.slug === move.slug))
+  const rates = navigation?.localRates
 
   return (
     <>
@@ -94,7 +82,34 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section">
+      {(!!available.length || rates) && (
+        <section className="section container move-guide">
+          <SectionHeading eyebrow="Mumbai moving guide" title="What are you moving?" />
+          <div className="grid grid--3">
+            {available.map(move => <article key={move.title}>
+              <h3>{move.title}</h3>
+              <p>{move.text}</p>
+              <Link to={'/services/' + move.slug}>{move.link} <Icon name="arrow" size={16} /></Link>
+            </article>)}
+          </div>
+          <a href="/mumbai-moving-checklist.pdf" download>Download the Mumbai moving checklist (PDF) <Icon name="arrow" size={16} /></a>
+          {rates && <div className="move-guide__rates">
+            <h3>Local home shifting charges in Mumbai</h3>
+            <p>Indicative prices for standard packing up to {rates.distance} km. We confirm your price after a survey.</p>
+            <ul>
+              {Object.entries(rates.sizes).map(([size, rate]) => <li key={size}>
+                <Link to={'/get-quote?size=' + size}>
+                  <strong>{rate.label}</strong> {rate.range.map(inr).join(' – ')}
+                  <span>Get a quote <Icon name="arrow" size={14} /></span>
+                </Link>
+              </li>)}
+            </ul>
+            <Link to="/moving-charges-mumbai">Compare Mumbai shifting charges and inclusions</Link>
+          </div>}
+        </section>
+      )}
+
+      <section className="section section--tint">
         <div className="container media-split">
           <div className="media-split__photos">
             <img {...photo(img.packingMain, '(max-width: 640px) 92vw, (max-width: 960px) 76vw, 38vw')} alt="Mover handing over a carefully sealed carton" className="media-split__main" loading="lazy" />
@@ -105,16 +120,13 @@ export default function Home() {
           </div>
           <div>
             <span className="eyebrow">How we pack</span>
-            <h2>Packed like it's our own home</h2>
-            <p className="muted">
-              Good moves start with good packing. Our crew brings the right material for every item and labels
-              every carton room-wise, so unpacking at your new place is quick and easy.
-            </p>
+            <h2>{content.packingTitle}</h2>
+            <p className="muted">{content.packingIntro}</p>
             <ul className="ticks ticks--stack">
-              <li><Icon name="check" size={18} /> Bubble wrap, foam sheets and corrugated rolls for furniture</li>
-              <li><Icon name="check" size={18} /> Wardrobe cartons, TV boxes and wooden crates for fragile items</li>
-              <li><Icon name="check" size={18} /> Kitchen and puja items packed separately and carefully</li>
-              <li><Icon name="check" size={18} /> Every box labelled by room and sealed with tape</li>
+              {packing.map(item => <li key={item.title}>
+                <Icon name="check" size={18} />
+                <span><strong>{item.title}</strong> — {item.text}</span>
+              </li>)}
             </ul>
             <div className="label-card" aria-label="Example carton label">
               <div>FROM</div><div>ANDHERI W</div>

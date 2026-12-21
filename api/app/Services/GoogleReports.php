@@ -25,6 +25,32 @@ class GoogleReports
         return $this->load(true);
     }
 
+    private static function inspectionKey(string $email, string $site, string $path): string
+    {
+        return 'seo.index.'.hash('sha256', json_encode([$email, $site, $path], JSON_THROW_ON_ERROR));
+    }
+
+    /** Only show successful inspections of URLs still in this property's sitemap. */
+    public static function snapshots(array $paths, string $site): array
+    {
+        $file = config('services.google_reports.credentials');
+        if (! $file || ! is_readable($file)) {
+            return [];
+        }
+        try {
+            $email = json_decode(file_get_contents($file), true, 16, JSON_THROW_ON_ERROR)['client_email'];
+            $keys = [];
+            foreach ($paths as $path) {
+                $keys[$path] = self::inspectionKey($email, $site, $path);
+            }
+            $cached = Cache::many(array_values($keys));
+
+            return array_filter(array_map(static fn ($key) => $cached[$key] ?? null, $keys));
+        } catch (Throwable) {
+            return [];
+        }
+    }
+
     /** Read the last indexed version only. Never submit URLs or inspect private pages. */
     public function inspect(Request $request): array
     {
@@ -43,25 +69,26 @@ class GoogleReports
             $credentials = json_decode(file_get_contents($file), true, 16, JSON_THROW_ON_ERROR);
             $token = null;
             foreach ($paths as $path) {
-                $key = hash('sha256', json_encode([$credentials['client_email'], $site, $path], JSON_THROW_ON_ERROR));
-                $results[$path] = Cache::remember('seo.inspection.'.$key, 900, function () use (&$token, $credentials, $path, $site) {
-                    $token ??= $this->accessToken($credentials);
-                    $data = $this->report($token, 'https://searchconsole.googleapis.com/v1/urlInspection/index:inspect', [
-                        'inspectionUrl' => PublicSite::ORIGIN.$path, 'siteUrl' => $site, 'languageCode' => 'en-US',
-                    ]);
-                    $status = $data['inspectionResult']['indexStatusResult'] ?? null;
-                    if (! is_array($status)) {
-                        return null;
-                    }
-
-                    return array_intersect_key($status, array_flip(['verdict', 'coverageState', 'lastCrawlTime', 'googleCanonical']));
-                });
-                if ($results[$path] === null) {
+                $key = self::inspectionKey($credentials['client_email'], $site, $path);
+                $previous = Cache::get($key);
+                if (($previous['checkedAt'] ?? 0) > now()->subMinutes(15)->timestamp) {
+                    $results[$path] = $previous;
+                    continue;
+                }
+                $token ??= $this->accessToken($credentials);
+                $data = $this->report($token, 'https://searchconsole.googleapis.com/v1/urlInspection/index:inspect', [
+                    'inspectionUrl' => PublicSite::ORIGIN.$path, 'siteUrl' => $site, 'languageCode' => 'en-US',
+                ]);
+                $status = $data['inspectionResult']['indexStatusResult'] ?? null;
+                if (empty($status['verdict'])) {
                     return ['results' => $results, 'error' => 'Inspection unavailable. Check Search Console access and API quota, then retry.'];
                 }
+                $results[$path] = ['checkedAt' => now()->timestamp]
+                    + array_intersect_key($status, array_flip(['verdict', 'coverageState', 'lastCrawlTime', 'googleCanonical']));
+                Cache::put($key, $results[$path], now()->addDays(30));
             }
         } catch (Throwable) {
-            return ['error' => 'Unable to connect. Check the server credentials and try again.'];
+            return ['results' => $results, 'error' => 'Unable to connect. Check the server credentials and try again.'];
         }
 
         return ['results' => $results];

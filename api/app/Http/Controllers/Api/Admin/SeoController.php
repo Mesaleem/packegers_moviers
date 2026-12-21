@@ -78,7 +78,8 @@ class SeoController extends Controller
     {
         $values = $request->validate([
             'listings' => 'present|array|max:30',
-            'listings.*' => 'array:name,url,state,checked',
+            'listings.*' => 'array:name,url,state,checked,official',
+            'listings.*.official' => 'sometimes|boolean',
             'listings.*.name' => 'required|string|max:100|distinct:ignore_case',
             'listings.*.url' => 'present|nullable|url:https|max:1000',
             'listings.*.state' => ['required', Rule::in(['planned', 'pending', 'live', 'fix'])],
@@ -87,6 +88,9 @@ class SeoController extends Controller
                 'regex:~^https://(?:g\.page/r/[\w-]+/review|(?:(?:www|search)\.)?google\.com/local/writereview\?placeid=[\w-]+|maps\.app\.goo\.gl/[\w-]+)(?:[/?&#].*)?$~i'],
         ]);
         foreach ($values['listings'] as $row) {
+            if (! empty($row['official']) && ($row['state'] !== 'live' || parse_url($row['url'] ?? '', PHP_URL_USER) !== null)) {
+                throw ValidationException::withMessages(['listings' => 'Only publish a checked, live business profile with a public URL.']);
+            }
             if ($row['state'] === 'live' && (! $row['url'] || ! $row['checked'])) {
                 throw ValidationException::withMessages(['listings' => 'Add the public URL and check date for each live listing.']);
             }

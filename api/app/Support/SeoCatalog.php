@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\SeoPage;
 use App\Models\Service;
+use App\Services\GoogleReports;
 
 final class SeoCatalog
 {
@@ -131,6 +132,8 @@ final class SeoCatalog
         if (CoverageLinks::areas()) {
             $groups->push('locations');
         }
+        $paths = $super ? PublicSite::sitemapPaths() : [];
+        $site = SiteSettings::get('seo_search_site', PublicSite::ORIGIN.'/');
         $total = count($pages) + $groups->unique()->count() + $entries->where('published', true)->count();
 
         return [
@@ -143,11 +146,12 @@ final class SeoCatalog
             ] : null,
             'google' => $super ? [
                 'keywords' => self::keywords(),
-                'paths' => PublicSite::sitemapPaths(),
+                'paths' => $paths,
+                'inspections' => (object) GoogleReports::snapshots($paths, $site),
                 'verification' => SiteSettings::get('seo_verification'),
                 'measurement' => SiteSettings::get('seo_measurement'),
                 'property' => SiteSettings::get('seo_property'),
-                'search_site' => SiteSettings::get('seo_search_site', PublicSite::ORIGIN.'/'),
+                'search_site' => $site,
                 'credentials' => is_file((string) config('services.google_reports.credentials')),
             ] : null,
         ];

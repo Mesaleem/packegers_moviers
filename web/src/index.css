@@ -361,6 +361,15 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .prose h2:first-child, .prose .eyebrow + h2 { margin-top: 0; }
 .prose p { color: var(--ink-2); font-size: 17px; }
 .prose a:not(.btn) { color: var(--ink); font-weight: 700; text-decoration: underline; text-decoration-color: var(--tape); }
+.move-guide .grid { gap: 24px; }
+.move-guide article { display: flex; flex-direction: column; padding-top: 20px; border-top: 2px solid var(--ink); }
+.move-guide p { color: var(--ink-2); }
+.move-guide a { display: inline-flex; align-items: center; gap: 8px; margin-top: auto; padding-block: 12px; font-weight: 700; text-decoration: underline; text-decoration-color: var(--tape); text-underline-offset: 4px; }
+.move-guide__rates { margin-top: 32px; border-top: 1px solid var(--rule); padding-top: 24px; }
+.move-guide__rates ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); margin: 0 0 8px; padding: 0; list-style: none; gap: 12px; }
+.move-guide__rates li a { width: 100%; display: grid; gap: 4px; padding: 16px; border: 1px solid var(--rule); background: white; font-weight: 500; text-decoration: none; }
+.move-guide__rates li a:hover, .move-guide__rates li a:focus-visible { border-color: var(--ink); }
+.move-guide__rates li span { display: flex; align-items: center; gap: 8px; color: var(--tape-text); font-size: 14px; font-weight: 700; }
 .move-plan p { max-width: 75ch; }
 .charges { max-width: 1120px; }
 .charges > div:has(h2) { margin-block: 32px; }

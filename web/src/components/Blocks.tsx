@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { api, inr, type Service } from '../lib/api'
+import { api, initialSite, inr, type Service } from '../lib/api'
 import { useFetch, useServices } from '../lib/hooks'
 import Icon from './Icon'
+import home from '../../../api/resources/seo/mumbai-home.json'
 
 export function SectionHeading({ eyebrow, title, text, center = true }: { eyebrow?: string; title: string; text?: string; center?: boolean }) {
   return (
@@ -45,7 +46,7 @@ export function ServicesGrid({ limit }: { limit?: number }) {
 
 /** Whole "customer stories" section; hidden entirely until at least one review is published in admin. */
 export function TestimonialsSection() {
-  const { data } = useFetch(api.testimonials)
+  const { data } = useFetch(api.testimonials, [], initialSite.path === '/' ? initialSite.testimonials ?? null : null)
   if (!data?.length) return null
   return (
     <section className="section">
@@ -80,34 +81,7 @@ function TestimonialList({ items: data }: { items: NonNullable<ReturnType<typeof
   )
 }
 
-export const faqs = [
-  {
-    q: 'How much do packers and movers charge in Mumbai?',
-    a: 'A local 1 BHK move usually costs between ₹6,000 and ₹11,000, and a 2 BHK between ₹9,000 and ₹16,000, depending on floor, lift access, distance and packing material. Request a callback and we will give you an exact quote after a free survey.',
-  },
-  {
-    q: 'Do you provide a free survey before the move?',
-    a: 'Yes. A move consultant visits (or does a video survey) to list your items, check access and give a fixed written quote. There is no charge and no obligation.',
-  },
-  {
-    q: 'Are my goods insured during the move?',
-    a: 'We offer transit insurance through a licensed insurer at a small percentage of the declared value. The policy terms and claim process are shared in writing before the move.',
-  },
-  {
-    q: 'How do you handle society permissions and lift booking?',
-    a: 'We share our crew details and vehicle number in advance so you can get society NOC, and we plan the move around building timings and lift availability.',
-  },
-  {
-    q: 'How many days does a Mumbai to Pune or Bengaluru move take?',
-    a: 'Mumbai to Pune is usually same day or next day. Mumbai to Bengaluru, Hyderabad or Delhi takes 3 to 7 days depending on whether you choose a dedicated or shared truck.',
-  },
-  {
-    q: 'Do I need to pay in advance?',
-    a: 'A small booking amount confirms your date. The balance is paid after delivery. We issue a proper GST invoice for every move.',
-  },
-]
-
-export function Faq({ items = faqs }: { items?: { q: string; a: string }[] }) {
+export function Faq({ items = home.faqs }: { items?: { q: string; a: string }[] }) {
   const [open, setOpen] = useState<number | null>(0)
   return (
     <div className="faq">

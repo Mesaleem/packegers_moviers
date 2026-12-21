@@ -55,7 +55,7 @@ class SiteController extends Controller
     public function testimonials(): JsonResponse
     {
         return response()->json([
-            'data' => Testimonial::where('is_published', true)->latest()->limit(12)->get(),
+            'data' => Testimonial::publishedForSite(),
         ]);
     }
 }

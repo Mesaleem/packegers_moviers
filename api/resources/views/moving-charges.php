@@ -1,7 +1,6 @@
 <?php
 $guide = json_decode(file_get_contents(__DIR__.'/../seo/mumbai-charges.json'), true, 512, JSON_THROW_ON_ERROR);
 $rates = $seo['localRates'];
-$money = static fn ($amount) => '₹'.preg_replace('/(\d)(?=(\d\d)*\d\d\d$)/', '$1,', (string) $amount);
 ?>
 <?php if ($rates): ?>
     <h2>Local home shifting charges</h2>

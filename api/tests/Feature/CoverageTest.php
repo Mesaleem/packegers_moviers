@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\SeoPage;
 use App\Models\Service;
 use App\Models\ServiceArea;
+use App\Models\Testimonial;
 use App\Support\SeoCatalog;
 use App\Support\SiteSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -27,7 +28,7 @@ class CoverageTest extends TestCase
     {
         SeoPage::query()->update(['published' => false]);
         $entries = SeoPage::all();
-        $this->assertCount(18, $entries->where('kind', 'locations'));
+        $this->assertCount(22, $entries->where('kind', 'locations'));
         $this->assertCount(7, $entries->where('kind', 'routes'));
         $this->assertCount(0, $entries->where('published', true));
         $this->get('/sitemap.xml')->assertOk()->assertSee('/locations</loc>', false)
@@ -44,17 +45,17 @@ class CoverageTest extends TestCase
         $entry->update(['heading' => 'Edited by the owner']);
         (require database_path('migrations/2026_12_18_010000_prepare_coverage_pages.php'))->up();
         $this->assertSame('Edited by the owner', $entry->fresh()->heading);
-        $this->assertSame(25, SeoPage::count());
+        $this->assertSame(29, SeoPage::count());
     }
 
     public function test_published_pages_have_consistent_links_headings_and_metadata(): void
     {
-        $this->assertSame(25, SeoPage::where('published', true)->whereNotNull('first_published_at')->count());
+        $this->assertSame(29, SeoPage::where('published', true)->whereNotNull('first_published_at')->count());
         $entries = SeoPage::all();
-        $this->assertCount(25, $entries->unique('meta_title'));
-        $this->assertCount(25, $entries->unique('meta_description'));
+        $this->assertCount(29, $entries->unique('meta_title'));
+        $this->assertCount(29, $entries->unique('meta_description'));
         $map = $this->get('/sitemap.xml')->assertOk();
-        $this->assertCount(42, simplexml_load_string($map->getContent())->url);
+        $this->assertCount(46, simplexml_load_string($map->getContent())->url);
         $this->get('/')->assertOk()->assertSee('href="/locations/thane-west"', false)
             ->assertSee('href="/locations/navi-mumbai"', false)->assertSee('href="/routes/mumbai-to-pune"', false)
             ->assertSee('Can I book packers and movers near me?');
@@ -81,6 +82,47 @@ class CoverageTest extends TestCase
         }
         Service::whereSlug('intercity-moving')->update(['is_active' => false]);
         $this->get('/routes/mumbai-to-pune')->assertOk()->assertDontSee('href="/services/intercity-moving"', false);
+    }
+
+    public function test_home_guide_is_readable_before_javascript_and_only_public_data_is_embedded(): void
+    {
+        $review = ['name' => 'Test', 'location' => 'Mumbai', 'move_type' => 'Home', 'rating' => 5];
+        Testimonial::create($review + ['message' => 'Private test entry', 'is_published' => false]);
+        Testimonial::create($review + ['message' => 'Published <example>', 'is_published' => true]);
+        $response = $this->get('/')->assertOk()->assertDontSee('Private test entry')->assertDontSee('Published <example>', false);
+        $html = explode('<script id="site-data"', $response->getContent())[0];
+        $this->assertStringContainsString('Published &lt;example&gt;', $html);
+        $copy = json_decode(file_get_contents(resource_path('seo/mumbai-home.json')), true, 512, JSON_THROW_ON_ERROR);
+        foreach (['moves', 'packing', 'promises', 'steps', 'reasons', 'faqs'] as $group) {
+            foreach ($copy[$group] as $item) {
+                $this->assertStringContainsString(e($item['title'] ?? $item['q']), $html);
+                $this->assertStringContainsString(e($item['text'] ?? $item['a']), $html);
+            }
+        }
+        foreach (['1rk', '1bhk', '2bhk', '3bhk'] as $size) {
+            $this->assertStringContainsString('href="/get-quote?size='.$size.'"', $html);
+        }
+        $this->assertStringContainsString('₹4,000 – ₹7,000', $html);
+        $this->assertStringContainsString('₹13,000 – ₹24,000', $html);
+        Service::whereIn('slug', ['home-shifting', 'office-relocation'])->update(['is_active' => false]);
+        $this->get('/')->assertDontSee('/get-quote?size=')->assertDontSee('<h3>Corporate relocation</h3>', false)
+            ->assertDontSee('href="/services/office-relocation"', false);
+    }
+
+    public function test_neighbourhood_guides_keep_owner_changes_and_unpublished_links_disappear(): void
+    {
+        $migration = require database_path('migrations/2026_12_21_020000_publish_neighbourhood_moving_guides.php');
+        foreach (['worli', 'lower-parel', 'bhandup', 'nerul'] as $slug) {
+            $this->get('/sitemap.xml')->assertSee('/locations/'.$slug.'</loc>', false);
+        }
+        $this->get('/services/office-relocation')->assertSee('href="/locations/lower-parel"', false);
+        $nerul = SeoPage::whereSlug('nerul')->firstOrFail();
+        $nerul->update(['heading' => 'Edited draft', 'published' => false]);
+        $migration->up();
+        $this->assertSame('Edited draft', $nerul->fresh()->heading);
+        $this->assertFalse($nerul->fresh()->published);
+        $this->get('/locations/navi-mumbai')->assertDontSee('href="/locations/nerul"', false);
+        $this->get('/sitemap.xml')->assertDontSee('/locations/nerul');
     }
 
     public function test_local_move_plans_are_linked_in_public_html_and_navigation(): void
@@ -143,7 +185,7 @@ class CoverageTest extends TestCase
         $migration->up();
         $this->assertSame('Custom heading', $area->fresh()->heading);
         $this->assertFalse($area->fresh()->published);
-        $this->assertSame(25, SeoPage::count());
+        $this->assertSame(29, SeoPage::count());
         $this->assertSame('Custom query', SeoCatalog::keywords()[0]);
         $this->assertCount(30, SeoCatalog::keywords());
         $this->get('/')->assertDontSee('href="/locations/kurla"', false);
@@ -256,6 +298,10 @@ class CoverageTest extends TestCase
                 ->assertSee('rel="canonical" href="https://gharshift.in'.$path.'"', false)->getContent();
             preg_match_all('~<a [^>]*href="(/[^"]*)"~', $html, $links);
             foreach ($links[1] as $href) {
+                if ($href === '/mumbai-moving-checklist.pdf') {
+                    $this->assertFileExists(base_path('../web/public'.$href));
+                    continue;
+                }
                 $queue[] = parse_url($href, PHP_URL_PATH);
             }
         }

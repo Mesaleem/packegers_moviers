@@ -26,6 +26,10 @@ async function inspectSite(total: number, setup: GoogleSetup) {
     if (urls.length !== total || new Set(urls).size !== urls.length || !urls.includes(origin + '/')) {
       issues.push('Found ' + urls.length + ' URLs. Expected ' + total + ' unique URLs including the homepage.')
     }
+    const actual = new Set(urls)
+    if (setup.paths.some(path => !actual.has(origin + path))) {
+      issues.push('One or more published URLs are missing from the sitemap. Compare the sitemap with the indexing CSV.')
+    }
     if (urls.some(url => !url.startsWith(origin + '/') || /\/(api|admin)(\/|$)|[?#]/i.test(url))) {
       issues.push('Check the sitemap for private, noncanonical or off-domain URLs.')
     }
@@ -67,17 +71,22 @@ function Comparison({ data }: { data: Tracking }) {
 }
 
 function IndexCheck({ setup }: { setup: GoogleSetup }) {
-  const [rows, setRows] = useState<Record<string, IndexResult | null>>({})
+  const [rows, setRows] = useState<Record<string, IndexResult>>(setup.inspections ?? {})
+  const [pasted, setPasted] = useState('')
   const [busy, setBusy] = useState(false)
+  const [progress, setProgress] = useState(0)
   const [error, setError] = useState('')
   async function inspect() {
     setBusy(true)
+    setProgress(0)
     setError('')
-    setRows({})
     try {
       for (let i = 0; i < setup.paths.length; i += 2) {
         const { results, error } = await adminApi.inspect(setup.paths.slice(i, i + 2))
-        if (results) setRows(prev => ({ ...prev, ...results }))
+        if (results) {
+          setRows(prev => ({ ...prev, ...results }))
+          setProgress(n => n + Object.keys(results).length)
+        }
         if (error) { setError(error); break }
       }
     } catch {
@@ -86,33 +95,66 @@ function IndexCheck({ setup }: { setup: GoogleSetup }) {
       setBusy(false)
     }
   }
-  const checked = Object.values(rows).filter(Boolean).length
+  const checked = Object.keys(rows).length
   const indexed = Object.values(rows).filter(row => row?.verdict === 'PASS').length
+  const report = 'https://search.google.com/search-console/index?resource_id=' + encodeURIComponent(setup.search_site)
+  // Match the first URL column exactly. Do not normalise a redirect or a query URL into an indexed canonical.
+  const urls = new Set(pasted.split(/\r?\n/).map(line => line.trim().split(/[,\t]/)[0].replace(/^"|"$/g, ''))
+    .filter(value => /^https?:\/\//i.test(value)))
+  const matched = setup.paths.filter(path => urls.has(origin + path)).length
+  const headings = ['URL', 'Last inspection (UTC)', 'Google status', 'Last crawl', 'Google canonical', 'Indexed export']
+  const data = setup.paths.map(path => {
+    const row = rows[path]
+    const url = origin + path
+    return [
+      url, row?.checkedAt ? new Date(row.checkedAt * 1000).toISOString().slice(0, 16).replace('T', ' ') : '—',
+      row?.coverageState || row?.verdict || 'Unchecked', row?.lastCrawlTime?.slice(0, 10) || '—',
+      row?.googleCanonical || '—', urls.has(url) ? 'In export' : 'Unknown',
+    ]
+  })
+
+  function download() {
+    const csv = [headings, ...data].map(row => row.map(value => {
+      const safe = /^[\s]*[=+\-@]/.test(value) ? "'" + value : value
+      return '"' + safe.replaceAll('"', '""') + '"'
+    }).join(',')).join('\r\n')
+    const link = document.createElement('a')
+    link.href = URL.createObjectURL(new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }))
+    link.download = 'gharshift-indexing-' + new Date().toISOString().slice(0, 10) + '.csv'
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+  }
+
   return <section className="adm-panel seo-search">
     <div className="adm-panel__head">
       <h2>Google indexing</h2>
       <button disabled={busy || !setup.credentials} className="adm-btn adm-btn--ghost" onClick={inspect}>
-        {busy ? 'Checking…' : 'Check sitemap URLs'}
+        {busy ? 'Checking ' + progress + ' of ' + setup.paths.length : 'Check sitemap URLs'}
       </button>
     </div>
-    <p>Google’s last crawl, cached for 15 minutes. This check does not request indexing.</p>
-    {!setup.credentials && <p>Connect the service account or inspect these URLs in <a className="seo-path" href={'https://search.google.com/search-console?resource_id=' + encodeURIComponent(setup.search_site)} target="_blank" rel="noreferrer">Search Console ↗</a>.</p>}
-    {error && <p role="alert" className="adm-alert adm-alert--error">{error}</p>}
-    <details open={busy || checked > 0}>
-      <summary aria-live="polite">{checked} of {setup.paths.length} checked{checked > 0 && ' · ' + indexed + ' confirmed indexed'}</summary>
+    <p>{setup.credentials ? 'Results are reused for 15 minutes. The last successful inspection is cached for up to 30 days.' :
+      'Automatic checks need a read-only service account. You can compare an indexed pages export below.'} This check does not request indexing.</p>
+    {error && <p role="alert" className="adm-alert adm-alert--error">{error} Earlier results keep their original dates.</p>}
+    <details>
+      <summary>Compare an indexed pages export</summary>
+      <p>Open <a className="seo-path" href={report} target="_blank" rel="noreferrer">Page indexing ↗</a> and select “View data about indexed pages”. Paste the URL column from that report. Missing URLs remain unknown because the export may be incomplete.</p>
+      <label className="adm-field">Indexed URLs, one per line
+        <textarea rows={4} maxLength={250000} value={pasted} placeholder={origin + '/'} onChange={e => setPasted(e.target.value)} />
+      </label>
+      <small>Compared only in this tab. Save a CSV before leaving to keep the comparison.</small>
+      {pasted.trim() && <p role="status">{matched} of {setup.paths.length} sitemap URLs matched. {urls.size - matched} other unique URLs ignored.</p>}
+    </details>
+    <details open={busy || checked > 0 || urls.size > 0}>
+      <summary aria-live="polite">{checked} of {setup.paths.length} inspected via API{checked > 0 && ' · ' + indexed + ' indexed at last inspection'}</summary>
       <div className="adm-table-wrap"><table className="adm-table">
-        <thead><tr><th>URL</th><th>Google status</th><th>Last crawl</th><th>Google canonical</th></tr></thead>
-        <tbody>{setup.paths.map(path => {
-          const row = rows[path]
-          return <tr key={path}>
-            <td><a href={origin + path} target="_blank" rel="noreferrer">{origin + path}</a></td>
-            <td>{row?.coverageState || row?.verdict || (row === null ? 'Unavailable' : 'Unchecked')}</td>
-            <td>{row?.lastCrawlTime?.slice(0, 10) ?? '—'}</td>
-            <td>{row?.googleCanonical === origin + path ? 'Matches' : row?.googleCanonical || '—'}</td>
-          </tr>
-        })}</tbody>
+        <thead><tr>{headings.map(label => <th key={label}>{label}</th>)}</tr></thead>
+        <tbody>{data.map(([url, date, status, crawl, canonical, match]) => <tr key={url}>
+          <td><a href={url} target="_blank" rel="noreferrer">{url}</a></td>
+          <td>{date}</td><td>{status}</td><td>{crawl}</td><td>{canonical === url ? 'Matches' : canonical}</td><td>{match}</td>
+        </tr>)}</tbody>
       </table></div>
     </details>
+    <button type="button" disabled={busy} className="adm-btn adm-btn--ghost" onClick={download}>Download all {data.length} URLs as CSV</button>
   </section>
 }
 
