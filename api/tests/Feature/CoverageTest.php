@@ -152,8 +152,54 @@ class CoverageTest extends TestCase
         $this->get('/services/home-shifting')->assertDontSee('href="/locations/kurla"', false);
     }
 
+    public function test_thane_and_mumbai_search_targets_keep_their_urls_and_owner_edits(): void
+    {
+        $migration = require database_path('migrations/2026_12_22_020000_expand_thane_service_area.php');
+        $this->get('/locations/thane-west')->assertOk()->assertSee('<h1>Packers and Movers in Thane</h1>', false)
+            ->assertSee('Thane East and Thane West')->assertSee('Kopri')->assertSee('href="/moving-charges-mumbai"', false);
+        $this->get('/services/office-relocation')->assertOk()->assertSee('<h1>Office Shifting in Mumbai</h1>', false);
+        $this->get('/')->assertSee('href="/locations/thane-west">Packers and movers in Thane</a>', false);
+        $area = SeoPage::whereSlug('thane-west')->firstOrFail();
+        $this->assertSame('Thane', $area->origin);
+        $migration->down();
+        $this->assertSame('Thane West', $area->refresh()->origin);
+        $area->update(['meta_title' => 'Custom title', 'published' => false]);
+        $migration->up();
+        $this->assertSame('Custom title', $area->refresh()->meta_title);
+        $this->assertFalse($area->published);
+        $this->assertSame('Thane', $area->origin);
+        $this->get('/')->assertDontSee('href="/locations/thane-west"', false);
+    }
+
+    public function test_area_and_route_guides_link_to_relevant_published_pages_in_both_renderers(): void
+    {
+        $seo = $this->getJson('/api/v1/seo')->assertOk()->json();
+        $this->assertCount(29, $seo['related']);
+        $this->assertContains('/locations/sion', $seo['related']['/locations/kurla']);
+        $this->assertContains('/routes/mumbai-to-nashik', $seo['related']['/routes/mumbai-to-pune']);
+        foreach ($seo['related'] as $page => $targets) {
+            $html = explode('<script id="site-data"', $this->get($page)->assertOk()->getContent())[0];
+            $this->assertNotEmpty($targets);
+            foreach ($targets as $target) {
+                $this->assertNotSame($page, $target);
+                $this->assertSame($seo['items'][$page]['kind'], $seo['items'][$target]['kind']);
+                $this->assertSame(1, substr_count($html, 'href="'.$target.'"'), $page.' to '.$target);
+            }
+        }
+        $this->get('/locations/kurla')->assertSee('href="/locations/chembur"', false)
+            ->assertSee('<h3>Moving a 1 BHK from Kurla East to Chembur</h3>', false);
+        $this->get('/services/home-shifting')->assertSee('₹6,000 – ₹11,000')->assertSee('₹9,000 – ₹16,000');
+        $this->get('/services/office-relocation')->assertSee('20-seat office move to BKC')->assertDontSee('₹6,000 – ₹11,000');
+        SeoPage::whereIn('slug', ['sion', 'chembur', 'mumbai-to-nashik'])->update(['published' => false]);
+        $this->get('/locations/kurla')->assertDontSee('href="/locations/sion"', false)
+            ->assertDontSee('href="/locations/chembur"', false);
+        $this->get('/routes/mumbai-to-pune')->assertDontSee('href="/routes/mumbai-to-nashik"', false);
+    }
+
     public function test_deploy_publishes_only_confirmed_original_drafts_and_preserves_chembur(): void
     {
+        // Recreate the original seed copy checked by the older publication migration.
+        (require database_path('migrations/2026_12_22_020000_expand_thane_service_area.php'))->down();
         $migration = require database_path('migrations/2026_12_20_000000_publish_confirmed_coverage_pages.php');
         $chembur = SeoPage::whereSlug('chembur')->firstOrFail();
         $chembur->update(['summary' => 'Updated by owner']);

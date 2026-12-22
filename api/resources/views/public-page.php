@@ -78,7 +78,19 @@
     <section class="container section prose">
         <?php if ($plan = $seo['plans']->{$path} ?? null): ?>
             <h2><?= $escape($plan['title']) ?></h2>
+            <?php if ($path === '/services/home-shifting' && ($rates = $seo['localRates'])): ?>
+                <p>These ranges cover standard packing for local moves up to <?= (int) $rates['distance'] ?> km. Your written quote follows a survey.</p>
+                <ul class="service-rates">
+                    <?php foreach ($rates['sizes'] as $rate): ?>
+                        <li><span><?= $escape($rate['label']) ?> shifting</span><strong><?= implode(' – ', array_map($money, $rate['range'])) ?></strong></li>
+                    <?php endforeach ?>
+                </ul>
+            <?php endif ?>
             <p><?= $escape($plan['text']) ?></p>
+            <?php if (isset($plan['example'])): ?>
+                <h3><?= $escape($plan['example']['heading']) ?></h3>
+                <p><?= $escape($plan['example']['description']) ?></p>
+            <?php endif ?>
             <?php if ((array) $plan['links']): ?>
                 <ul class="move-plan-links">
                     <?php foreach ($plan['links'] as $href => $label): ?>

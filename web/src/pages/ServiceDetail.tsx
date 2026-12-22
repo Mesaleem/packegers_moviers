@@ -5,6 +5,7 @@ import { CtaBanner, Faq, ServiceCard } from '../components/Blocks'
 import Icon from '../components/Icon'
 import PageHero from '../components/PageHero'
 import QuoteForm from '../components/QuoteForm'
+import { serviceHeading } from '../lib/seo'
 import { inr } from '../lib/api'
 import { useServices } from '../lib/hooks'
 import { telHref, useSettings } from '../lib/settings'
@@ -37,7 +38,7 @@ export default function ServiceDetail() {
 
   return (
     <>
-      <PageHero service eyebrow="Service" title={`${service.name} in Mumbai`} text={service.summary} crumb={service.name}>
+      <PageHero service eyebrow="Service" title={serviceHeading(service)} text={service.summary} crumb={service.name}>
         {company.phone && (
           <p className="service-call">Call <a href={telHref(company.phone)}><strong>{company.short_name} on <span>{company.phone}</span></strong></a></p>
         )}

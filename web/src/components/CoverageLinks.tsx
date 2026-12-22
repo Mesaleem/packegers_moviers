@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import type { CoverageKind, Navigation } from '../lib/api'
+import { inr, type CoverageKind, type Navigation } from '../lib/api'
 import { useNavigationData } from '../lib/hooks'
 import Icon from './Icon'
 
@@ -9,12 +9,26 @@ const kinds: CoverageKind[] = ['locations', 'routes']
 export function MovePlan() {
   const { pathname } = useLocation()
   const { data } = useNavigationData()
-  const plan = data?.plans?.[pathname.replace(/\/+$/, '') || '/']
+  const path = pathname.replace(/\/+$/, '') || '/'
+  const plan = data?.plans?.[path]
+  const rates = path === '/services/home-shifting' && data?.localRates
   if (!plan) return null
   const links = Object.entries(plan.links)
   return <>
     <h2>{plan.title}</h2>
+    {rates && <>
+      <p>These ranges cover standard packing for local moves up to {rates.distance} km. Your written quote follows a survey.</p>
+      <ul className="service-rates">
+        {Object.entries(rates.sizes).map(([size, rate]) => <li key={size}>
+          <span>{rate.label} shifting</span><strong>{rate.range.map(inr).join(' – ')}</strong>
+        </li>)}
+      </ul>
+    </>}
     <p>{plan.text}</p>
+    {plan.example && <>
+      <h3>{plan.example.heading}</h3>
+      <p>{plan.example.description}</p>
+    </>}
     {!!links.length && <ul className="move-plan-links">
       {links.map(([path, label]) => <li key={path}><Link to={path}>{label}</Link></li>)}
     </ul>}
@@ -28,6 +42,12 @@ export function CoverageLinks({ service, entry }: { service?: string; entry?: Co
   const sections = kinds.filter(kind => data.groups[kind] && (!service ||
     data.serviceLinks[kind]?.some(item => item.path === '/services/' + service)))
   const services = entry && data.serviceLinks[entry]
+  const path = pathname.replace(/\/+$/, '') || '/'
+  const linksFor = (kind: CoverageKind) => {
+    const related = entry === kind ? data.related?.[path] : undefined
+    return related ?? Object.keys(data.items).filter(href =>
+      data.items[href].kind === kind && href !== path && !data.plans?.[path]?.links[href]).slice(0, 4)
+  }
   if (!sections.length && !services?.length) return null
   if (!entry && !Object.keys(data.items).length && data.areas.length) {
     return (
@@ -52,9 +72,8 @@ export function CoverageLinks({ service, entry }: { service?: string; entry?: Co
           </div>}
           {sections.map(kind => <div key={kind}>
             <h3>{data.groups[kind]![0]}</h3>
-            {Object.entries(data.items).filter(([href, row]) => row.kind === kind && href !== pathname.replace(/\/+$/, ''))
-              .slice(0, 4).map(([href, row]) =>
-                <Link key={href} to={href}>{row.heading}<Icon name="arrow" size={16} /></Link>)}
+            {linksFor(kind).map(href =>
+              <Link key={href} to={href}>{data.items[href].heading}<Icon name="arrow" size={16} /></Link>)}
             <Link className="coverage-all" to={'/' + kind}>All {kind === 'routes' ? 'intercity routes' : 'pickup areas'}<Icon name="arrow" size={16} /></Link>
           </div>)}
         </div>

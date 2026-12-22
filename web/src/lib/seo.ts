@@ -4,6 +4,12 @@ import type { Service, Settings, Navigation, CoverageKind } from './api'
 
 const origin = 'https://gharshift.in'
 
+export function serviceHeading(service: Service) {
+  return service.slug === 'office-relocation' && service.name === 'Office Relocation'
+    ? 'Office Shifting in Mumbai'
+    : service.name + ' in Mumbai'
+}
+
 function meta(key: string, content?: string | null) {
   const attr = key.startsWith('og:') ? 'property' : 'name'
   const existing = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`)
@@ -21,7 +27,7 @@ export function usePageSeo(pathname: string, s: Settings, services: Service[] | 
     const service = services?.find(item => '/services/' + encodeURIComponent(item.slug) === path)
     const entry = navigation?.items[path]
     const group = path === '/locations' || path === '/routes' ? navigation?.groups[path.slice(1) as CoverageKind] : undefined
-    const page = entry ? [entry.heading, entry.summary] : service ? [service.name + ' in Mumbai', service.summary] : group ?? pages[path as keyof typeof pages]
+    const page = entry ? [entry.heading, entry.summary] : service ? [serviceHeading(service), service.summary] : group ?? pages[path as keyof typeof pages]
     const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')
     const schema = document.querySelector<HTMLScriptElement>('#ld-business')
     if (!page) {

@@ -31,12 +31,22 @@
         <?php endif ?>
         <h2><a href="/<?= $escape($kind) ?>"><?= $escape($labels[0]) ?></a></h2>
         <ul>
-            <?php $shown = 0; ?>
-            <?php foreach ($seo['items'] as $href => $row): ?>
-                <?php if ($row['kind'] === $kind && $href !== $path && $shown < 4): ?>
-                    <li><a href="<?= $escape($href) ?>"><?= $escape($row['heading']) ?></a></li>
-                    <?php $shown++; ?>
-                <?php endif ?>
+            <?php
+            $links = ($entry['kind'] ?? null) === $kind ? ($seo['related']->{$path} ?? null) : null;
+            if ($links === null) {
+                $links = [];
+                foreach ($seo['items'] as $href => $row) {
+                    if ($row['kind'] === $kind && $href !== $path && ! isset($seo['plans']->{$path}['links']->{$href})) {
+                        $links[] = $href;
+                        if (count($links) === 4) {
+                            break;
+                        }
+                    }
+                }
+            }
+            ?>
+            <?php foreach ($links as $href): ?>
+                <li><a href="<?= $escape($href) ?>"><?= $escape($seo['items']->{$href}['heading']) ?></a></li>
             <?php endforeach ?>
         </ul>
     <?php endforeach ?>

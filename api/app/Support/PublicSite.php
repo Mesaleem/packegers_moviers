@@ -72,7 +72,7 @@ final class PublicSite
         $description = '';
         if ($found) {
             [$heading, $description] = $service
-                ? [$service['name'].' in Mumbai', $service['summary']]
+                ? [SeoCatalog::serviceHeading($service), $service['summary']]
                 : $pages[$path];
         }
         $title = $heading.' | '.($company['short_name'] ?? 'GharShift');

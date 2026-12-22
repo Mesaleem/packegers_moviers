@@ -42,6 +42,13 @@ final class SeoCatalog
         'routes' => ['Intercity routes', 'Plan a move from Mumbai to another city. Check vehicle options, delivery arrangements and what to include in your shifting quote.'],
     ];
 
+    public static function serviceHeading(array $service): string
+    {
+        return $service['slug'] === 'office-relocation' && $service['name'] === 'Office Relocation'
+            ? 'Office Shifting in Mumbai'
+            : $service['name'].' in Mumbai';
+    }
+
     /** Keys stay attached to service IDs even after a service slug changes. */
     public static function editable(array $services): array
     {
@@ -63,7 +70,7 @@ final class SeoCatalog
             $add($path === '/' ? 'home' : substr($path, 1), $path, $title, $summary);
         }
         foreach ($services as $service) {
-            $add('service_'.$service['id'], '/services/'.rawurlencode($service['slug']), $service['name'].' in Mumbai', $service['summary']);
+            $add('service_'.$service['id'], '/services/'.rawurlencode($service['slug']), self::serviceHeading($service), $service['summary']);
         }
 
         return $pages;
@@ -85,7 +92,7 @@ final class SeoCatalog
         $items = [];
         $published = SeoPage::where('published', true)->orderBy('origin')->orderBy('destination')
             ->get(['kind', 'slug', 'origin', 'destination', 'heading', 'summary', 'meta_title', 'meta_description']);
-        // Both HTML and React feature the first four published links in each group.
+        // Default order for pages without a more specific set of related links.
         $featured = ['/locations/kurla', '/locations/thane-west', '/locations/navi-mumbai', '/locations/andheri',
             '/locations/powai', '/routes/mumbai-to-pune'];
         $order = array_flip($featured);
@@ -118,7 +125,8 @@ final class SeoCatalog
             }
         }
 
-        return ['areas' => $areas, 'localRates' => $localRates, 'plans' => (object) $plans, 'serviceLinks' => (object) CoverageLinks::services($services),
+        return ['areas' => $areas, 'localRates' => $localRates, 'plans' => (object) $plans,
+            'related' => CoverageLinks::related($items, $plans), 'serviceLinks' => (object) CoverageLinks::services($services),
             'overrides' => (object) $overrides, 'groups' => (object) $groups, 'items' => (object) $items,
             'measurement' => SiteSettings::get('seo_measurement')];
     }

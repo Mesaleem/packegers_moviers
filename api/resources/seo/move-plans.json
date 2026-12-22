@@ -1,12 +1,14 @@
 {
   "/": {
     "title": "Can I book packers and movers near me?",
-    "text": "We collect from homes and offices across Mumbai, Thane and Navi Mumbai. Choose your pickup area or enter the full address in the quote form. Include the building name, floor and nearest vehicle entrance. For a fridge, a sofa or a few cartons, select A Few Items.",
+    "text": "GharShift handles local moves across Mumbai, Thane and Navi Mumbai. For pickups in Kurla, Andheri or another area with an East and West side, include the correct side and the nearest gate for the truck. You can enter a full street address even if your building is missing from the suggestions.",
     "links": {
+      "/locations/thane-west": "Packers and movers in Thane",
+      "/locations/navi-mumbai": "Packers and movers in Navi Mumbai",
       "/locations/kurla": "Packers and movers in Kurla",
       "/moving-charges-mumbai": "Mumbai shifting charges by home size",
       "/services/home-shifting": "Home shifting services in Mumbai",
-      "/services/office-relocation": "Office shifting in Mumbai",
+      "/services/office-relocation": "Office shifting services in Mumbai",
       "/locations": "Find your pickup area",
       "/services/single-item-shifting": "Single item and furniture shifting",
       "/services/car-bike-transport": "Car and bike transport from Mumbai",
@@ -19,21 +21,29 @@
   "/locations/kurla": {
     "title": "Home and office shifting in Kurla",
     "text": "For a flat in Kurla East, include the building entrance and the time your society allows loading. For an office move from Kurla West to Bandra Kurla Complex, list desks, monitors and file cartons separately. Check which gate accepts deliveries and whether the destination needs the vehicle number in advance.",
+    "example": {
+      "heading": "Moving a 1 BHK from Kurla East to Chembur",
+      "description": "Suppose the truck can reach your new building in Chembur but must park at the end of the lane in Kurla. Walk from your entrance to the loading point and estimate the distance. Ask whether the price covers that carry, any stairs and reassembly of the bed at delivery."
+    },
     "links": {
       "/services/home-shifting": "Plan a home move in Mumbai",
       "/services/office-relocation": "Office shifting and equipment packing",
       "/locations/bkc": "Delivery access in BKC",
-      "/services/single-item-shifting": "Move a single item"
+      "/services/single-item-shifting": "Move a single item",
+      "/moving-charges-mumbai": "Check 1 BHK and 2 BHK shifting charges",
+      "/locations/chembur": "Plan delivery in Chembur"
     }
   },
   "/locations/thane-west": {
-    "title": "Choosing packers and movers in Thane",
-    "text": "For a move between Thane East and Thane West, give the pickup and delivery PIN codes and the side of the station at each end. If a truck can only reach the society gate, check whether the estimate includes carrying furniture to your wing. For a move into Mumbai, ask for the travel and waiting charges separately.",
+    "title": "What affects local shifting charges in Thane?",
+    "text": "A short move across Thane station can involve two separate lift bookings. For a pickup in Kopri and delivery to a high-rise on Ghodbunder Road, check when the truck can enter each gate and how far the crew must carry the furniture. Ask for waiting time, stair charges and extra trips to be listed separately.",
     "links": {
+      "/moving-charges-mumbai": "Compare local charges for a 1 RK to 3 BHK in Thane",
       "/services/home-shifting": "House shifting and furniture assembly",
       "/services/office-relocation": "Plan an office relocation",
       "/locations/mulund": "Moving between Mulund and Thane",
-      "/locations/navi-mumbai": "Moving to Navi Mumbai"
+      "/locations/navi-mumbai": "Moving to Navi Mumbai",
+      "/services/single-item-shifting": "Move a fridge, sofa or a few cartons"
     }
   },
   "/locations/navi-mumbai": {
@@ -70,14 +80,14 @@
     }
   },
   "/services/home-shifting": {
-    "title": "How to estimate house shifting costs in Mumbai",
-    "text": "A furnished 1 BHK with a large wardrobe can take longer to move than a 2 BHK with built-in storage. For a written quote, count the cartons, list appliances and flag furniture that needs dismantling. Include both floors, lift access and the distance from the truck to each entrance.",
+    "title": "Home shifting charges in Mumbai by flat size",
+    "text": "A rented 2 BHK with built-in cupboards can cost less to move than a 1 BHK with a large freestanding wardrobe. To compare quotes, list the furniture you own, count cartons room by room and measure the largest item against the lift door. Include both floors and the distance from each entrance to the truck.",
     "links": {
-      "/moving-charges-mumbai": "Compare 1 RK to 3 BHK moving costs",
+      "/moving-charges-mumbai": "Check what each price includes",
       "/locations/kurla": "Home shifting in Kurla East and West",
       "/locations/malad": "Rental moves in Malad",
       "/locations/kandivali": "Move a family flat in Kandivali",
-      "/locations/thane-west": "Packers and movers in Thane West",
+      "/locations/thane-west": "House shifting in Thane East and West",
       "/locations/ghatkopar": "Furniture shifting in Ghatkopar",
       "/locations/sion": "House shifting in Sion",
       "/services/single-item-shifting": "Move just one appliance or piece of furniture",
@@ -102,12 +112,18 @@
     "links": {
       "/routes/mumbai-to-pune": "Mumbai to Pune packing and delivery",
       "/services/car-bike-transport": "Add a vehicle to your move",
-      "/services/storage": "Storage between tenancies"
+      "/services/storage": "Storage between tenancies",
+      "/routes/mumbai-to-nashik": "Plan a Mumbai to Nashik house move",
+      "/routes/mumbai-to-goa": "Arrange delivery to your town in Goa"
     }
   },
   "/services/office-relocation": {
-    "title": "Office shifting in Mumbai with a phased handover",
+    "title": "How to plan a phased office move in Mumbai",
     "text": "For an office move from Kurla to BKC, start with the time each team needs to be back online. List the workstations, monitors, printers and filing cabinets by department. Give each desk, screen and cable bag the same number, then share a seating plan and confirm the loading bay slot at both buildings.",
+    "example": {
+      "heading": "How to compare quotes for a 20-seat office move to BKC",
+      "description": "Consider a Kurla office with 20 chairs, 20 monitors and 10 shared desks. If the new office has desks, ask for a quote covering chairs, screens and file cartons. If the desks are moving too, request a separate price for dismantling, packing and reassembly. Compare both options using the same loading hours and delivery floor."
+    },
     "links": {
       "/moving-charges-mumbai": "Compare moving charges in Mumbai",
       "/locations/kurla": "Office pickups in Kurla",
@@ -116,7 +132,8 @@
       "/locations/andheri": "Office access in Andheri",
       "/locations/bkc": "Office relocation in Bandra Kurla Complex",
       "/services/storage": "Short-term storage for office equipment",
-      "/locations/lower-parel": "Office and retail moves in Lower Parel"
+      "/locations/lower-parel": "Office and retail moves in Lower Parel",
+      "/locations/thane-west": "Office moves between Mumbai and Thane"
     }
   },
   "/services/storage": {
