@@ -1,0 +1,138 @@
+{
+  "promises": [
+    {
+      "icon": "survey",
+      "title": "Free survey",
+      "text": "In person or by video"
+    },
+    {
+      "icon": "rupee",
+      "title": "Written quote",
+      "text": "Check the total before booking"
+    },
+    {
+      "icon": "users",
+      "title": "Moving crew",
+      "text": "Packing, loading and unloading"
+    },
+    {
+      "icon": "shield",
+      "title": "Transit insurance",
+      "text": "Optional cover with written terms"
+    }
+  ],
+  "packingTitle": "How we pack furniture, electronics and fragile items",
+  "packingIntro": "Tell us what needs extra protection before the survey. A photograph of the item and its narrowest exit helps us plan the packing and the route to the vehicle.",
+  "packing": [
+    {
+      "title": "Furniture",
+      "text": "We wrap exposed corners and finished surfaces. For beds and wardrobes, agree which pieces need dismantling and keep the fittings in a labelled bag."
+    },
+    {
+      "title": "Kitchenware",
+      "text": "We wrap crockery individually, separate glassware from heavy pans and mark the carton for the kitchen. Set aside a first-night box with cups and essentials."
+    },
+    {
+      "title": "TVs and electronics",
+      "text": "Share the screen size and whether you still have the original box. We label cables by device and plan protection for screens and stands."
+    },
+    {
+      "title": "Mirrors, glass and artwork",
+      "text": "Measure each piece including the frame. Ask whether edge protection and padding are enough or a custom crate should be included in the quote."
+    }
+  ],
+  "moves": [
+    {
+      "slug": "home-shifting",
+      "title": "Residential shifting",
+      "text": "For a rented flat, separate your belongings from the landlord’s appliances. Count cartons by room and check the lift booking at both buildings before fixing a pickup time.",
+      "link": "Plan a home move"
+    },
+    {
+      "slug": "office-relocation",
+      "title": "Commercial moves",
+      "text": "For a shop or showroom, separate stock from fixtures. Label cartons by shelf and identify the counter, payment equipment and stock you need to reopen first.",
+      "link": "Plan a business move"
+    },
+    {
+      "slug": "office-relocation",
+      "title": "Corporate relocation",
+      "text": "For a phased office move, group desks, monitors and cable bags by team. Share a floor plan, nominate a contact at each building and confirm the handover time for each department.",
+      "link": "Plan an office relocation"
+    }
+  ],
+  "steps": [
+    {
+      "title": "Share the addresses",
+      "text": "Include the building, wing, floor, PIN code and a list of items for each pickup."
+    },
+    {
+      "title": "Review the estimate",
+      "text": "Use a free survey to confirm packing, vehicle size, lift access and the written price."
+    },
+    {
+      "title": "Pack and move",
+      "text": "Check labels and carton counts with the crew before the truck leaves."
+    },
+    {
+      "title": "Check delivery",
+      "text": "Match each carton to the inventory and check the furniture assembly agreed in your quote."
+    }
+  ],
+  "reasons": [
+    {
+      "icon": "box",
+      "title": "Packing by item",
+      "text": "We plan the materials around the furniture, glass and electronics you list."
+    },
+    {
+      "icon": "clock",
+      "title": "Mumbai building access",
+      "text": "We plan around society timings, small lifts, narrow staircases and truck access."
+    },
+    {
+      "icon": "tracking",
+      "title": "Moving day updates",
+      "text": "Your move coordinator shares updates on WhatsApp from packing to delivery."
+    },
+    {
+      "icon": "check",
+      "title": "Itemised quote",
+      "text": "Review packing, labour, transport and floor charges before confirming your move."
+    }
+  ],
+  "faqs": [
+    {
+      "q": "What affects the cost of shifting a home in Mumbai?",
+      "a": "Two flats of the same size can have different costs. The number of cartons, packing materials, dismantling, stairs and the distance from the gate to the lift all affect the work. Our local price ranges cover standard packing up to 50 km. Confirm the final amount after a survey."
+    },
+    {
+      "q": "Can I move just a fridge, sofa or a few cartons?",
+      "a": "Choose A Few Items on the quote form. Give the dimensions, pickup and delivery floors and lift availability. Mention any stairs or tight turns so we can plan the vehicle and crew."
+    },
+    {
+      "q": "What if my society allows only a short loading slot?",
+      "a": "Share the permitted hours at both addresses and any requirements for a vehicle pass or crew ID. If the slots overlap, ask whether packing can be completed in advance and whether waiting time will cost extra."
+    },
+    {
+      "q": "Can you move an office in stages?",
+      "a": "Share the workstation count, equipment list and the teams that need to be running first. We can then discuss separate pickup windows, access passes and a delivery checklist for each stage."
+    },
+    {
+      "q": "What if my new home is not ready on moving day?",
+      "a": "Tell us when you need to leave and when you expect to get the keys. Request separate prices for collection, storage and final delivery, including any extra handling."
+    },
+    {
+      "q": "How do I compare two Mumbai to Pune quotes?",
+      "a": "Check whether the vehicle is shared or dedicated, when unloading is expected and whether the price includes tolls, stairs, reassembly and a second stop."
+    },
+    {
+      "q": "Is transit insurance included?",
+      "a": "Transit insurance is optional. Ask for the declared value, premium, exclusions and claim procedure in writing before deciding."
+    },
+    {
+      "q": "When do I pay?",
+      "a": "A booking amount confirms your date. Check the booking amount and remaining balance on your written quote. The balance is due after delivery."
+    }
+  ]
+}

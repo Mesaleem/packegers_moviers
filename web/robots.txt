@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /api/v1/admin/
+
+Sitemap: https://gharshift.in/sitemap.xml

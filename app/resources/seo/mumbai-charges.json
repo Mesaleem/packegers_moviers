@@ -1,0 +1,30 @@
+{
+  "sizes": {
+    "1rk": "Count luggage, kitchen cartons and loose furniture. If the bed and cupboards belong to the landlord, leave them off your list. For just a few boxes, ask about a smaller vehicle.",
+    "1bhk": "Measure the sofa and list the bed, wardrobe, fridge and washing machine. Check whether the bed frame needs to come apart and who will reassemble it.",
+    "2bhk": "List furniture by bedroom and count the kitchen cartons separately. Flag glass doors, a dining table or a second bed that may need extra packing or a longer lift booking.",
+    "3bhk": "Group items by room and note heavy cabinets, large appliances and outdoor furniture. Ask whether the load fits in one trip and agree which rooms to set up first."
+  },
+  "questions": [
+    {
+      "title": "What should a written moving quote include?",
+      "text": "Ask for separate amounts for packing materials, labour, transport and unloading. Check whether dismantling, reassembly and unpacking are included. Confirm taxes, optional transit insurance and the final payable total before booking."
+    },
+    {
+      "title": "Why can two flats of the same size cost different amounts?",
+      "text": "A 2 BHK in Kurla with built-in storage and a lift may need less work than a flat with two freestanding wardrobes and stair access. Share both floors, lift dimensions and the distance from the nearest parking space to each entrance."
+    },
+    {
+      "title": "How are office shifting charges calculated?",
+      "text": "List workstations, screens, file cartons and cabinets by floor. For an office move to BKC, confirm loading bay hours and equipment passes. Ask for separate costs for after-hours work, furniture assembly and any second trip."
+    },
+    {
+      "title": "What affects Mumbai to Pune shifting charges?",
+      "text": "Request a route-specific estimate. Compare shared and dedicated vehicles, then check tolls, delivery windows and waiting charges. If you are sending a bike, ask whether collection and protective packing are included in its transport price."
+    },
+    {
+      "title": "How are bike transport charges in Mumbai worked out?",
+      "text": "Share the bike model, the pickup and delivery areas and whether it travels alone or with your household goods. Ask for collection, protective packing and delivery to be priced separately, and check the bike’s condition with the crew at both ends."
+    }
+  ]
+}
