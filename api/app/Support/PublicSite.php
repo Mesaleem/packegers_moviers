@@ -17,29 +17,39 @@ final class PublicSite
         return json_decode(file_get_contents(__DIR__.'/../../resources/seo/pages.json'), true, 512, JSON_THROW_ON_ERROR);
     }
 
+    /** Shown when a page is shared on WhatsApp and social media. */
+    public const SHARE_IMAGE = self::ORIGIN.'/gharshift-share.jpg';
+
     public static function sitemapPaths(): array
     {
-        $paths = array_fill_keys(array_keys(self::pages()), true);
+        return array_keys(self::sitemapEntries());
+    }
+
+    /** Last content change by path. Null when the page has no reliable date. */
+    private static function sitemapEntries(): array
+    {
+        $paths = array_fill_keys(array_keys(self::pages()), null);
         if (ServiceArea::where('is_active', true)->exists()) {
-            $paths['/locations'] = true;
+            $paths['/locations'] = null;
         }
-        foreach (SeoPage::where('published', true)->get(['kind', 'slug']) as $page) {
-            $paths['/'.$page->kind] = true;
-            $paths[$page->path()] = true;
+        foreach (SeoPage::where('published', true)->get(['kind', 'slug', 'updated_at']) as $page) {
+            $paths['/'.$page->kind] = max($paths['/'.$page->kind] ?? null, $page->updated_at);
+            $paths[$page->path()] = $page->updated_at;
         }
-        foreach (Service::active()->pluck('slug') as $slug) {
-            $paths['/services/'.rawurlencode($slug)] = true;
+        foreach (Service::active()->get(['slug', 'updated_at']) as $service) {
+            $paths['/services/'.rawurlencode($service->slug)] = $service->updated_at;
         }
 
-        return array_keys($paths);
+        return $paths;
     }
 
     public static function sitemap(): string
     {
         $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n";
         $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n";
-        foreach (self::sitemapPaths() as $path) {
-            $xml .= '  <url><loc>'.self::ORIGIN.$path.'</loc></url>'."\n";
+        foreach (self::sitemapEntries() as $path => $changed) {
+            $xml .= '  <url><loc>'.self::ORIGIN.$path.'</loc>'
+                .($changed ? '<lastmod>'.$changed->toAtomString().'</lastmod>' : '').'</url>'."\n";
         }
 
         return $xml.'</urlset>'."\n";
@@ -91,11 +101,13 @@ final class PublicSite
             $url = self::ORIGIN.$path;
             $head .= '<link rel="canonical" href="'.$escape($url).'">';
             foreach (['type' => 'website', 'site_name' => $company['name'], 'url' => $url, 'title' => $title,
-                'description' => $description, 'image' => $company['logo_url']] as $property => $value) {
+                'description' => $description, 'image' => self::SHARE_IMAGE,
+                'image:width' => 1200, 'image:height' => 630, 'image:alt' => $company['name']] as $property => $value) {
                 if ($value) {
                     $head .= '<meta property="og:'.$property.'" content="'.$escape($value).'">';
                 }
             }
+            $head .= '<meta name="twitter:card" content="summary_large_image">';
             if ($path === '/' && ($token = SiteSettings::get('seo_verification'))) {
                 $head .= '<meta name="google-site-verification" content="'.$escape($token).'">';
             }
@@ -134,14 +146,15 @@ final class PublicSite
     private static function schema(array $company, ?array $service, string $url, string $heading, ?array $entry, array $seo): array
     {
         $id = self::ORIGIN.'/#company';
-        $business = ['@type' => 'MovingCompany', '@id' => $id, 'name' => $company['name'], 'url' => self::ORIGIN.'/'];
+        $business = ['@type' => 'MovingCompany', '@id' => $id, 'name' => $company['name'], 'url' => self::ORIGIN.'/',
+            'image' => self::SHARE_IMAGE];
         foreach (['phone' => 'telephone', 'email' => 'email', 'logo_url' => 'logo', 'gstin' => 'taxID'] as $field => $key) {
             if (! empty($company[$field])) {
                 $business[$key] = $company[$field];
             }
         }
         if (! empty($company['address'])) {
-            $business['address'] = ['@type' => 'PostalAddress', 'streetAddress' => $company['address'], 'addressCountry' => 'IN'];
+            $business['address'] = ['@type' => 'PostalAddress', ...$company['postal_address'], 'addressCountry' => 'IN'];
         }
         if (preg_match('~^(?:open\s+)?24\s*[/x*×]\s*7$~iu', trim((string) ($company['hours'] ?? '')))) {
             $business['openingHoursSpecification'] = [

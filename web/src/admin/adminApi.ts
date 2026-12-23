@@ -292,7 +292,7 @@ export type LeadFilters = {
 }
 
 export type SearchMeta = { meta_title: string | null; meta_description: string | null }
-export type PageMeta = SearchMeta & { key: string; path: string; heading: string; summary: string }
+export type PageMeta = SearchMeta & { key: string; path: string; heading: string; summary: string; default_title?: string | null }
 export type Entry = Coverage & { body: string; published: boolean; id?: number; first_published_at?: string | null }
 export type Listing = {
   official?: boolean

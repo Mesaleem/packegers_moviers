@@ -171,6 +171,22 @@ class CoverageTest extends TestCase
         $this->get('/')->assertDontSee('href="/locations/thane-west"', false);
     }
 
+    public function test_search_title_migration_changes_only_original_titles(): void
+    {
+        $migration = require database_path('migrations/2026_12_23_010000_match_search_titles_to_demand.php');
+        $migration->down();
+        $service = Service::whereSlug('home-shifting')->firstOrFail();
+        SiteSettings::set(['seo_service_'.$service->id => '{"meta_title":"Home Shifting Services in Mumbai | GharShift","meta_description":"Kept"}']);
+        SeoPage::whereSlug('malad')->update(['meta_title' => 'Owner title']);
+        $migration->up();
+        $this->get('/services/home-shifting')->assertSee('content="Kept"', false)
+            ->assertSee('<title>House &amp; Home Shifting Services in Mumbai | GharShift</title>', false);
+        foreach (['borivali', 'kandivali', 'goregaon', 'mulund', 'dadar', 'ghatkopar', 'bhandup'] as $slug) {
+            $this->get('/locations/'.$slug)->assertSee(' East &amp; West | GharShift</title>', false);
+        }
+        $this->assertSame('Owner title', SeoPage::whereSlug('malad')->value('meta_title'));
+    }
+
     public function test_area_and_route_guides_link_to_relevant_published_pages_in_both_renderers(): void
     {
         $seo = $this->getJson('/api/v1/seo')->assertOk()->json();
@@ -199,6 +215,7 @@ class CoverageTest extends TestCase
     public function test_deploy_publishes_only_confirmed_original_drafts_and_preserves_chembur(): void
     {
         // Recreate the original seed copy checked by the older publication migration.
+        (require database_path('migrations/2026_12_23_010000_match_search_titles_to_demand.php'))->down();
         (require database_path('migrations/2026_12_22_020000_expand_thane_service_area.php'))->down();
         $migration = require database_path('migrations/2026_12_20_000000_publish_confirmed_coverage_pages.php');
         $chembur = SeoPage::whereSlug('chembur')->firstOrFail();

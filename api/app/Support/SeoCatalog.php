@@ -42,6 +42,19 @@ final class SeoCatalog
         'routes' => ['Intercity routes', 'Plan a move from Mumbai to another city. Check vehicle options, delivery arrangements and what to include in your shifting quote.'],
     ];
 
+    /** Search titles that say more than the on-page heading. Titles saved in the admin panel win. */
+    private const TITLES = [
+        '/moving-charges-mumbai' => 'Packers and Movers Charges in Mumbai: 1, 2 & 3 BHK Price List',
+        '/services/single-item-shifting' => 'Single Item & Furniture Shifting in Mumbai',
+        '/locations' => 'Packers and Movers Service Areas in Mumbai & Thane',
+        '/routes' => 'Intercity Packers and Movers Routes from Mumbai',
+    ];
+
+    public static function defaultTitle(string $path): ?string
+    {
+        return isset(self::TITLES[$path]) ? self::TITLES[$path].' | '.SiteSettings::get('short_name', 'GharShift') : null;
+    }
+
     public static function serviceHeading(array $service): string
     {
         return $service['slug'] === 'office-relocation' && $service['name'] === 'Office Relocation'
@@ -58,6 +71,7 @@ final class SeoCatalog
             $meta = json_decode($settings['seo_'.$key] ?? '{}', true);
             $pages[$key] = [
                 'key' => $key, 'path' => $path, 'heading' => $heading, 'summary' => $summary,
+                'default_title' => self::defaultTitle($path),
                 'meta_title' => $meta['meta_title'] ?? null,
                 'meta_description' => $meta['meta_description'] ?? null,
             ];
@@ -84,8 +98,8 @@ final class SeoCatalog
         foreach (self::editable($services) as $page) {
             $paths[$page['path']] = true;
             // Send the same phone-aware default to the initial HTML and client navigation.
-            if ($page['path'] === '/' || $page['meta_title'] || $page['meta_description']) {
-                $overrides[$page['path']] = [$page['meta_title'], $page['meta_description'] ?? $page['summary']];
+            if ($page['path'] === '/' || $page['default_title'] || $page['meta_title'] || $page['meta_description']) {
+                $overrides[$page['path']] = [$page['meta_title'] ?? $page['default_title'], $page['meta_description'] ?? $page['summary']];
             }
         }
         $groups = [];
@@ -94,7 +108,7 @@ final class SeoCatalog
             ->get(['kind', 'slug', 'origin', 'destination', 'heading', 'summary', 'meta_title', 'meta_description']);
         // Default order for pages without a more specific set of related links.
         $featured = ['/locations/kurla', '/locations/thane-west', '/locations/navi-mumbai', '/locations/andheri',
-            '/locations/powai', '/routes/mumbai-to-pune'];
+            '/locations/powai', '/routes/mumbai-to-pune', '/routes/mumbai-to-nashik'];
         $order = array_flip($featured);
         foreach ($published->sortBy(fn ($page) => $order[$page->path()] ?? count($order)) as $page) {
             $groups[$page->kind] = self::GROUPS[$page->kind];
@@ -109,6 +123,7 @@ final class SeoCatalog
         $paths += $items;
         foreach (array_keys($groups) as $kind) {
             $paths['/'.$kind] = true;
+            $overrides['/'.$kind] = [self::defaultTitle('/'.$kind), self::GROUPS[$kind][1]];
         }
         $plans = json_decode(file_get_contents(resource_path('seo/move-plans.json')), true, 512, JSON_THROW_ON_ERROR);
         $plans = array_intersect_key($plans, $paths);

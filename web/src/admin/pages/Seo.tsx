@@ -14,7 +14,8 @@ type Tab = keyof typeof tabs
 type Edit = Entry | PageMeta
 const slugify = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 const pathOf = (item: Edit) => 'path' in item ? item.path : '/' + item.kind + '/' + item.slug
-const titleOf = (row: Edit, brand: string) => row.meta_title?.trim() || row.heading + ' | ' + brand
+const defaultTitle = (row: Edit, brand: string) => ('default_title' in row && row.default_title) || row.heading + ' | ' + brand
+const titleOf = (row: Edit, brand: string) => row.meta_title?.trim() || defaultTitle(row, brand)
 const label = (kind: CoverageKind) => kind === 'routes' ? 'route' : 'location'
 const blank = (kind: CoverageKind): Entry => ({
   kind, slug: '', origin: '', destination: null, heading: '', summary: '', body: '',
@@ -186,7 +187,7 @@ function Editor({ initial, site, onSaved, close }: {
             <MovingDetails body={entry.body} />
           </details>}
           <label className="adm-field"><span>SEO title · {title.length} characters</span>
-            <input maxLength={150} value={row.meta_title ?? ''} placeholder={row.heading + ' | ' + site.brand} onChange={e => setRow({ ...row, meta_title: e.target.value })} /></label>
+            <input maxLength={150} value={row.meta_title ?? ''} placeholder={defaultTitle(row, site.brand)} onChange={e => setRow({ ...row, meta_title: e.target.value })} /></label>
           <label className="adm-field"><span>Meta description · {description.length} characters</span>
             <textarea rows={3} maxLength={320} value={row.meta_description ?? ''} placeholder={row.summary} onChange={e => setRow({ ...row, meta_description: e.target.value })} />
             <small>Clear either field to use its default.</small></label>

@@ -67,6 +67,42 @@ class PublicSiteTest extends TestCase
         $this->get('/services/home-shifting')->assertNotFound()->assertDontSee('rel="canonical"', false);
     }
 
+    public function test_search_titles_sitemap_dates_and_the_sharing_image(): void
+    {
+        $service = $this->service();
+        $service->forceFill(['updated_at' => '2026-12-01 10:00:00'])->saveQuietly();
+        $map = $this->get('/sitemap.xml')->assertOk()
+            ->assertSee('/services/home-shifting</loc><lastmod>2026-12-01T10:00:00', false)
+            ->assertSee('/privacy</loc></url>', false);
+        $this->assertNotFalse(simplexml_load_string($map->getContent()));
+        $this->get('/moving-charges-mumbai')
+            ->assertSee('<title>Packers and Movers Charges in Mumbai: 1, 2 &amp; 3 BHK Price List | GharShift</title>', false)
+            ->assertSee('<h1>Packers and Movers Charges in Mumbai</h1>', false)
+            ->assertSee('property="og:image" content="https://gharshift.in/gharshift-share.jpg"', false);
+        $this->get('/about')->assertSee('<a class="nav__link" href="/moving-charges-mumbai">Prices</a>', false)
+            ->assertSee('<a class="nav__link" href="/locations">Areas</a>', false);
+        $this->get('/locations')->assertSee('<title>Packers and Movers Service Areas in Mumbai &amp; Thane | GharShift</title>', false);
+        $this->assertSame([1200, 630], array_slice(getimagesize(base_path('../web/public/gharshift-share.jpg')), 0, 2));
+        SiteSettings::set(['seo_moving-charges-mumbai' => '{"meta_title":"My own title"}']);
+        $this->get('/moving-charges-mumbai')->assertSee('<title>My own title</title>', false);
+    }
+
+    public function test_office_address_is_split_only_when_the_pin_is_known(): void
+    {
+        foreach ([
+            'Kurla East, Vasila Tai Nayak Nagar ,Thakkar Bappa Pipeline Maharashtra - 400071' => ['streetAddress' => 'Kurla East, Vasila Tai Nayak Nagar, Thakkar Bappa Pipeline', 'postalCode' => '400071', 'addressRegion' => 'Maharashtra', 'addressLocality' => 'Mumbai'],
+            'Shop 4, Kurla East, Mumbai, Maharashtra 400024' => ['streetAddress' => 'Shop 4, Kurla East', 'postalCode' => '400024', 'addressRegion' => 'Maharashtra', 'addressLocality' => 'Mumbai'],
+            'Unit 2, MG Road, Pune 411001' => ['streetAddress' => 'Unit 2, MG Road, Pune', 'postalCode' => '411001'],
+            'Example Road, Kurla East' => ['streetAddress' => 'Example Road, Kurla East'],
+        ] as $address => $expected) {
+            SiteSettings::set(['address' => $address]);
+            $this->assertEquals($expected, SiteSettings::publicCompany()['postal_address']);
+            $this->get('/contact')->assertOk()->assertSee('"streetAddress":"'.$expected['streetAddress'].'"', false);
+        }
+        SiteSettings::set(['address' => null, 'map_enabled' => false]);
+        $this->assertNull(SiteSettings::publicCompany()['postal_address']);
+    }
+
     public function test_admin_and_missing_urls_are_not_indexable_and_apis_stay_json(): void
     {
         $this->get('/admin/login')->assertOk()->assertHeader('X-Robots-Tag', 'noindex, nofollow')

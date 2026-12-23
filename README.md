@@ -50,6 +50,14 @@ The default service area data contains 43 pickups across six zones. The public d
 - Vite bundles the Latin Archivo and IBM Plex Mono fonts. The font licences ship in `web/public/`. After deployment, check that hashed assets under `/assets/` have long-lived cache headers, that HTML stays fresh, and that the web server compresses text responses.
 - Check the public business profile against the website, using the same contact details and real service areas. Test the live homepage and service URLs on mobile with [PageSpeed Insights](https://pagespeed.web.dev/). Review field results in Search Console when available.
 
+### Search titles and sharing
+
+- Default search titles for the charges, single item, locations and routes pages are in `SeoCatalog::TITLES`. A title saved in **Admin → SEO** wins.
+- `/sitemap.xml` gives `lastmod` for services and coverage pages from their last edit. Pages built from files have no date.
+- Shared links show `web/public/gharshift-share.jpg` (1200×630). Replace that file if the brand changes.
+- Uploaded logos are resized to 256px when PHP has GD. A migration does this once for the existing logo and keeps the original file.
+- End the office address with its six-digit PIN code so the city and state can be added to the structured data.
+
 ### Google and local listings
 
 Follow the [owner setup guide in Hinglish](project-docs/gharshift-google-setup.md) after deployment. Super admins can use **Admin → SEO → Google** to check the current site's public files, paste a verification tag, and track up to 30 exact web search queries. The report compares adjacent 28-day intervals using Pacific dates and shows the sitemap status from Search Console. A blank result means the query was absent or the report was unavailable. Public file checks do not prove indexing. Check sitemap URLs uses the read-only URL Inspection API to show Google’s last known index status. It never requests indexing.

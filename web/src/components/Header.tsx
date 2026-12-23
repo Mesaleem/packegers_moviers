@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
+import { useNavigationData } from '../lib/hooks'
 import { telHref, useSettings, waHref } from '../lib/settings'
 import Brand from './Brand'
 import Icon from './Icon'
@@ -7,6 +8,8 @@ import Icon from './Icon'
 const links = [
   { to: '/', label: 'Home' },
   { to: '/services', label: 'Services' },
+  { to: '/moving-charges-mumbai', label: 'Prices' },
+  { to: '/locations', label: 'Areas' },
   { to: '/about', label: 'About' },
   { to: '/contact', label: 'Contact' },
 ]
@@ -15,6 +18,7 @@ export default function Header() {
   const s = useSettings()
   const [open, setOpen] = useState(false)
   const { pathname } = useLocation()
+  const { data: navigation } = useNavigationData()
 
   useEffect(() => {
     setOpen(false)
@@ -46,7 +50,7 @@ export default function Header() {
         </Link>
 
         <nav className={`nav ${open ? 'nav--open' : ''}`} aria-label="Main">
-          {links.map((l) => (
+          {links.filter((l) => l.to !== '/locations' || navigation?.groups.locations).map((l) => (
             <NavLink key={l.to} to={l.to} end={l.to === '/'} className={({ isActive }) => `nav__link ${isActive ? 'is-active' : ''}`}>
               {l.label}
             </NavLink>

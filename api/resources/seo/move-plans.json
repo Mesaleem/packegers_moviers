@@ -76,12 +76,14 @@
       "/services/home-shifting": "Moving an entire flat",
       "/services/packing-only": "Packing help for fragile items",
       "/services/intercity-moving": "Sending boxes to another city",
-      "/locations/bhandup": "Furniture pickup in Bhandup"
+      "/locations/bhandup": "Furniture pickup in Bhandup",
+      "/locations/borivali": "Furniture shifting in Borivali",
+      "/locations/mulund": "Small moves in Mulund"
     }
   },
   "/services/home-shifting": {
     "title": "Home shifting charges in Mumbai by flat size",
-    "text": "A rented 2 BHK with built-in cupboards can cost less to move than a 1 BHK with a large freestanding wardrobe. To compare quotes, list the furniture you own, count cartons room by room and measure the largest item against the lift door. Include both floors and the distance from each entrance to the truck.",
+    "text": "A rented 2 BHK with built-in cupboards can cost less to move than a 1 BHK with a large freestanding wardrobe. To compare quotes, list the furniture you own, count cartons room by room and measure the largest item against the lift door. Include both floors and the distance from each entrance to the truck. The same list works for household goods transport from Mumbai to another city.",
     "links": {
       "/moving-charges-mumbai": "Check what each price includes",
       "/locations/kurla": "Home shifting in Kurla East and West",
@@ -94,7 +96,9 @@
       "/locations/navi-mumbai": "Packers and movers in Navi Mumbai",
       "/services/packing-only": "Packing help if you already have a vehicle",
       "/locations/worli": "High-rise moves in Worli",
-      "/locations/bhandup": "Flat shifting in Bhandup"
+      "/locations/bhandup": "Flat shifting in Bhandup",
+      "/locations/borivali": "Home shifting in Borivali",
+      "/locations/mulund": "House shifting in Mulund"
     }
   },
   "/services/car-bike-transport": {

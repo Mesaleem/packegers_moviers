@@ -13,6 +13,9 @@ use Throwable;
 /** Keep the existing public logos directory usable on hosts without PHP fileinfo. */
 final class LogoStorage
 {
+    /** The logo is shown at 42px, so this stays sharp on high-density screens. */
+    private const MAX_SIDE = 256;
+
     private static function directory(): string
     {
         return rtrim(config('filesystems.disks.public.root'), '/\\').'/logos';
@@ -65,6 +68,7 @@ final class LogoStorage
                 if (! $bytes || $saved->getSize() !== $bytes || ! $saved->isReadable()) {
                     throw new \RuntimeException('Incomplete logo write.');
                 }
+                self::shrink($saved->getPathname());
             } catch (Throwable $error) {
                 self::cleanup($next);
                 throw $error;
@@ -82,6 +86,61 @@ final class LogoStorage
         if ($old && $old !== $next) {
             self::cleanup($old);
         }
+    }
+
+    /** Point the site at a small copy of a logo uploaded before resizing existed. The original stays on disk. */
+    public static function shrinkStored(): void
+    {
+        $file = self::file(SiteSettings::get('logo_path'));
+        if (! $file || ! is_file($file)) {
+            return;
+        }
+        $next = 'logos/'.Str::random(40).'.'.strtolower(pathinfo($file, PATHINFO_EXTENSION));
+        $copy = self::file($next);
+        if (@copy($file, $copy) && self::shrink($copy)) {
+            SiteSettings::set(['logo_path' => $next]);
+        } else {
+            self::cleanup($next);
+        }
+    }
+
+    /** Best effort: the uploaded image is kept as it is when GD cannot make a smaller one. */
+    private static function shrink(string $file): bool
+    {
+        try {
+            [$width, $height, $type] = getimagesize($file);
+            [$read, $write, $quality] = match ($type) {
+                IMAGETYPE_PNG => ['imagecreatefrompng', 'imagepng', 9],
+                IMAGETYPE_JPEG => ['imagecreatefromjpeg', 'imagejpeg', 85],
+                IMAGETYPE_WEBP => ['imagecreatefromwebp', 'imagewebp', 85],
+            };
+            // Decoding needs about 5 bytes a pixel, so leave very large images alone.
+            if (max($width, $height) <= self::MAX_SIDE || $width * $height > 12_000_000
+                || ! function_exists($read) || ! function_exists($write) || ! ($source = @$read($file))) {
+                return false;
+            }
+            $scale = self::MAX_SIDE / max($width, $height);
+            $size = [max(1, (int) round($width * $scale)), max(1, (int) round($height * $scale))];
+            $small = imagecreatetruecolor(...$size);
+            imagealphablending($small, false);
+            imagesavealpha($small, true);
+            imagecopyresampled($small, $source, 0, 0, 0, 0, $size[0], $size[1], $width, $height);
+            ob_start();
+            $ok = $write($small, null, $quality);
+            $bytes = ob_get_clean();
+            if (! $ok || ! $bytes || strlen($bytes) >= filesize($file)) {
+                return false;
+            }
+            $temporary = $file.'.tmp';
+            if (@file_put_contents($temporary, $bytes) === strlen($bytes) && @rename($temporary, $file)) {
+                return true;
+            }
+            @unlink($temporary);
+        } catch (Throwable $error) {
+            Log::warning('The logo could not be resized.', ['error' => $error->getMessage()]);
+        }
+
+        return false;
     }
 
     private static function cleanup(?string $path): void

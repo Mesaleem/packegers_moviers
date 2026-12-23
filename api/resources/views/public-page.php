@@ -19,6 +19,8 @@
         <nav class="nav" aria-label="Main">
             <a class="nav__link" href="/">Home</a>
             <a class="nav__link" href="/services">Services</a>
+            <a class="nav__link" href="/moving-charges-mumbai">Prices</a>
+            <?php if (isset($seo['groups']->locations)): ?><a class="nav__link" href="/locations">Areas</a><?php endif ?>
             <a class="nav__link" href="/about">About</a>
             <a class="nav__link" href="/contact">Contact</a>
         </nav>

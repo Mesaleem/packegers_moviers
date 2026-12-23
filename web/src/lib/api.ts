@@ -14,6 +14,7 @@ export type Settings = {
   whatsapp: string
   email: string
   address: string
+  postal_address?: Record<string, string> | null // the same address split for structured data
   hours: string
   gstin: string | null
   logo_url: string | null

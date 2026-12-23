@@ -456,8 +456,11 @@ a.contact-tile:hover strong { text-decoration: underline; text-decoration-color:
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1080px) {
-  .nav { gap: 18px; }
+  .header__inner { gap: 16px; }
+  .nav { gap: 14px; }
   .nav__link { font-size: 14px; }
+  .header__call-text small { display: none; }
+  .header__call-text strong { font-size: 15px; white-space: nowrap; }
 }
 
 @media (max-width: 960px) {

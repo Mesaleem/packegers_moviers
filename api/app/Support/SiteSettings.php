@@ -108,6 +108,7 @@ class SiteSettings
 
         return [
             ...$company,
+            'postal_address' => self::postalAddress($company['address']),
             'house_sizes' => $sizes,
             'move_types' => [
                 ['value' => 'home', 'label' => 'Home Shifting'],
@@ -161,6 +162,31 @@ class SiteSettings
             'map_address' => self::get('map_address'),
             'map_label' => self::stored()['map_label'] ?? null, // empty = use company name
         ];
+    }
+
+    /** Split a one-line office address for structured data. Only a Mumbai PIN implies a city. */
+    private static function postalAddress(string $address): ?array
+    {
+        if ($address === '') {
+            return null;
+        }
+        if (! preg_match('/^(.*?)\b([1-9]\d{5})\W*$/su', $address, $match)) {
+            return ['streetAddress' => $address];
+        }
+        [, $street, $pin] = $match;
+        $parts = ['postalCode' => $pin];
+        $trim = static fn ($text, $words) => preg_replace('/[\s,.-]*(?:\b(?:'.$words.')\b[\s,.-]*)?$/iu', '', $text);
+        $state = $trim($street, 'Maharashtra');
+        $mumbai = $pin >= '400001' && $pin <= '400104';
+        if ($mumbai || preg_match('/\bMaharashtra\b/iu', $street)) {
+            $parts['addressRegion'] = 'Maharashtra';
+        }
+        if ($mumbai) {
+            $parts['addressLocality'] = 'Mumbai';
+            $state = $trim($state, 'Mumbai');
+        }
+
+        return ['streetAddress' => preg_replace('/\s*,\s*/u', ', ', $state) ?: $address] + $parts;
     }
 
     private static function addressText(?string $value): string

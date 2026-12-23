@@ -81,6 +81,45 @@ class LogoTest extends TestCase
         $this->assertCount(1, File::files($this->root.'/logos'));
     }
 
+    private function bigPng(): string
+    {
+        $image = imagecreatetruecolor(1200, 600);
+        imagesavealpha($image, true);
+        imagefill($image, 0, 0, imagecolorallocatealpha($image, 0, 0, 0, 127));
+        imagefilledrectangle($image, 300, 150, 900, 450, imagecolorallocate($image, 255, 120, 30));
+        ob_start();
+        imagepng($image, null, 0);
+
+        return ob_get_clean();
+    }
+
+    public function test_large_logos_are_resized_on_upload_and_once_for_an_existing_file(): void
+    {
+        if (! function_exists('imagepng')) {
+            $this->markTestSkipped('GD is not installed.');
+        }
+        // An uncompressed PNG of this size is over the upload limit, so pack it first.
+        $image = imagecreatefromstring($this->bigPng());
+        imagesavealpha($image, true);
+        ob_start();
+        imagepng($image, null, 1);
+        $this->postJson(self::ENDPOINT, ['logo' => $this->image(ob_get_clean())])->assertOk();
+        $file = $this->root.'/'.SiteSettings::get('logo_path');
+        $this->assertSame([256, 128], array_slice(getimagesize($file), 0, 2));
+        $this->assertSame(127, imagecolorsforindex($small = imagecreatefrompng($file), imagecolorat($small, 0, 0))['alpha']);
+
+        file_put_contents($this->root.'/logos/original.png', $this->bigPng());
+        SiteSettings::set(['logo_path' => 'logos/original.png']);
+        $migration = require database_path('migrations/2026_12_23_000000_shrink_stored_logo.php');
+        $migration->up();
+        $next = SiteSettings::get('logo_path');
+        $this->assertNotSame('logos/original.png', $next);
+        $this->assertSame(256, getimagesize($this->root.'/'.$next)[0]);
+        $this->assertFileExists($this->root.'/logos/original.png');
+        $migration->up();
+        $this->assertSame($next, SiteSettings::get('logo_path'));
+    }
+
     public function test_logo_upload_replacement_and_removal(): void
     {
         $this->withoutExceptionHandling();

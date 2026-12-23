@@ -3,6 +3,7 @@ import pages from '../../../api/resources/seo/pages.json'
 import type { Service, Settings, Navigation, CoverageKind } from './api'
 
 const origin = 'https://gharshift.in'
+const shareImage = origin + '/gharshift-share.jpg'
 
 export function serviceHeading(service: Service) {
   return service.slug === 'office-relocation' && service.name === 'Office Relocation'
@@ -57,7 +58,11 @@ export function usePageSeo(pathname: string, s: Settings, services: Service[] | 
     meta('og:title', document.title)
     meta('og:description', description)
     meta('og:url', url)
-    meta('og:image', s.logo_url)
+    meta('og:image', shareImage)
+    meta('og:image:width', '1200')
+    meta('og:image:height', '630')
+    meta('og:image:alt', s.name)
+    meta('twitter:card', 'summary_large_image')
 
     const id = origin + '/#company'
     const areas = navigation?.areas.flatMap(group => group.areas.map(area => area.pickup)) ?? []
@@ -71,9 +76,10 @@ export function usePageSeo(pathname: string, s: Settings, services: Service[] | 
       geo: s.map ? { '@type': 'GeoCoordinates', latitude: s.map.lat, longitude: s.map.lng } : undefined,
       hasMap: s.map_query ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s.map_query) : undefined,
       '@type': 'MovingCompany', '@id': id, name: s.name, url: origin + '/',
+      image: shareImage,
       telephone: s.phone || undefined, email: s.email || undefined,
       logo: s.logo_url || undefined, taxID: s.gstin || undefined,
-      address: s.address ? { '@type': 'PostalAddress', streetAddress: s.address, addressCountry: 'IN' } : undefined,
+      address: s.address ? { '@type': 'PostalAddress', ...(s.postal_address ?? { streetAddress: s.address }), addressCountry: 'IN' } : undefined,
     }
     const graph: object[] = [business]
     if (service || entry) {
